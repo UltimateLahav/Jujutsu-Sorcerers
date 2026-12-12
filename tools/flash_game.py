@@ -138,11 +138,11 @@ def leg(hx, hy, ax, ay, pt, near):
             if (x, y) in lg and grid[y][x] == R[0]: grid[y][x] = R[1]
     sep(boot | lg)
     return boot, lg
-def arm(sx, sy, a1, a2, near, wrist=True):
+def arm(sx, sy, a1, a2, near, wrist=True, palm=False):
     """shoulder, upper arm angle a1 and forearm angle a2 (degrees from straight down, + = forward). Returns its mask"""
     r1, r2 = math.radians(a1), math.radians(a2); ex, ey = sx + 7.9 * math.sin(r1), sy + 7.9 * math.cos(r1); fx, fy = ex + 6.8 * math.sin(r2), ey + 6.8 * math.cos(r2)
     gx, gy = fx + 1.7 * math.sin(r2), fy + 1.7 * math.cos(r2)
-    up = cap(sx, sy, 2.4, ex, ey, 1.9); fo = cap(ex, ey, 1.9, fx, fy, 1.7); fi = ell(gx, gy, 2.4, 2.3); m = up | fo | fi
+    up = cap(sx, sy, 2.4, ex, ey, 1.9); fo = cap(ex, ey, 1.9, fx, fy, 1.7); fi = ell(gx, gy - 0.4, 1.7, 3.0) if palm else ell(gx, gy, 2.4, 2.3); m = up | fo | fi      # (palm: an open hand held up flat, facing the enemy)
     pal = 'red' if near else 'dkred'; paint(m, pal, back=2 if near else 1)
     if wrist and near:
         n = math.hypot(fx - ex, fy - ey)
@@ -155,18 +155,18 @@ def arm(sx, sy, a1, a2, near, wrist=True):
     return m
 
 # ---------------- one picture
-def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0):
+def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=False):
     """by: the body's height offset (+ = down); hy: the head's extra offset; legs = (ankle x, ankle y, foot pitch); arms = (upper, forearm angle);
     lean: how far the top of the body is bent forward (px); tx: the whole upper body slides forward or back (px). The feet stay where the ground is: only the hips move."""
     global grid
     grid = newgrid()
     sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31, 15.5 + by
     hx = tx + round(lean * (33 - 7) / 31)
-    arm(sx - 2.4, sy, far_arm[0], far_arm[1], False, wrist=False)
+    arm(sx - 2.4, sy, far_arm[0], far_arm[1], False, wrist=False, palm=palm)
     leg(31.8 + tx, 33 + by, far_leg[0], far_leg[1], far_leg[2], False)
     blit(shear(TORSO, lean), tx, by)
     leg(34 + tx, 33 + by, near_leg[0], near_leg[1], near_leg[2], True)
-    arm(sx, sy, near_arm[0], near_arm[1], True)
+    arm(sx, sy, near_arm[0], near_arm[1], True, palm=palm)
     blit(HEAD, hx, by + hy); sep(shift(HMASK, hx, by + hy))
     boots = set()
     for y in range(H):
@@ -202,31 +202,49 @@ def walk(i, N=10, S=14.0):
     na = (-sw * 30 + 4, -sw * 30 + 4 + 58 + 28 * max(0, -sw)); fa = (sw * 30 + 4, sw * 30 + 4 + 58 + 28 * max(0, sw))
     return frame(by, hy, n, f, na, fa, lean, tx)
 
-def arm_mask(sx, sy, a1, a2):
-    r1, r2 = math.radians(a1), math.radians(a2); ex, ey = sx + 7.9 * math.sin(r1), sy + 7.9 * math.cos(r1); fx, fy = ex + 6.8 * math.sin(r2), ey + 6.8 * math.cos(r2)
-    return cap(sx, sy, 2.4, ex, ey, 1.9) | cap(ex, ey, 1.9, fx, fy, 1.7) | ell(fx + 1.7 * math.sin(r2), fy + 1.7 * math.cos(r2), 2.4, 2.3), (fx + 1.7 * math.sin(r2), fy + 1.7 * math.cos(r2))
-BL_N, BL_NEAR, BL_FAR = 8, [(12, 122), (44, 92), (26, 165), (-4, 138)], [(4, 150), (36, 112), (14, 172), (-10, 150)]
-def block(i):      # SUPER-SPEED BLOCK (the BARRAGE): his idle stance, but his arms are a blur: the arm is in a new guard every picture (high, forward, low, across) and the last three are still there, fading: translucent red copies, white speed streaks behind the fists, gold sparks round the hands
-    ph = i / BL_N; lean = 1.6; by = round(0.5 + 0.5 * math.sin(2 * math.pi * 2 * ph)); n = BL_NEAR[i % 4]; f = BL_FAR[(i + 2) % 4]
-    g = frame(by, 0, (39.6, 55, 0), (28.8, 55, 0), n, f, lean, 0)
+BL_N = 10       # 2 SNAP (the hand shoots up) + 6 HOLD (a loop) + 2 IMPACT (a blow was blocked: a burst of lightning)
+YEL, YEL_L, YEL_D = '#ffe14a', '#fff9b0', '#d9a40e'
+def line(g, x0, y0, x1, y1, col):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for k in range(n + 1):
+        x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
+        if 0 <= x < W and 0 <= y < H and g[y][x] in (None, OUT): g[y][x] = col
+def bolt(g, x0, y0, ang, ln, flip):
+    """a jagged yellow lightning line from (x0, y0) going out at ang degrees (0 = right, -90 = up): it zig-zags +- 52 degrees, a bright core and a darker edge"""
+    pts = [(x0, y0)]; x, y = x0, y0; steps = max(2, round(ln / 4)); st = ln / steps
+    for k in range(steps):
+        a = math.radians(ang + (44 if (k + flip) % 2 == 0 else -44)); x += math.cos(a) * st; y += math.sin(a) * st; pts.append((x, y))
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]): line(g, round(ax), round(ay) + 1, round(bx), round(by) + 1, YEL_D)      # (the darker edge, one pixel under the line)
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]): line(g, round(ax), round(ay), round(bx), round(by), YEL)
+    for (px, py) in pts[1::2]:
+        if 0 <= round(px) < W and 0 <= round(py) < H and g[round(py)][round(px)] in (None, OUT, YEL, YEL_D): g[round(py)][round(px)] = YEL_L
+def hand_point(sx, sy, a1, a2):
+    r1, r2 = math.radians(a1), math.radians(a2); ex, ey = sx + 7.9 * math.sin(r1), sy + 7.9 * math.cos(r1)
+    return ex + 8.4 * math.sin(r2), ey + 8.4 * math.cos(r2), ex, ey
+def block(i):      # SUPER-SPEED BLOCK: his idle stance, and his hand shoots up in front of him (pictures 0 - 1: it is on its way, long yellow action lines trail behind it), stays there (2 - 7: a flat hand with yellow lightning crackling round both hands), and when a blow lands on it (8 - 9) a burst of lightning flies out of the hand
+    NEAR, FAR = (36, 106), (18, 128); lean = 1.6; imp = i >= 8; hold = i >= 2
+    if i == 0: n, f = (22, 118), (10, 140)
+    elif i == 1: n, f = (30, 110), (14, 134)
+    else:
+        j = (i - 2) % 6; n = (NEAR[0] + (1, -1, 2, -2, 0, 1)[j] - (3 if imp else 0), NEAR[1] + (0, 2, -1, 1, -2, 0)[j]); f = (FAR[0] + (-1, 1, 0, 2, -2, 1)[j], FAR[1] + (1, -1, 2, 0, -1, 1)[j])
+    by = 0 if i < 2 else (i + 1) % 2 if not imp else 1
+    g = frame(by, 0, (39.6, 55, 0), (28.8, 55, 0), n, f, lean, 0, palm=hold)
     sx, sy = 33.8 + lean * (33 - 15.5) / 31, 15.5 + by
-    def ghost(m, rgb, a):
-        for (x, y) in m:
-            if 0 <= x < W and 0 <= y < H and g[y][x] is None: g[y][x] = '#%02x%02x%02x%02x' % (rgb + (a,))
-    for back, a in ((3, 120), (2, 165), (1, 215)):      # (the three guards before this one, the oldest the faintest)
-        ghost(arm_mask(sx - 2.4, sy, *BL_FAR[(i + 2 - back) % 4])[0], (232, 70, 62), a)
-        ghost(arm_mask(sx, sy, *BL_NEAR[(i - back) % 4])[0], (255, 98, 78), a)
-    fx, fy = arm_mask(sx, sy, *n)[1]
-    for k, a in ((1, 255), (2, 235), (3, 190), (4, 140), (5, 90)):      # (white speed streaks trailing behind the near fist)
-        for dy in (-1, 1):
-            x, y = round(fx) - 3 - k * 2, round(fy) + dy * 2 + (i % 2)
-            for dx in (0, 1):
-                if 0 <= x + dx < W and 0 <= y < H and g[y][x + dx] is None: g[y][x + dx] = '#ffffff%02x' % a
-    seed = i * 7 + 3
-    for k in range(5):      # (gold sparks round his hands)
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff; x = 34 + (seed >> 8) % 15; seed = (seed * 1103515245 + 12345) & 0x7fffffff; y = 11 + (seed >> 8) % 20
-        for (dx, dy) in ((0, 0),) + (((1, 0), (0, 1)) if k % 2 == 0 else ()):
-            if 0 <= x + dx < W and 0 <= y + dy < H and g[y + dy][x + dx] is None: g[y + dy][x + dx] = '#ffe98a' + ('f0' if k % 2 == 0 else 'b4')
+    hx, hy, ex, ey = hand_point(sx, sy, *n); fhx, fhy, _, _ = hand_point(sx - 2.4, sy, *f)
+    if not hold:      # (on its way: long yellow action lines above and below the arm and a short bolt off the hand)
+        for k, dy in enumerate((-6, -4, 5, 7)):
+            x1 = round(hx) + 1 - k % 2; x0 = x1 - 13 + 2 * k - 3 * (i == 0)
+            line(g, x0, round(hy) + dy, x1, round(hy) + dy, YEL if k % 2 == 0 else YEL_L); line(g, x0 + 1, round(hy) + dy + 1, x1 - 2, round(hy) + dy + 1, YEL_D)
+        bolt(g, round(hx) + 2, round(hy), -20 + 40 * i, 7, i)
+    angs = (-62, -14, 34) if not imp else (-100, -66, -32, 2, 36, 70, 104)
+    for k, a in enumerate(angs):      # (lightning round the near hand: it flickers, a different set of lines every picture)
+        if hold: bolt(g, round(hx) + 2, round(hy), a + ((i * 17 + k * 29) % 25) - 12, (11 if not imp else 14) + (i + k) % 3, (i + k) % 2)
+    if hold:
+        for k, a in enumerate((-80, 30) if not imp else (-90, -20, 50, 120)):      # (and round the far hand, smaller)
+            bolt(g, round(fhx) + 1, round(fhy), a + ((i * 13 + k * 31) % 21) - 10, 7 + (i + k) % 2, (i + k + 1) % 2)
+    if imp:      # (the spark of the blow on the palm)
+        for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            if 0 <= round(hx) + 2 + dx < W: g[round(hy) + dy][round(hx) + 2 + dx] = YEL_L
     return g
 
 def sheet(frames):
