@@ -38,7 +38,8 @@ async function scFrames(n, per, ms) {      // n frames of the game; per(i) runs 
 }
 async function scUntil(cond, max, ms) { for (let i = 0; i < max; i++) { if (cond()) return true; if (!(await scFrames(1, null, ms))) return false; } return cond(); }
 const scIntro = () => scUntil(() => !vs || vs.ph !== 'intro', 40, 250);      // (the countdown before a fight: frames of 250 ms, nothing to find in it)
-const scKey = (c, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: c, key: c === 'Space' ? ' ' : c.slice(0, 3) === 'Key' ? c.slice(3).toLowerCase() : c, bubbles: true }));
+const SC_SWAP = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft', KeyA: 'KeyD', KeyD: 'KeyA' };      // (v1.225 in a fight that is turned over the keys are turned over too: the scan means "towards him" when it presses right)
+const scKey = (c, down) => { if (mS < 0 && SC_SWAP[c]) c = SC_SWAP[c]; window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: c, key: c === 'Space' ? ' ' : c.slice(0, 3) === 'Key' ? c.slice(3).toLowerCase() : c, bubbles: true })); };
 function scPlayer(seed) {      // a hand that plays at random: walks, jumps, crouches and presses every button
   let s = seed * 7919 + 13; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, up = [], KEYS = ['KeyJ', 'KeyJ', 'KeyJ', 'KeyJ', 'Space', 'KeyS', 'KeyK', 'KeyL', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyC'], HOLDS = ['KeyD', 'KeyA', 'KeyB', 'KeyD']; let held = '', f = 0;
   return {
@@ -98,7 +99,7 @@ function scData() {
   SC.say = 'THE SAVES';
   try { const c = bkMake(); scT(!!bkRead(c), 'THE SAVE CODE DOES NOT READ BACK', ''); } catch (e) { scErr(e, 'SAVE CODE'); }
   const sv = loadSaves(); scT(Array.isArray(sv) && sv.length === 3, 'SAVE SLOTS', ''); scT(Number.isFinite(PROG.m) && PROG.m >= 0, 'MONEY IS NOT A NUMBER', String(PROG.m));
-  for (const w of SC_WHO.concat('cu5', 'cu6')) scT(!!document.querySelector('#fsGrid .fst[data-who="' + w + '"]'), 'NO FIGHTER FACE FOR ' + w, '');      // (v1.180 the faces of the fighter screen)
+  for (const w of SC_WHO.concat('cu5', 'cu6', 'cu7')) scT(!!document.querySelector('#fsGrid .fst[data-who="' + w + '"]'), 'NO FIGHTER FACE FOR ' + w, '');      // (v1.180 the faces of the fighter screen)
   SC.say = 'THE CODE AGAINST THE PAGE';      // the page's own text: every call that names a page element by its id is for a thing that is in the page, every call that plays a sound names one that exists
   try {
     const src = [...document.scripts].reduce((a, b) => b.textContent.length > a.textContent.length ? b : a).textContent, miss = new Set(), re = /\$\('([A-Za-z][\w-]*)'\)/g; let m, n = 0;
@@ -155,6 +156,176 @@ async function scMenus() {
   await look('SKILLS', '#skills', () => { show('modes'); $('skillsMode').click(); });
   for (const [t, bt] of SK_TABS) await look('SKILLS ' + t.toUpperCase(), '#skills', () => $(bt).click());
   { const a0 = PROG.ach; PROG.ach = {}; await look('ACHIEVEMENTS', '#ach', () => { show('modes'); $('achMode').click(); }); PROG.ach = { jto: 1, cool: 1, jarvis: 1 }; await look('ACHIEVEMENTS, ALL EARNED', '#ach', () => { show('modes'); $('achMode').click(); }); PROG.ach = a0; }      // (v1.210)
+  {      // (v1.262 - v1.265 THE CURSED LAB: one human, a young man or, with the switch, a young woman; he stands, breathes and blinks; a tall list with four tabs, HAIR (40 hairstyles for each), EXTRAS (beards, glasses, hats, earrings), CLOTHES (40 outfits for each, shown as whole bodies) and GEAR (capes and coats, neckwear, gloves, bags); on the right two sets of swatches, 13 hair colours and 14 skin tones; the choice is kept in js_lab2 and the five fighters of the old lab are erased)
+    const lk = localStorage.getItem('js_lab2'), px = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cnt = () => { const d = px($('labPv')); let n = 0, pk = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; if (d[i] > 200 && d[i] - d[i + 1] > 30 && d[i + 2] > 140) pk++; } return [n, pk]; };
+    const hash = c => { const d = px(c); let h = 7; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h; }, heads = () => [...$('labList').children].map(b => hash(b.firstChild)), solid = c => { const d = px(c); let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return n; };
+    const lum = c => { const d = px(c); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) n += d[i] + d[i + 1] + d[i + 2]; return n; }, blue = c => { const d = px(c); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i + 2] > d[i] + 40) n++; return n; }, body = (sx, o) => labHuman({ ...labPose(1000, sx), xm: 0, ...o }), vis = id => getComputedStyle($(id)).display !== 'none', sv = () => JSON.parse(localStorage.getItem('js_lab2'));
+    try { localStorage.setItem('js_lab2', '{"sex":0}'); } catch { /* the storage is blocked */ }      // (a save of v1.262, without hairstyle, colour, skin and extras: the plain ones)
+    await look('CURSED LAB', '#lab', () => { show('modes'); $('labMode').click(); });
+    let s = window.__lab(), c = cnt(); scT(s.sex === 0 && s.cap === 'TOKYO UNIFORM' && s.cl.join() === '0,0' && [...document.querySelectorAll('#labT .labTab')].map(b => b.textContent).join() === 'HAIR,EXTRAS,CLOTHES,GEAR,FACE,BODY' && s.cap2 === 'SIDE PART / DARK BROWN' && s.cap3 === 'LIGHT SKIN' && s.btn === 'SWITCH TO WOMAN' && s.tab === 0 && s.ctab === 0 && s.n === 40 && s.sw === 13 && s.nh === 13 && s.ns === 14 && vis('labCh') && !vis('labCs') && c[0] > 700 && c[1] < 5, 'THE CURSED LAB DOES NOT SHOW THE YOUNG MAN AND HIS LIST', JSON.stringify([c, s.n, s.sw, s.nh, s.ns, s.tab, s.ctab, s.cap, s.btn, [...document.querySelectorAll('#labT .labTab')].map(b => b.textContent).join()]));
+    const hm = heads(); scT(LABMS.length === 40 && LABWS.length === 40 && new Set(hm).size === 40 && [...$('labList').children].every(b => solid(b.firstChild) > 500), 'THE 40 HEADS OF THE MEN ARE NOT 40 DIFFERENT PICTURES', JSON.stringify(hm));
+    const bm = hash($('labPv')); $('labList').children[6].click(); await scFrames(2); s = window.__lab();
+    scT(s.hs[0] === 6 && s.cap2 === 'POMPADOUR / DARK BROWN' && hash($('labPv')) !== bm && localStorage.getItem('js_lab2') === '{"sex":0,"hs":[6,5],"hc":[1,1],"sk":[2,2],"ex":[0,0],"cl":[0,0],"fc":[[0,0,0,0,0,0],[0,0,0,0,0,0]],"bd":[[1,1,1,2,2,2],[1,1,1,2,2,2]],"m1n":4,"m1s":[0,1,2,3,4]}', 'TAPPING A HEAD DOES NOT GIVE HIM THAT HAIRSTYLE', JSON.stringify([s, localStorage.getItem('js_lab2')]));
+    const bm2 = hash($('labPv')); $('labCh').children[8].click(); await scFrames(2); s = window.__lab();
+    scT(s.hc[0] === 8 && s.cap2 === 'POMPADOUR / BLUE' && hash($('labPv')) !== bm2 && heads().join() !== hm.join() && new Set(heads()).size === 40 && $('labList').children[6].classList.contains('on') && $('labCh').children[8].classList.contains('on'), 'TAPPING A COLOUR DOES NOT DYE THE HAIR OF HIM AND OF THE LIST', JSON.stringify(s));
+    const lt0 = lum(body(0, { hs: 6, hc: 8, sk: 2 })), bl0 = blue(body(0, { hs: 6, hc: 8, sk: 2 })), hd1 = heads().join(); $('labC1').click(); await scFrames(2); s = window.__lab();
+    scT(s.ctab === 1 && vis('labCs') && !vis('labCh') && s.sw === 14 && $('labCs').children[2].classList.contains('on') && $('labC1').classList.contains('on') && !$('labC0').classList.contains('on'), 'THE SKIN TAB DOES NOT SHOW THE 14 SKIN TONES', JSON.stringify(s));
+    await look('CURSED LAB, SKIN TONES', '#lab', () => $('labCs').children[7].click()); await scFrames(2); s = window.__lab();
+    scT(s.sk[0] === 7 && s.cap3 === 'DARK BROWN SKIN' && lum(body(0, { hs: 6, hc: 8, sk: 7 })) < lt0 && heads().join() !== hd1 && new Set(heads()).size === 40 && $('labCs').children[7].classList.contains('on') && sv().sk[0] === 7 && sv().hc[0] === 8, 'TAPPING A SKIN TONE DOES NOT DARKEN HIS SKIN, THE LIST AND THE SAVE', JSON.stringify(s));
+    scT(blue(body(0, { hs: 6, hc: 8, sk: 10 })) > bl0 + 60 && lum(body(0, { hs: 6, hc: 8, sk: 0 })) > lt0, 'THE FUN AND THE PALE SKIN TONES DO NOT CHANGE HIS COLOUR', [blue(body(0, { hs: 6, hc: 8, sk: 10 })), bl0].join());
+    const b0 = hash(body(0, { hs: 6, hc: 8, sk: 7 })); $('labT1').click(); await scFrames(2); s = window.__lab(); const xh = heads();
+    scT(s.tab === 1 && s.n === 13 && $('labList').children[0].dataset.i === '-1' && $('labList').children[0].classList.contains('on') && new Set(xh).size === 13 && $('labT1').classList.contains('on') && ![...$('labList').children].slice(1).some(b => b.classList.contains('on')), 'THE EXTRAS TAB DOES NOT SHOW NONE AND THE 12 EXTRAS OF HIM', JSON.stringify([s, xh]));
+    $('labList').children[3].click(); await scFrames(2); s = window.__lab(); const e1 = hash(body(0, { hs: 6, hc: 8, sk: 7, xm: 4 }));
+    scT(s.ex[0] === 4 && s.cap3 === 'DARK BROWN SKIN / FULL BEARD' && e1 !== b0 && !$('labList').children[0].classList.contains('on') && $('labList').children[3].classList.contains('on') && sv().ex[0] === 4, 'TAPPING FULL BEARD DOES NOT GIVE HIM A BEARD', JSON.stringify(s));
+    $('labList').children[4].click(); $('labList').children[8].click(); $('labList').children[11].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 8 + 128 + 1024 && s.cap3 === 'DARK BROWN SKIN / 3 EXTRAS' && !$('labList').children[3].classList.contains('on') && $('labList').children[4].classList.contains('on'), 'ONE EXTRA OF A GROUP AT A TIME DOES NOT WORK (TWO BEARDS AT ONCE)', JSON.stringify(s));
+    await look('CURSED LAB, EXTRAS', '#lab', () => $('labList').children[12].click()); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 8 + 128 + 2048 && !$('labList').children[11].classList.contains('on') && $('labList').children[12].classList.contains('on'), 'TAPPING A BEANIE DOES NOT TAKE THE CAP OFF', JSON.stringify(s));
+    $('labList').children[12].click(); await scFrames(2); s = window.__lab(); scT(s.ex[0] === 8 + 128 && s.cap3 === 'DARK BROWN SKIN / 2 EXTRAS', 'TAPPING AN ACTIVE EXTRA DOES NOT TAKE IT OFF', JSON.stringify(s));
+    $('labList').children[0].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 0 && s.cap3 === 'DARK BROWN SKIN' && hash(body(0, { hs: 6, hc: 8, sk: 7, xm: s.ex[0] })) === b0 && $('labList').children[0].classList.contains('on') && sv().ex[0] === 0, 'NONE DOES NOT TAKE ALL HIS EXTRAS OFF', JSON.stringify(s));
+    scT([[0, 0, 0, 1], [0, 1, 1, 2], [0, 2, 1, 0], [0, 2, 7, 130], [0, 130, -1, 0], [1, 0, 3, 8], [1, 8, 4, 16], [1, 16, 10, 1040], [1, 1040, 11, 2064], [0, 0, 12, 4096], [0, 4096, 13, 8192], [0, 4096, 12, 0], [0, 4096, 16, 4096 + 65536], [0, 4097, -2, 1], [0, 4097, -1, 4096], [1, 0, 24, 1 << 24], [1, 1 << 12, 14, 1 << 14]].every(([sx, m, i, r]) => labToggle(sx, m, i) === r) && labFixEx(0, 4095) === 1153 && labFixEx(1, 4095) === 1 + 8 + 1024 && labFixEx(0, -1) === 0 && labFixEx(1, 'x') === 0 && labFixEx(0, 5000) === 4232 && labFixEx(0, 4096 + 8192) === 4096 && labFixEx(0, 1 << 24) === 0 && labFixEx(1, 1 << 24) === 1 << 24 && labFixEx(1, 1 << 25) === 0, 'THE EXTRAS RULES (ONE OF A GROUP, NONE, A BROKEN MASK, THE GEAR BITS) ARE WRONG', [labFixEx(0, 4095), labFixEx(1, 4095), labFixEx(0, 5000)].join());
+    await look('CURSED LAB, CLOTHES', '#lab', () => $('labT2').click()); window.__lab.flush(); s = window.__lab(); const cm = heads();
+    scT(s.tab === 2 && s.n === 40 && new Set(cm).size === 40 && $('labList').classList.contains('bd') && [...$('labList').children].every(b => b.firstChild.width === 42 && b.firstChild.height === 100 && solid(b.firstChild) > 600) && $('labList').children[0].classList.contains('on') && $('labT2').classList.contains('on') && [...$('labList').children].map(b => b.textContent).join() === LABOM.map(e => e[0]).join(), 'THE CLOTHES TAB DOES NOT SHOW THE 40 OUTFITS OF HIM AS 40 WHOLE BODIES', JSON.stringify([s, cm]));
+    const ob = hash($('labPv')); $('labList').children[20].click(); await scFrames(2); s = window.__lab();
+    scT(s.cl[0] === 20 && s.cl[1] === 0 && s.cap === 'SCHOOL BLAZER' && hash($('labPv')) !== ob && $('labList').children[20].classList.contains('on') && !$('labList').children[0].classList.contains('on') && sv().cl.join() === '20,0', 'TAPPING AN OUTFIT DOES NOT DRESS HIM IN IT', JSON.stringify([s, localStorage.getItem('js_lab2')]));
+    $('labCs').children[4].click(); window.__lab.flush(); const cm4 = heads(); $('labCs').children[7].click(); window.__lab.flush();
+    scT(new Set(cm4).size === 40 && cm4.join() !== cm.join() && heads().join() === cm.join(), 'A NEW SKIN TONE DOES NOT CHANGE THE 40 BODIES OF THE CLOTHES TAB (OR THE SAME CHOICE DOES NOT DRAW THE SAME BODIES)', '');
+    await look('CURSED LAB, GEAR', '#lab', () => $('labT3').click()); window.__lab.flush(); s = window.__lab(); const gm = heads();
+    scT(s.tab === 3 && s.n === 13 && new Set(gm).size === 13 && $('labList').children[0].dataset.i === '-2' && $('labList').children[0].classList.contains('on') && [...$('labList').children].every(b => solid(b.firstChild) > 600) && [...$('labList').children].map(b => b.textContent).join() === 'NONE,' + LABXM.slice(LABNH).map(e => e[0]).join(), 'THE GEAR TAB DOES NOT SHOW NONE AND THE 12 PIECES OF GEAR OF HIM', JSON.stringify([s, gm]));
+    $('labList').children[1].click(); await scFrames(2); s = window.__lab(); const g1 = hash($('labPv'));
+    scT(s.ex[0] === 4096 && s.cap3 === 'DARK BROWN SKIN / CAPE' && $('labList').children[1].classList.contains('on') && !$('labList').children[0].classList.contains('on') && sv().ex[0] === 4096, 'TAPPING THE CAPE DOES NOT GIVE HIM A CAPE', JSON.stringify(s));
+    $('labList').children[2].click(); $('labList').children[5].click(); $('labList').children[8].click(); $('labList').children[10].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 8192 + 65536 + 524288 + 2097152 && s.cap3 === 'DARK BROWN SKIN / 4 EXTRAS' && !$('labList').children[1].classList.contains('on') && $('labList').children[2].classList.contains('on') && hash($('labPv')) !== g1, 'ONE COAT, ONE NECKWEAR, ONE GLOVE AND ONE BAG AT A TIME DO NOT WORK', JSON.stringify(s));
+    $('labT1').click(); $('labList').children[3].click(); $('labT3').click(); window.__lab.flush(); $('labList').children[0].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 4 && s.cap3 === 'DARK BROWN SKIN / FULL BEARD' && $('labList').children[0].classList.contains('on'), 'NONE IN THE GEAR TAB DOES NOT TAKE THE GEAR OFF AND KEEP THE BEARD', JSON.stringify(s));
+    $('labList').children[2].click(); $('labT1').click(); $('labList').children[0].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[0] === 8192 && s.cap3 === 'DARK BROWN SKIN / LONG COAT' && $('labList').children[0].classList.contains('on'), 'NONE IN THE EXTRAS TAB DOES NOT TAKE THE BEARD OFF AND KEEP THE COAT', JSON.stringify(s));
+    $('labT3').click(); $('labList').children[0].click(); await scFrames(2); s = window.__lab(); scT(s.ex[0] === 0 && s.cap3 === 'DARK BROWN SKIN', 'NONE IN THE GEAR TAB DOES NOT TAKE THE LAST GEAR OFF', JSON.stringify(s));
+    const hd = () => [...$('labList').children].filter(b => b.classList.contains('labHd')), it = i => hd().find(b => b.dataset.i === String(i)), fcv = (sx, g, i) => { const f = [0, 0, 0, 0, 0, 0]; f[g] = i; return hash(labThumb({ sx, hs: 4, hc: 1, sk: 2, xm: 0, cl: 0, fc: f, bd: [1, 1, 1, 2, 2, 2] })); }, bdv = (sx, bd, o = {}) => hash(body(sx, { hs: 4, hc: 1, sk: 2, bd, fc: [0, 0, 0, 0, 0, 0], ...o }));      // (v1.266: the heads and bodies of the FACE and BODY tabs; fcv: one face group set to an item; bdv: a body)
+    await look('CURSED LAB, FACE', '#lab', () => $('labT4').click()); window.__lab.flush(); await scFrames(2); s = window.__lab(); const fh = hd().map(b => hash(b.firstChild));
+    scT(s.tab === 4 && s.n === 56 && hd().length === 51 && $('labList').querySelectorAll('.labSec').length === 5 && new Set(fh).size === 47 && hd().every(b => solid(b.firstChild) > 500) && [0, 16, 32, 48, 64].every(i => it(i).classList.contains('on')) && $('labT4').classList.contains('on') && !$('labList').classList.contains('bd'), 'THE FACE TAB DOES NOT SHOW THE 51 FACES (EYES, BROWS, MOUTH, DETAILS, MARKS)', JSON.stringify([s.tab, s.n, hd().length, new Set(fh).size]));
+    const fp = hash($('labPv')); it(1).click(); it(19).click(); it(34).click(); it(53).click(); it(65).click(); await scFrames(2); s = window.__lab(); const fh2 = hd().map(b => hash(b.firstChild));
+    scT(s.fc[0].join() === '1,3,2,5,1,0' && s.fc[1].join() === '0,0,0,0,0,0' && hash($('labPv')) !== fp && it(1).classList.contains('on') && !it(0).classList.contains('on') && it(65).classList.contains('on') && sv().fc[0].join() === '1,3,2,5,1,0' && fh2.join() !== fh.join(), 'TAPPING A FACE DOES NOT CHANGE HIS EYES, BROWS, MOUTH, DETAIL AND MARK (OR DOES NOT SAVE THEM)', JSON.stringify([s.fc, sv().fc]));
+    const fe = hash($('labPv')); $('labC2').click(); await scFrames(2); s = window.__lab(); $('labCe').children[5].click(); await scFrames(2); const s2 = window.__lab();
+    scT(s.ctab === 2 && s.ne === 10 && s.sw === 10 && vis('labCe') && !vis('labCh') && !vis('labCs') && $('labC2').classList.contains('on') && s2.fc[0][5] === 5 && $('labCe').children[5].classList.contains('on') && !$('labCe').children[0].classList.contains('on') && hash($('labPv')) !== fe && sv().fc[0][5] === 5 && hd().map(b => hash(b.firstChild)).join() !== fh2.join(), 'THE EYES TAB DOES NOT SHOW 10 EYE COLOURS OR DOES NOT COLOUR HIS EYES, THE LIST AND THE SAVE', JSON.stringify([s.ctab, s.ne, s2.fc]));
+    $('labC0').click(); await scFrames(1);
+    let bad = ''; for (const sx of [0, 1]) { const base = fcv(sx, 0, 0), seen = new Set([base]); for (let g = 0; g < 5; g++) for (let i = 1; i < LABFN[g]; i++) { const h = fcv(sx, g, i); seen.add(h); if (h === base) bad += ` ${sx}/${g}/${i} nothing`; } if (seen.size !== 47) bad += ` same faces ${sx}/${seen.size}`; const ce = new Set(); for (let i = 0; i < 10; i++) ce.add(fcv(sx, 5, i)); if (ce.size !== 10) bad += ` same eye colours ${sx}/${ce.size}`; }
+    scT(bad === '', 'A FACE ITEM DRAWS NOTHING, LOOKS LIKE ANOTHER OR AN EYE COLOUR LOOKS LIKE ANOTHER', bad);
+    await look('CURSED LAB, BODY', '#lab', () => $('labT5').click()); window.__lab.flush(); await scFrames(2); s = window.__lab(); const bh = hd().map(b => hash(b.firstChild));
+    scT(s.tab === 5 && s.n === 33 && hd().length === 27 && $('labList').querySelectorAll('.labSec').length === 6 && $('labList').classList.contains('bd') && new Set(bh).size === 22 && hd().every(b => b.firstChild.width === 42 && b.firstChild.height === 100 && solid(b.firstChild) > 600) && [1, 17, 33, 50, 66, 82].every(i => it(i).classList.contains('on')) && $('labT5').classList.contains('on'), 'THE BODY TAB DOES NOT SHOW THE 27 BODIES (TYPE, HEIGHT, AGE, CHEST, SHOULDERS, WAIST)', JSON.stringify([s.tab, s.n, hd().length, new Set(bh).size]));
+    const bp = hash($('labPv')); it(3).click(); it(18).click(); it(35).click(); it(52).click(); it(64).click(); it(84).click(); await scFrames(2); s = window.__lab();
+    scT(s.bd[0].join() === '3,2,3,4,0,4' && s.bd[1].join() === '1,1,1,2,2,2' && hash($('labPv')) !== bp && it(3).classList.contains('on') && !it(1).classList.contains('on') && it(84).classList.contains('on') && sv().bd[0].join() === '3,2,3,4,0,4', 'TAPPING A BODY DOES NOT CHANGE HIS TYPE, HEIGHT, AGE, CHEST, SHOULDERS AND WAIST (OR DOES NOT SAVE THEM)', JSON.stringify([s.bd, sv().bd]));
+    scT(labBody({ sx: 0, bd: [1, 1, 3, 2, 2, 2] }).gr > 0 && labBody({ sx: 0, bd: [1, 1, 1, 2, 2, 2] }).gr === 0 && labBody({ sx: 0, bd: [1, 0, 1, 2, 2, 2] }).hs < labBody({ sx: 0, bd: [1, 2, 1, 2, 2, 2] }).hs, 'AGE DOES NOT GREY THE HAIR OR HEIGHT DOES NOT CHANGE THE SIZE', '');
+    bad = ''; for (const sx of [0, 1]) { const base = bdv(sx, [1, 1, 1, 2, 2, 2]), seen = new Set([base]); for (let g = 0; g < 6; g++) for (let i = 0; i < LABBN[g]; i++) { if (i === [1, 1, 1, 2, 2, 2][g]) continue; const bd = [1, 1, 1, 2, 2, 2]; bd[g] = i; const h = bdv(sx, bd); seen.add(h); if (h === base) bad += ` ${sx}/${g}/${i} nothing`; } if (seen.size !== 22) bad += ` same bodies ${sx}/${seen.size}`; }
+    scT(bad === '', 'A BODY STEP DRAWS NOTHING OR LOOKS LIKE ANOTHER', bad);
+    bad = ''; for (const sx of [0, 1]) for (const bd of [[0, 0, 0, 0, 0, 0], [3, 2, 1, 4, 4, 4], [4, 1, 3, 3, 3, 4], [4, 0, 2, 4, 0, 0]]) for (const fc of [[0, 0, 0, 0, 0, 0], [11, 7, 7, 10, 11, 9]]) { const seen = new Set(); for (let cl = 0; cl < 40; cl++) { const b = bdv(sx, bd, { cl, fc }); seen.add(b); if (solid(body(sx, { cl, bd, fc })) < 700) bad += ` ${sx}/${bd}/${cl} thin`; } if (seen.size !== 40) bad += ` same outfits ${sx}/${bd}/${seen.size}`; const g0 = bdv(sx, bd, { cl: 20, fc }), gs = new Set([g0]); for (let i = LABNH; i < (sx ? LABXW : LABXM).length; i++) { const h = bdv(sx, bd, { cl: 20, fc, xm: 1 << i }); gs.add(h); if (h === g0) bad += ` ${sx}/${bd}/gear ${i} nothing`; } if (gs.size !== (sx ? LABXW : LABXM).length - LABNH + 1) bad += ` same gear ${sx}/${bd}`; }
+    scT(bad === '', 'AN OUTFIT OR A PIECE OF GEAR DOES NOT FIT AN EXTREME BODY OR FACE (DRAWS NOTHING OR LOOKS LIKE ANOTHER)', bad);
+
+    const vio = () => { const d = px($('labPv')); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i + 2] > 230 && d[i] > 110 && d[i] < 190 && d[i + 1] > 60 && d[i + 1] < 130) n++; return n; }, pwr = (sx, bd) => { const o = LAB.bd[sx]; LAB.bd[sx] = bd; const r = labPower(sx); LAB.bd[sx] = o; return r; };      // (v1.267: vio: the violet edge of a shadow on the picture; pwr: what a body gives)
+    LAB.fc[0] = [0, 0, 0, 0, 0, 0]; LAB.bd[0] = [1, 1, 1, 2, 2, 2]; labSave();      // (his plain body: the BODY tests above left another one)
+    await look('CURSED LAB, POWER', '#lab', () => $('labGo').click()); await scFrames(2); s = window.__lab(); const idle = hash($('labPv')), v0 = vio();
+    scT(s.step === 1 && s.m1h === 'CURSED LAB: POWER' && s.go === 'DONE' && s.back === 'BACK TO DESIGN' && vis('labPow') && !vis('labList') && !vis('labT') && !vis('labCols') && !vis('labSex') && $('labPwSt').querySelectorAll('.pip.on').length === 9 && $('labPwSt').textContent.includes('15 S') && $('labUse').textContent === 'USE SHADOW SUMMON' && !$('labUse').disabled && s.pw === 'ready' && $('labPwBar').dataset.s === 'ready' && $('labPwNote').textContent === 'YOUR BODY: AN AVERAGE BODY, NO BONUS' && $('labPwHow').children.length === 3, 'THE SECOND SCREEN (CONTINUE) DOES NOT SHOW THE SHADOW SUMMON CARD (STATS, BUTTON, METER, NOTE) AND HIDE THE DESIGN TABS', JSON.stringify([s.step, s.pw, $('labUse').textContent, $('labPwNote').textContent, $('labPwSt').querySelectorAll('.pip.on').length]));
+    const A = [1, 1, 1, 2, 2, 2], T = (i, v) => { const b = A.slice(); b[i] = v; return b; };
+    scT(pwr(0, T(0, 0)).spd > pwr(0, A).spd && pwr(0, A).spd > pwr(0, T(0, 4)).spd && pwr(0, T(0, 3)).pow > pwr(0, A).pow && pwr(0, A).pow > pwr(0, T(0, 0)).pow && pwr(0, T(1, 2)).time === 9.5 && pwr(0, A).time === 8 && pwr(0, T(1, 0)).time === 7 && pwr(1, T(0, 0)).spd > pwr(1, A).spd && pwr(1, T(0, 4)).spd < pwr(1, A).spd && pwr(1, T(0, 3)).pow < pwr(1, T(0, 2)).pow && pwr(1, T(1, 2)).time === 9.5 && pwr(0, A).cd === 15, 'THE BODY DOES NOT CHANGE THE SHADOWS (SLIM FASTER, MUSCULAR HARDER, TALL LONGER)', JSON.stringify([pwr(0, T(0, 0)), pwr(0, T(0, 3)), pwr(0, T(1, 2))]));
+    LAB.bd[0] = [3, 2, 1, 2, 2, 2]; labSync(); scT($('labPwNote').textContent === 'YOUR BODY: SLOW SHADOWS / HARD HITS / LONG TIME' && $('labPwSt').textContent.includes('9.5 S') && $('labPwSt').querySelectorAll('.pip.on').length === 4 + 3 + 5, 'THE CARD DOES NOT FOLLOW THE BODY OF HIM', $('labPwNote').textContent); LAB.bd[0] = A.slice(); labSync();
+    $('labUse').click(); await scFrames(2, null, 100); s = window.__lab(); const ch = hash($('labPv'));
+    scT(s.pw === 'active' && s.pwd === 8000 && $('labUse').disabled && $('labUse').textContent.startsWith('SHADOWS ') && $('labPwBar').dataset.s === 'active' && ch !== idle, 'THE BUTTON DOES NOT START SHADOW SUMMON (THE ROOM DOES NOT GO DARK)', JSON.stringify([s.pw, $('labUse').textContent, ch === idle]));
+    await scFrames(20, null, 100); const v1 = vio(); $('labUse').click(); await scFrames(1, null, 100); s = window.__lab();
+    scT(v1 >= 8 && v1 > v0 + 6 && s.pw === 'active' && hash($('labPv')) !== idle, 'THE TWO SHADOWS DO NOT STAND BESIDE HIM (NO VIOLET EDGES ON THE PICTURE)', JSON.stringify([v0, v1, s.pw]));
+    await scFrames(40, null, 100); s = window.__lab(); scT(s.pw === 'active' && $('labUse').textContent.startsWith('SHADOWS '), 'THE SHADOWS DO NOT STAY FOR 8 SECONDS', JSON.stringify([s.pw, $('labUse').textContent]));
+    await scFrames(30, null, 100); s = window.__lab(); scT(s.pw === 'cool' && $('labUse').disabled && $('labUse').textContent.startsWith('RECHARGING ') && $('labPwBar').dataset.s === 'cool' && vio() <= v0 + 2, 'THE SHADOWS DO NOT FADE AWAY AFTER 8 SECONDS OR THE POWER DOES NOT RECHARGE', JSON.stringify([s.pw, $('labUse').textContent, vio()]));
+    $('labUse').click(); await scFrames(1, null, 100); scT(window.__lab().pw === 'cool', 'THE BUTTON WORKS WHILE THE POWER RECHARGES', '');
+    await scFrames(70, null, 100); s = window.__lab(); scT(s.pw === 'ready' && !$('labUse').disabled && $('labUse').textContent === 'USE SHADOW SUMMON' && $('labPwBar').dataset.s === 'ready', 'THE POWER IS NOT READY AGAIN AFTER 15 SECONDS', JSON.stringify([s.pw, $('labUse').textContent]));
+    LAB.bd[0] = [4, 0, 1, 2, 2, 2]; $('labUse').click(); await scFrames(2, null, 100); s = window.__lab(); scT(s.pwd === 7000, 'A SHORT BODY DOES NOT GET 7 SECONDS', JSON.stringify(s.pwd)); await scFrames(80, null, 100); LAB.bd[0] = A.slice(); labSync();
+    scT(window.__lab().pw === 'cool' && localStorage.getItem('js_lab2').indexOf('pw') < 0, 'THE POWER IS SAVED OR DOES NOT END', '');
+
+    // ---- v1.268: the M1 combo (1 - 5 punches, a punch for each step) on the second screen
+    const M = window.__labM1, ml = () => window.__lab(), rw = k => $('labM1L').children[k];
+    s = ml(); scT(s.m1n === 4 && s.m1s.join() === '0,1,2,3,4' && $('labM1N').children.length === 5 && $('labM1L').children.length === 5 && s.m1c.join() === 'RIGHT HOOK - FIXED,LEFT JAB,LEFT HOOK,UPPERCUT,HEAVY CROSS' && rw(0).lastChild.disabled && !rw(1).lastChild.disabled && rw(4).classList.contains('off') && rw(4).lastChild.disabled && !rw(3).classList.contains('off') && $('labM1N').children[3].classList.contains('on') && $('labM1Tx').textContent.startsWith('4 PUNCHES') && vis('labM1') && $('labM1P').textContent === 'TEST M1 COMBO' && vis('labPwA'), 'THE M1 CARD DOES NOT SHOW 4 PUNCHES WITH THE RIGHT HOOK FIRST (NEXT TO THE POWER CARD)', JSON.stringify([s.m1n, s.m1c]));
+    $('labM1N').children[1].click(); await scFrames(2); s = ml();
+    scT(s.m1n === 2 && rw(2).classList.contains('off') && rw(2).lastChild.disabled && !rw(1).classList.contains('off') && $('labM1Tx').textContent.startsWith('2 PUNCHES') && sv().m1n === 2 && !s.m1on, 'THE NUMBER BUTTONS DO NOT SET THE PUNCHES OF THE COMBO (OR IT IS NOT KEPT)', JSON.stringify([s.m1n, sv().m1n]));
+    $('labM1N').children[0].click(); await scFrames(1); scT(window.__lab().m1n === 1 && $('labM1Tx').textContent.startsWith('1 PUNCH IN'), 'ONE PUNCH IS NOT POSSIBLE', $('labM1Tx').textContent);
+    $('labM1N').children[1].click(); rw(1).lastChild.click(); await scFrames(2); s = ml(); const tl = [...$('labM1PkL').querySelectorAll('.labPk')];
+    scT(s.pk && vis('labM1Pk') && $('labM1PkT').textContent === 'STEP 2: PICK A PUNCH' && tl.length === 25 && $('labM1PkL').querySelectorAll('.labSec').length === 3 && [...$('labM1PkL').querySelectorAll('.labSec')].map(b => b.textContent).join() === 'BOXING,MARTIAL ARTS,HEAVY' && new Set(tl.map(b => b.lastChild.textContent)).size === 25 && tl.every(b => solid(b.firstChild) > 150) && new Set(tl.map(b => hash(b.firstChild))).size === 25 && tl.filter(b => b.classList.contains('on')).length === 1 && $('labM1PkL').querySelector('.on').dataset.i === '1', 'TAPPING A STEP DOES NOT OPEN THE LIST OF 25 PUNCHES WITH THEIR PICTURES', JSON.stringify([s.pk, tl.length, tl.map(b => solid(b.firstChild)).join()]));
+    $('labM1PkL').querySelector('[data-i="2"]').click(); await scFrames(2, null, 100); s = ml();
+    scT(s.m1s.join() === '0,2,2,3,4' && s.m1c[1] === 'LEFT HOOK' && s.m1on && $('labM1P').disabled && $('labM1P').textContent === 'PUNCHING...' && sv().m1s.join() === '0,2,2,3,4' && s.pk && $('labM1PkL').querySelector('.on').dataset.i === '2', 'TAPPING A PUNCH OF THE LIST DOES NOT CHOOSE IT FOR THE STEP AND SHOW IT', JSON.stringify([s.m1s, s.m1on]));
+    await scFrames(14, null, 100); s = ml(); scT(!s.m1on && $('labM1P').textContent === 'TEST M1 COMBO' && !$('labM1P').disabled, 'THE SINGLE PUNCH DOES NOT END', JSON.stringify(s.m1on));
+    $('labM1PkX').click(); await scFrames(1); scT(!ml().pk && !vis('labM1Pk') && vis('labM1'), 'THE DONE BUTTON DOES NOT CLOSE THE LIST OF PUNCHES', ''); rw(0).lastChild.click(); await scFrames(1, null, 100); s = ml(); scT(s.m1s[0] === 0 && !s.m1on && !s.pk, 'THE FIRST PUNCH CAN BE CHANGED (IT MUST ALWAYS BE THE RIGHT HOOK)', JSON.stringify(s.m1s));
+    for (let k = 1; k < 5; k++) { LAB.m1s[k] = k; } LAB.m1n = 5; labSave(); labSync(); await look('CURSED LAB, M1 COMBO', '#lab', () => $('labM1P').click()); await scFrames(1, null, 330); const hq = new Set([hash($('labPv'))]); s = ml();
+    scT(s.m1on && $('labM1P').disabled, 'THE TEST BUTTON DOES NOT PLAY THE COMBO', JSON.stringify(s.m1on));
+    for (let i = 0; i < 22; i++) { await scFrames(1, null, 70); hq.add(hash($('labPv'))); } await scFrames(8, null, 100); s = ml();
+    scT(hq.size >= 12 && !s.m1on && M.len([0, 1, 2, 3, 4]) === 2430, 'THE M1 COMBO DOES NOT MOVE FRAME BY FRAME OR DOES NOT END', JSON.stringify([hq.size, s.m1on, M.len([0, 1, 2, 3, 4])]));
+    bad = ''; const nm = new Set(), cats = [0, 0, 0]; for (const sx of [0, 1]) {
+      const Q = M.pose(1000, sx), seen = new Set([hash(labHuman(Q))]);
+      M.styles.forEach((S, st) => {
+        const E = S.e[S.mi], q = [st], r = M.at(120 + E.o + E.t[0] + E.t[1] + 1, q), P = M.apply(Q, r), rg = M.rig(P), a = rg.arms[S.a]; if (sx === 0) { nm.add(S.n); cats[S.c]++; }
+        if (r.k !== 0 || r.ph !== 2 || r.a !== S.a) bad += ` ${sx}/${st}/phase`; if (a.h[0] < rg.Sh[0] + 6 || a.h[0] > 70 || a.h[1] < 4 || a.h[1] > 99) bad += ` ${sx}/${st}/fist ${a.h.map(Math.round)}`;
+        const h = hash(labHuman(P)); if (seen.has(h)) bad += ` ${sx}/${st}/same`; seen.add(h); const w = M.at(121, q); if (w.ph !== 0 || w.a !== S.a) bad += ` ${sx}/${st}/wind`;
+        if (new Set(S.e.map(z => z.o + ':' + z.a)).size !== S.e.length || S.K.length < 4 || S.K[0].t !== 0 || S.K[S.K.length - 1].t !== S.D || S.K.some((z, i) => i && !(z.t > S.K[i - 1].t)) || S.K.some(z => Object.values(z).some(v => !isFinite(v)) || z.dp < 0 || z.dp > 14 || z.jy < 0 || z.jy > 8 || z.bx < 0) || S.e.some(z => z.t.length !== 4 || z.t.some(v => !(v > 0)))) bad += ` ${sx}/${st}/numbers`;
+        for (let t = 0; t <= M.len(q); t += 70) { const d = px(labHuman(M.apply(Q, M.at(t, q)))); for (let x = 0; x < 72; x++) if (d[x * 4 + 3] > 40) { bad += ` ${sx}/${st}/top ${t}`; break; } for (let y = 0; y < 104; y++) if (d[(y * 72 + 71) * 4 + 3] > 40 || d[y * 72 * 4 + 3] > 40) { bad += ` ${sx}/${st}/side ${t}`; break; } }      // (the whole punch stays inside the picture)
+      });
+    }
+    scT(bad === '' && M.styles.length === 25 && nm.size === 25 && cats.join() === '11,7,7' && M.styles[0].n === 'RIGHT HOOK', 'A PUNCH DOES NOT HAVE ITS OWN ANIMATION (25 PUNCHES: THE FIST DOES NOT REACH OUT, LOOKS LIKE ANOTHER PUNCH, OR LEAVES THE PICTURE)', bad + ' ' + cats.join());
+    { const id = n => M.styles.findIndex(z => z.n === n), hh = (st, i) => { const E = M.styles[st].e[i]; return M.at(120 + E.o + E.t[0] + E.t[1] + 1, [st]); }, Q = M.pose(1000, 0), tc = document.createElement('canvas'); tc.width = 72; tc.height = 104; const tg = tc.getContext('2d'); let fb = '';
+      const two = [id('ONE-TWO'), id('DOUBLE JAB')].every(st => { const a = hh(st, 0), b = hh(st, 1); return a.en.some(e => e.i === 0 && e.ph === 2) && !a.en.some(e => e.i === 1 && e.ph >= 2) && b.en.some(e => e.i === 1 && e.ph === 2) && !b.en.some(e => e.i === 0 && e.ph === 2); });
+      const both = [id('DOUBLE PALM'), id('DOUBLE SLAM'), id('GROUND POUND')].every(st => { const r = hh(st, 1); return r.arms[0] && r.arms[1]; });
+      const rd = hh(id('DRAGON FIST'), 0), pS = M.apply(Q, hh(id('SUPERMAN PUNCH'), 0)), pG = M.apply(Q, hh(id('GROUND POUND'), 1)), pD = M.apply(Q, hh(id('DOUBLE SLAM'), 1));
+      scT(two && both && rd.b.jy > 4 && pS.dy < -5 && pS.legs[0].ay < Q.legs[0].ay - 5 && pG.dy > 9 && pD.dy > 2 && solid(labHuman(pG)) > 600 && solid(labHuman(pS)) > 600, 'A TWO-HIT PUNCH, A TWO-ARM PUNCH, A LEAP OR A CROUCH DOES NOT WORK (ONE-TWO, DOUBLE JAB, DOUBLE PALM, SLAM, SUPERMAN, GROUND POUND)', JSON.stringify([two, both, rd.b.jy, pS.dy, pG.dy, pD.dy]));
+      M.styles.forEach((S, st) => { const E = S.e[S.mi]; M.st.seq = [st]; for (const [nn, t] of [['trail', 120 + E.o + E.t[0] + E.t[1] * 0.6], ['spark', 120 + E.o + E.t[0] + E.t[1] + 6]]) { tg.clearRect(0, 0, 72, 104); M.fx(tg, Q, M.at(t, [st]), t); const d = px(tc); let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; if (n < 4) fb += ` ${st}/${nn}`; } }); M.st.seq = [];
+      scT(fb === '', 'A PUNCH HAS NO SWOOSH OR NO FLASH WHERE IT LANDS', fb); }
+    { const Q = M.pose(1000, 0), N = 16, sg = M.styles.map((S, st) => { const v = []; for (let i = 1; i <= N; i++) { const g = M.rig(M.apply(Q, M.at(120 + S.D * i / (N + 1), [st]))); v.push([...g.arms[0].h, ...g.arms[1].h, ...g.hd, ...g.P, ...g.legs.flatMap(l => [l.ax, l.ay, ...l.K])]); } return v; }); let al = '';
+      for (let a = 0; a < sg.length; a++) for (let b = a + 1; b < sg.length; b++) { let n = 0, m = 0; for (let i = 0; i < N; i++) { const d = Math.max(...sg[a][i].map((x, j) => Math.abs(x - sg[b][i][j]))); if (d > 1.5) n++; m += d; } if (n < 10 || m / N < 3) al += ` ${M.styles[a].n}/${M.styles[b].n}:${n}`; }      // (16 moments of each punch: the hands, the head, the hip, the feet and the knees; two punches must differ by more than 1.5 pixels at 10 of them)
+      scT(al === '', 'TWO PUNCHES MOVE ALMOST THE SAME (EVERY PUNCH MUST HAVE ITS OWN ARMS, FEET, HEAD AND BODY)', al); }
+    scT(bad === '' && M.at(0, [0]).k === -1 && M.at(M.len([0]) - 1, [0]).g < 0.1 && M.at(M.len([0]) - 1, [0]).k === -1, 'A PUNCH DOES NOT HAVE ITS OWN ANIMATION (THE FIST DOES NOT REACH OUT, LOOKS LIKE ANOTHER PUNCH, OR LEAVES THE PICTURE)', bad);
+    { const keep = localStorage.getItem('js_lab2'); localStorage.setItem('js_lab2', JSON.stringify({ ...sv(), m1n: 9, m1s: [3, 99, 'x', 1] })); labLoad(); const a1 = LAB.m1n + '/' + LAB.m1s.join(); localStorage.setItem('js_lab2', JSON.stringify({ ...sv(), m1n: 3, m1s: [4, 4, 4, 4, 4] })); labLoad(); const a2 = LAB.m1n + '/' + LAB.m1s.join(); localStorage.setItem('js_lab2', keep); labLoad(); labSync(); scT(a1 === '4/0,1,2,1,4' && a2 === '3/0,4,4,4,4', 'A WRONG M1 CHOICE IN THE STORAGE IS NOT MADE RIGHT (THE FIRST PUNCH MUST BE THE RIGHT HOOK)', a1 + ' ' + a2); }
+    LAB.m1n = 4; LAB.m1s = [0, 1, 2, 3, 4]; labSave(); $('labBack').click(); await scFrames(2); s = ml();
+    scT(s.step === 0 && vis('labT') && vis('labList') && !vis('labPow') && vis('labSex') && vis('labCols') && s.go === 'CONTINUE' && s.back === 'BACK' && s.m1h === 'CURSED LAB' && !s.m1on, 'BACK TO DESIGN DOES NOT BRING THE DESIGN SCREEN BACK', JSON.stringify(s));
+    LAB.fc[0] = [0, 0, 0, 0, 0, 0]; LAB.bd[0] = [1, 1, 1, 2, 2, 2]; labSave(); $('labT0').click(); await scFrames(2);      // (his plain face and body again for the rest of the test)
+    await look('CURSED LAB, THE WOMAN', '#lab', () => $('labSex').click()); s = window.__lab(); $('labT0').click(); await scFrames(2); s = window.__lab(); c = cnt(); const hw = heads();
+    scT(s.sex === 1 && s.cap === 'TOKYO UNIFORM' && s.cl.join() === '20,0' && s.cap2 === 'STRAIGHT LONG / DARK BROWN' && s.cap3 === 'LIGHT SKIN' && s.btn === 'SWITCH TO MAN' && s.n === 40 && c[0] > 700 && c[1] < 30 && new Set(hw).size === 40 && hw.every(h => !hm.includes(h)) && sv().sex === 1 && sv().hs.join() === '6,5' && sv().sk.join() === '7,2', 'THE SWITCH DOES NOT SHOW THE YOUNG WOMAN AND HER 40 HAIRSTYLES', JSON.stringify([s, c, localStorage.getItem('js_lab2')]));
+    $('labList').children[12].click(); $('labCh').children[9].click(); $('labC1').click(); $('labCs').children[3].click(); $('labT1').click(); await scFrames(2);
+    scT(window.__lab().n === 13 && [...$('labList').children].slice(1).map(b => b.firstChild).every(cv => solid(cv) > 500), 'THE EXTRAS OF HER ARE NOT 12 PICTURES', '');
+    $('labList').children[1].click(); $('labList').children[12].click(); $('labList').children[7].click(); await scFrames(2); s = window.__lab();
+    scT(s.ex[1] === 1 + 2048 + 64 && s.cap3 === 'OLIVE SKIN / 3 EXTRAS' && s.hs.join() === '6,12' && s.hc.join() === '8,9' && s.sk.join() === '7,3', 'HER HAIR, COLOUR, SKIN AND EXTRAS DO NOT STAY HERS (HIS ARE KEPT SEPARATE)', JSON.stringify(s));
+    $('labT2').click(); window.__lab.flush(); s = window.__lab(); const cw = heads();
+    scT(s.tab === 2 && s.n === 40 && new Set(cw).size === 40 && cw.every(h => !cm.includes(h)) && [...$('labList').children].map(b => b.textContent).join() === LABOW.map(e => e[0]).join() && $('labList').children[0].classList.contains('on'), 'THE CLOTHES TAB DOES NOT SHOW THE 40 OUTFITS OF HER', JSON.stringify([s, cw]));
+    $('labList').children[10].click(); await scFrames(2); s = window.__lab(); c = cnt();
+    scT(s.cl.join() === '20,10' && s.cap === 'PINK TOP' && c[1] > 30, 'THE PINK TOP OF HER OLD LOOK DOES NOT DRAW PINK', JSON.stringify([s, c]));
+    $('labList').children[9].click(); await scFrames(2); s = window.__lab();
+    scT(s.cl.join() === '20,9' && s.cap === 'SHRINE MAIDEN' && sv().cl.join() === '20,9', 'HER OUTFIT DOES NOT STAY HERS (HIS IS KEPT SEPARATE)', JSON.stringify([s, localStorage.getItem('js_lab2')]));
+    $('labT4').click(); window.__lab.flush(); it(2).click(); it(21).click(); await scFrames(2); s = window.__lab();
+    scT(s.tab === 4 && s.fc[1].join() === '2,5,0,0,0,0' && s.fc[0].join() === '0,0,0,0,0,0' && sv().fc[1].join() === '2,5,0,0,0,0', 'HER FACE DOES NOT STAY HERS (HIS IS KEPT SEPARATE)', JSON.stringify(s.fc));
+    $('labT5').click(); window.__lab.flush(); it(4).click(); it(18).click(); await scFrames(2); s = window.__lab();
+    scT(s.tab === 5 && s.n === 33 && s.bd[1].join() === '4,2,1,2,2,2' && s.bd[0].join() === '1,1,1,2,2,2' && sv().bd[1].join() === '4,2,1,2,2,2' && solid($('labPv')) > 700, 'HER BODY DOES NOT STAY HERS (HIS IS KEPT SEPARATE)', JSON.stringify(s.bd));
+    $('labGo').click(); await scFrames(2, null, 100); LABPW.t0 = null; await scFrames(1, null, 100); $('labUse').click(); await scFrames(22, null, 100); s = window.__lab(); scT(s.sex === 1 && s.pw === 'active' && vio() >= 8 && solid($('labPv')) > 700, 'SHADOW SUMMON DOES NOT WORK FOR HER (NO SHADOWS ON THE PICTURE)', JSON.stringify([s.sex, s.pw, vio()]));
+    $('labBack').click(); $('labBack').click(); await scFrames(2); scT(!$('lab').classList.contains('on'), 'BACK TWICE DOES NOT LEAVE THE LAB', ''); $('labMode').click(); await scFrames(2); s = window.__lab();
+    scT($('lab').classList.contains('on') && s.sex === 1 && s.cl.join() === '20,9' && s.cap === 'SHRINE MAIDEN' && s.hs.join() === '6,12' && s.hc.join() === '8,9' && s.sk.join() === '7,3' && s.ex.join() === '0,2113' && s.tab === 0 && s.ctab === 0 && s.cap2 === 'LOW PONYTAIL / PINK' && s.cap3 === 'OLIVE SKIN / 3 EXTRAS' && $('labList').querySelector('.on').dataset.i === '12', 'THE CHOICE IS NOT KEPT WHEN HE LEAVES AND COMES BACK', JSON.stringify(s));
+    scT(hash(labHuman(labPose(0, 1))) !== hash(labHuman(labPose(650, 1))) && hash(labHuman({ ...labPose(1000, 0), ex: 'blink' })) !== hash(labHuman(labPose(1000, 0))), 'THE HUMAN DOES NOT BREATHE OR BLINK', '');
+    bad = ''; for (const sx of [0, 1]) for (const [hc, sk] of [[1, 2], [4, 7], [5, 0], [7, 10], [12, 13]]) { const seen = new Set(); for (let hs = 0; hs < 40; hs++) { const b = body(sx, { hs, hc, sk }), t = labThumb({ sx, hs, hc, sk, xm: 0 }); seen.add(hash(b)); if (solid(b) < 700 || solid(t) < 500) bad += ` ${sx}/${hs}/${hc}/${sk}`; } if (seen.size !== 40) bad += ` same bodies ${sx}/${hc}/${sk}`; }
+    scT(bad === '', 'A HAIRSTYLE DRAWS NOTHING OR LOOKS LIKE ANOTHER ON HIS BODY', bad);
+    bad = ''; for (const sx of [0, 1]) for (const [hs, sk] of [[4, 2], [9, 7], [25, 0]]) { const base = hash(body(sx, { hs, hc: 1, sk })), seen = new Set([base]); for (let i = 0; i < 12; i++) { const h = hash(body(sx, { hs, hc: 1, sk, xm: 1 << i })); seen.add(h); if (h === base) bad += ` ${sx}/${hs}/${sk}/${i} nothing`; } if (seen.size !== 13) bad += ` same extras ${sx}/${hs}/${sk}`; }
+    scT(bad === '', 'AN EXTRA DRAWS NOTHING OR LOOKS LIKE ANOTHER ON HIS BODY', bad);
+    bad = ''; for (const sx of [0, 1]) for (const [hs, hc, sk] of [[4, 1, 2], [9, 5, 7]]) { const seen = new Set(); for (let cl = 0; cl < 40; cl++) { const b = body(sx, { hs, hc, sk, cl }); seen.add(hash(b)); if (solid(b) < 700) bad += ` ${sx}/${cl}`; } if (seen.size !== 40) bad += ` same outfits ${sx}/${hs}/${sk}`; }
+    scT(bad === '', 'AN OUTFIT DRAWS NOTHING OR LOOKS LIKE ANOTHER ON HIS BODY', bad);
+    bad = ''; for (const sx of [0, 1]) for (const cl of [0, 20, 30]) { const X = sx ? LABXW : LABXM, base = hash(body(sx, { cl })), seen = new Set([base]); for (let i = LABNH; i < X.length; i++) { const h = hash(body(sx, { cl, xm: 1 << i })); seen.add(h); if (h === base) bad += ` ${sx}/${cl}/${i} nothing`; } if (seen.size !== X.length - LABNH + 1) bad += ` same gear ${sx}/${cl}`; }
+    scT(bad === '' && [0, 1].every(sx => hash(labThumb({ sx, hs: 4, hc: 1, sk: 2, xm: 1 << 13 })) === hash(labThumb({ sx, hs: 4, hc: 1, sk: 2, xm: 0 }))), 'A PIECE OF GEAR DRAWS NOTHING, LOOKS LIKE ANOTHER ON HIS BODY OR IS DRAWN ON THE HEADS OF THE LIST', bad);
+    try { localStorage.setItem('js_lab2', '{"sex":1,"hs":[99,"x"],"hc":[-1,5],"sk":[99,-3],"ex":[-1,"x"],"cl":[99,"x"]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.sex === 1 && s.hs.join() === '4,5' && s.hc.join() === '1,5' && s.sk.join() === '2,2' && s.ex.join() === '0,0' && s.cl.join() === '0,0', 'A BROKEN SAVE IS NOT REPLACED BY THE PLAIN CHOICES', JSON.stringify(s));
+    try { localStorage.setItem('js_lab2', '{"sex":0,"hs":[39,39],"hc":[12,12],"sk":[13,13],"ex":[4095,12],"cl":[39,39]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.hs.join() === '39,39' && s.hc.join() === '12,12' && s.sk.join() === '13,13' && s.ex.join() === '1153,12' && s.cl.join() === '39,39', 'THE LAST HAIRSTYLE, COLOUR, SKIN AND OUTFIT OR TWO EXTRAS OF A GROUP IN A SAVE ARE NOT HANDLED', JSON.stringify(s));
+    try { localStorage.setItem('js_lab2', '{"sex":0,"hs":[4,5],"hc":[1,1],"sk":[2,2],"ex":[12288,33554432],"cl":[-1,40]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.ex.join() === '4096,0' && s.cl.join() === '0,0', 'TWO COATS IN A SAVE, A MASK THAT IS TOO BIG OR AN OUTFIT THAT DOES NOT EXIST ARE NOT HANDLED', JSON.stringify(s));
+    try { localStorage.setItem('js_lab2', '{"sex":1,"fc":[[99,0,-1,"x",5,50],[0,1,2,3,4,5]],"bd":[[9,9,9,9,9,9],[4,2,3,4,4,4]]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.fc[0].join() === '0,0,0,0,5,0' && s.fc[1].join() === '0,1,2,3,4,5' && s.bd[0].join() === '1,1,1,2,2,2' && s.bd[1].join() === '4,2,3,4,4,4', 'A BROKEN FACE OR BODY IN A SAVE IS NOT REPLACED NUMBER BY NUMBER BY THE PLAIN ONES', JSON.stringify([s.fc, s.bd]));
+    try { localStorage.setItem('js_lab2', '{"sex":0,"fc":[[11,7,7,10,11,9],[11,7,7,10,11,9]],"bd":[[4,2,3,4,4,4],[4,2,3,4,4,4]]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.fc.every(a => a.join() === '11,7,7,10,11,9') && s.bd.every(a => a.join() === '4,2,3,4,4,4'), 'THE LAST FACE AND BODY STEPS IN A SAVE ARE NOT HANDLED', JSON.stringify([s.fc, s.bd]));
+    try { localStorage.setItem('js_lab2', '{"sex":0,"fc":5,"bd":[[0,2],"x"]}'); } catch { /* the storage is blocked */ } labLoad(); s = window.__lab();
+    scT(s.fc.every(a => a.join() === '0,0,0,0,0,0') && s.bd[0].join() === '0,2,1,2,2,2' && s.bd[1].join() === '1,1,1,2,2,2', 'A FACE OR BODY THAT IS NOT A LIST IN A SAVE IS NOT HANDLED', JSON.stringify([s.fc, s.bd]));
+    $('labBack').click(); await scFrames(2); scT($('modes').classList.contains('on') && !$('lab').classList.contains('on'), 'BACK DOES NOT LEAVE THE CURSED LAB', '');
+    scT(localStorage.getItem('js_lab') === null, 'THE FIGHTERS OF THE OLD LAB ARE STILL SAVED', '');
+    try { if (lk === null) localStorage.removeItem('js_lab2'); else localStorage.setItem('js_lab2', lk); } catch { /* the storage is blocked */ } labLoad(); show('modes');
+  }
   await look('WI-FI SETUP', '#lan', () => show('lan')); await look('WI-FI FIGHTER', '#lanSel', () => show('lansel'));
   await look('UPDATE LOG', '#ulog', () => { show('title'); $('logBtn').click(); }); await look('CODES', '#codes', () => { show('title'); $('codeBtn').click(); });
   await look('SETTINGS', '#mset', () => { show('title'); $('msBtn').click(); });
@@ -190,12 +361,55 @@ async function scRound(r) {      // one round of random fights: every fighter in
   }
   return true;
 }
+async function scGb() {      // v1.273 GAMBIT: 65 pictures (16 idle, 10 walk, 12 jump, 5 crouch, 12 crouch idle, 5 crouch jump spring, 5 jump-to-crouch landing); the stick is on and every button is hidden; he walks, jumps (purple burst on take-off and landing), crouches (S / C, and he cannot walk crouched), crouch-jumps and lands INTO a crouch; every other key (attack, dash, block, the powers) does nothing
+  const label = 'GAMBIT WALKS, JUMPS AND CROUCHES'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+  try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 0 && g.bl.length === 0 && g.df.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE CAN DO MORE THAN WALK, JUMP AND CROUCH)', '');
+  const vis = i => getComputedStyle($(i)).visibility;
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && ['dom', 'ce', 'blk', 'fat', 'lap', 'sns', 'dash', 'atk'].every(i => vis(i) === 'hidden'), label + ': THE STICK SHOULD BE ON AND EVERY BUTTON HIDDEN', '');
+  const x0 = wx; let did = 0;
+  const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
+  if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
+  if (!(await walkFrames('KeyA', 40))) return false; scT(x1 - wx > 10, label + ': HE DID NOT WALK BACK', 'MOVED ' + (x1 - wx));
+  scT(did === 0, label + ': HE CROUCHED, BLOCKED, DASHED OR ATTACKED WHILE WALKING', 'FRAMES ' + did);
+  const jump = async (cb) => { let high = 0, rings = 0, landed = false; const ran = await scFrames(80, i => { if (i === 0) jumpReq = true; if (cb) cb(i); if (gojoLift > high) high = gojoLift; if (gbRings.length > rings) rings = gbRings.length; if (i > 10 && cuJumpAt < 0) landed = true; }); return { ran, high, rings, landed }; };
+  const J = await jump(); if (!J.ran) return false;
+  scT(J.high >= 10 && J.landed, label + ': THE JUMP WAS NOT A JUMP', 'HIGH ' + J.high + ', LANDED ' + J.landed);
+  scT(J.rings >= 1, label + ': NO PURPLE AURA WHEN HE JUMPED', 'RINGS ' + J.rings);
+  scT(stance === 'stand', label + ': A PLAIN JUMP LEFT HIM CROUCHED', 'STANCE ' + stance);
+  // CROUCH: S (a tap) goes down, he stays down on the crouch idle, he cannot walk crouched, a second tap stands him up
+  const tap = async (key, n) => { scKey(key, true); const ok = await scFrames(2); scKey(key, false); return ok && await scFrames(n); };
+  if (!(await tap('KeyS', 30))) return false; scT(stance === 'crouch', label + ': S DID NOT CROUCH HIM', 'STANCE ' + stance);
+  const wc = wx, pic = new Set(); scKey('KeyD', true); const rc = await scFrames(30, () => { if (stance !== 'crouch') did++; }); scKey('KeyD', false); if (!rc) return false;
+  scT(Math.abs(wx - wc) < 1 && stance === 'crouch', label + ': HE WALKED (OR STOOD UP) WHILE CROUCHED', 'MOVED ' + (wx - wc) + ', STANCE ' + stance);
+  if (!(await tap('KeyS', 40))) return false; scT(stance === 'stand', label + ': A SECOND TAP DID NOT STAND HIM UP', 'STANCE ' + stance);
+  // CROUCH JUMP: crouched, JUMP springs him up (the spring pictures) and he is standing in the air
+  if (!(await tap('KeyS', 30))) return false; scT(stance === 'crouch', label + ': COULD NOT CROUCH FOR THE CROUCH JUMP', 'STANCE ' + stance);
+  let spring = false; const CJ = await jump(() => { if (cuJumpC && cuJumpAt >= 0) spring = true; }); if (!CJ.ran) return false;
+  scT(spring && CJ.high >= 10 && CJ.landed && stance === 'stand', label + ': THE CROUCH JUMP DID NOT SPRING UP', 'SPRING ' + spring + ', HIGH ' + CJ.high + ', LANDED ' + CJ.landed + ', STANCE ' + stance);
+  // JUMP TO CROUCH: CROUCH pressed in the air makes the landing a crouch, with the landing pictures going
+  let lc = false; const lc0 = gbLcAt; const JC = await jump(i => { if (i === 8) scKey('KeyS', true); if (i === 9) scKey('KeyS', false);      // (a scan frame is about 50 ms: the jump is over by frame 18)
+     if (cuJumpAt < 0 && i > 10 && stance === 'crouch' && gbLcAt !== lc0) lc = true; }); if (!JC.ran) return false;
+  scT(lc && stance === 'crouch', label + ': HE DID NOT LAND INTO A CROUCH', 'LANDING PICTURES ' + lc + ', STANCE ' + stance);
+  if (!(await tap('KeyS', 40))) return false; scT(stance === 'stand', label + ': HE COULD NOT STAND UP AFTER THE CROUCH LANDING', 'STANCE ' + stance);
+  const keys = ['KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyB']; let kp = null; did = 0;
+  const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0) did++; });
+  if (kp) scKey(kp, false);
+  scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED', 'FRAMES ' + did);
+  show('title'); return ran2;
+}
 async function scFighters() {
-  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 4); SC.plan = (SC_WHO.length + 4) * 280; SC.done = 0; if (!(await scRound(0))) return;
+  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 5); SC.plan = (SC_WHO.length + 5) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('HEIAN SUKUNA IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu6', 'gojo'); }, 100, 80))) return;      // (v1.223 Heian Sukuna: stands and walks in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
   scCov('FIGHTERS', 1, 0);
+  if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
+  scCov('FIGHTERS', 1, 0);
+  if (!(await scGb())) return;
   if (!(await scSeg('IRON MAN AS THE ENEMY IN FREE PLAY', () => { SET.gore = 1; Object.assign(TR, { beh: 1, ehp: 0, php: 0, pce: 0 }); startPractice('gojo', 'cu5'); }, 100, 78))) return;      // (v1.208 the enemy Iron Man fights back: his chain, his bolts, his uppercut, his UNIBEAM)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('RYU AGAINST IRON MAN', () => { SET.gore = 2; vsPick.me = 'cu4'; vsPick.foe = 'cu5'; startMatch(2); }, 160, 79))) return;
@@ -394,9 +608,9 @@ async function scClash() {
 }
 
 // ---------------------------------------------------------------- ACHIEVEMENTS (v1.210): the card and the screen, the save, the rectangle that slides in, and the three ways to earn one (tools/ach.js)
-const SC_K5_N = 76;
+const SC_K5_N = 85;
 async function scK5() {      // v1.211 the chapter 5 fight: Yuji against Iron Man in the huge room (the picture turned over, Black Flash mode, no ending) and Iron Man's other moves as the enemy
-  SC.sec = 'CH 5 FIGHT'; scCov('CH 5 FIGHT', 0, SC_K5_N); SC.plan = 4800; SC.done = 0;
+  SC.sec = 'CH 5 FIGHT'; scCov('CH 5 FIGHT', 0, SC_K5_N); SC.plan = 5400; SC.done = 0;
   const ok = (c, what, d) => { scT(c, 'CH 5 FIGHT: ' + what, d || ''); scCov('CH 5 FIGHT', 1, 0); }, stop = () => SC.cancel || scReal() > SC.cap, gore0 = SET.gore, sv0 = localStorage.getItem(SAVE_KEY), GG = GRADES[3], gg0 = { dodge: GG.dodge, blk: GG.blk }, tr0 = {}; for (const k of ['beh', 'ehp', 'php', 'pce', 'grade', 'foe', 'put']) tr0[k] = TR[k];
   const start = async label => { try { show('title'); story = { slot: -1, t0: pnow(), battle: false, T: 0, ev: {}, c16: true }; k5FightGo(); } catch (e) { scErr(e, label + ' START'); return false; } return scUntil(() => !!vs && !!vs.k5 && vs.ph === 'fight', 120, 50); };
   const calm = () => { dummy.ai = 'rest'; dummy.aiAt = pnow(); dummy.restFor = 1e9; dummy.fa = null; dummy.stunUntil = 0; dummy.spNext = pnow() + 1e9; dummy.cs = dummy.cb = dummy.ca = null; vs.fburn = null; };      // (what he threw before is gone too: a bolt in the air would hurt Yuji in the middle of a blow)
@@ -482,7 +696,7 @@ async function scK5() {      // v1.211 the chapter 5 fight: Yuji against Iron Ma
       for (let i = 0; i < 70 && up; i++) { await scFrames(1, null, 33); if (vs.k5.end.wc) break; const a = dummy.fa; if (!a || a.type !== 'iblast' || pnow() - a.at >= IRB.raise + IRB.charge || vs.hp < hp0) viol++; }
       ok(up && viol === 0, 'HIS PALM DID NOT GO UP, OR IT FIRED, OR HE LET IT GO, OR YUJI WAS HURT', up + ' ' + viol);
       ok(await scUntil(() => vs.k5.end.wc, 300, 33) && dummy.x > wx + 1000, 'THE CUT TO WEST CITY DID NOT COME, OR IRON MAN IS STILL THERE', '' + Math.round(dummy.x - wx));
-      await scFrames(45, null, 33); { const W2 = cv.width, H2 = cv.height, a = ctx.getImageData(Math.round(W2 * 0.9), Math.round(H2 * 0.05), 1, 1).data, b = ctx.getImageData(Math.round(W2 * 0.12), Math.round(H2 * 0.96), 1, 1).data; ok(a[2] > a[0] + 40 && a[2] > 150 && b[0] < 110 && b[2] < 120, 'WEST CITY IS NOT ON THE SCREEN (A BLUE SKY ABOVE AND A DARK ROAD BELOW)', a[0] + ',' + a[1] + ',' + a[2] + ' / ' + b[0] + ',' + b[1] + ',' + b[2]); }
+      await scFrames(45, null, 33); { const W2 = cv.width, H2 = cv.height, sky = [0.9, 0.7, 0.5, 0.3, 0.1].map(f => ctx.getImageData(Math.round(W2 * f), Math.round(H2 * 0.05), 1, 1).data), nb = sky.filter(a => a[2] > a[0] + 40 && a[2] > 150).length, b = ctx.getImageData(Math.round(W2 * 0.12), Math.round(H2 * 0.96), 1, 1).data; ok(nb >= 3 && b[0] < 110 && b[2] < 120, 'WEST CITY IS NOT ON THE SCREEN (A BLUE SKY ABOVE AND A DARK ROAD BELOW)', sky.map(a => a[0] + ',' + a[1] + ',' + a[2]).join(' ') + ' / ' + b[0] + ',' + b[1] + ',' + b[2]); }      // (a white cloud drifts over one probe now and then: three of five blue points are enough)
       { const g = () => window.__gk(), orange = (x0, y0, w, h) => { const d = ctx.getImageData(x0, y0, w, h).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] * 1.4 && d[i + 1] > d[i + 2] * 1.6) n++; return n; }, xg = Math.round(VW * 0.58), gsx = Math.round(VW / 2 + GKP.gx);
         ok(await scUntil(() => { const k = g(); return !!k && k.live && k.T >= 1.0; }, 400, 33) && orange(xg - 14, gy - 52, 28, 44) >= 25, 'THE GOKU SCENE DID NOT START AFTER WEST CITY, OR HE IS NOT STANDING ON THE HILL', JSON.stringify(g()));
         ok(await scUntil(() => g().T >= 4.9, 400, 33) && orange(xg - 14, gy - 52, 28, 44) < 5, 'GOKU IS STILL ON THE HILL AFTER HIS INSTANT TRANSMISSION', '');
@@ -495,6 +709,16 @@ async function scK5() {      // v1.211 the chapter 5 fight: Yuji against Iron Ma
         window.__gkQ = 'hit';
         ok(await scUntil(() => g().tries === 1 && g().T < GKT.ring, 300, 33) && g().q === null, 'THE SCENE DID NOT START AGAIN FROM JUST BEFORE THE CHARGE AFTER YUJI DIED', JSON.stringify(g()));
         ok(await scUntil(() => g().wallU > 10 && g().T >= GKT.wall + 1.8, 700, 33) && g().tries === 1 && cnt(hxw - 14, gy - GKP.wy - 10, 28, 20, (r, gg, b) => r + gg + b < 170) >= 150, 'THE WALL BEHIND YUJI DID NOT BREAK (NO DARK HOLE IN IT)', JSON.stringify(g()));
+        const A = () => window.__gkA(), orgM = () => orange(Math.round(VW / 2 + GKA.gx) - 20, gy - 60, 40, 60), gold = () => cnt(Math.round(VW / 2 + GKA.fx - 10) - 40, gy - 76, 80, 76, (r, gg, b) => r > 225 && gg > 180 && gg < 232 && b < 80), violet = () => cnt(Math.round(VW / 2 + GKA.px) - 22, gy - 76, 44, 66, (r, gg, b) => b > gg * 1.8 && r > gg * 1.05 && r + gg + b < 420 && b > 70), cloak = () => cnt(Math.round(VW / 2 + GKA.ux) - 16, gy - 72, 34, 72, (r, gg, b) => r < 70 && gg > r + 8 && gg < 100 && b < gg + 6 && r + gg + b < 220);      // (v1.261 after the wall: the colours of the parts of the new end: Goku's orange next to Yuji, the violet portal, the dark green cloak of the being, the golden hair left of Yuji)
+        ok(await scUntil(() => g().T >= GKT.pn[1] + 0.05, 700, 33) && orgM() >= 60, 'GOKU DID NOT TAKE HOLD OF YUJI AND PUNCH HIM (NO ORANGE NEXT TO HIM)', JSON.stringify(g()) + ' ' + orgM());
+        ok(await scUntil(() => g().T >= GKT.burst - 0.1, 200, 33) && violet() >= 150, 'THE PORTAL DID NOT OPEN BEHIND GOKU (NO VIOLET)', JSON.stringify(g()) + ' ' + violet());
+        ok(await scUntil(() => g().T >= GKT.blow + 1.0, 200, 33) && cloak() >= 80 && orgM() < 10 && A().Go.x < -60, 'THE UNKNOWN BEING DID NOT COME OUT AND THROW GOKU AWAY (NO CLOAK, OR GOKU IS STILL NEXT TO YUJI)', cloak() + ' ' + orgM() + ' ' + A().Go.x);
+        ok(await scUntil(() => g().said2 === 14, 200, 33), 'WHAT ARE YOU?! IS NOT TYPED OUT', JSON.stringify(g()));
+        ok(await scUntil(() => g().T >= GKT.pw + 0.3, 100, 33) && gold() < 60 && A().Go.pose.ssj === 0, 'GOKU HAS GOLDEN HAIR BEFORE HE POWERS UP', gold() + ' ' + A().Go.pose.ssj);
+        ok(await scUntil(() => g().T >= GKT.s2 + 0.2, 100, 33) && A().Go.pose.ssj === 2 && gold() >= 100, 'GOKU DID NOT BECOME SUPER SAIYAN 2 (NO GOLDEN HAIR)', gold() + ' ' + A().Go.pose.ssj);
+        ok(await scUntil(() => g().T >= GKT.s3 + 0.4, 100, 33) && A().Go.pose.ssj === 3 && gold() >= 100, 'GOKU DID NOT BECOME SUPER SAIYAN 3', gold() + ' ' + A().Go.pose.ssj);
+        ok(await scUntil(() => g().T >= GKT.flick + 0.6, 200, 33) && A().Go.lift > gy + 8 && cloak() >= 80, 'THE BEING DID NOT FLICK GOKU OUT OF THE PICTURE', '' + A().Go.lift);
+        ok(await scUntil(() => g().T >= GKT.look + 0.3, 300, 33) && A().Go.pose.ssj === 0 && A().Go.rot < -1 && gold() < 20, 'GOKU DID NOT FALL BACK BLACK-HAIRED AND LIE IN THE STREET', JSON.stringify(A().Go));
         ok(await scUntil(() => g().T >= GKT.card + 1.2, 500, 33), 'THE SCENE DID NOT REACH THE CARD', JSON.stringify(g()));
         { const d = ctx.getImageData(0, 0, VW, VH).data; let b = 0, w = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] + d[i + 2] < 60) b++; else if (d[i] > 150 && d[i + 1] > 150 && d[i + 2] > 150) w++; } ok(b / (VW * VH) > 0.9 && w > 100, 'THE TO BE CONTINUED CARD IS NOT ON THE SCREEN (BLACK WITH WHITE LETTERS)', Math.round(100 * b / (VW * VH)) + '% ' + w); } }
       ok(await scUntil(() => state === 'saves', 500, 33) && !vs && !document.body.classList.contains('c4'), 'THE END SCENE DID NOT GO BACK TO THE CHAPTER LIST', state);
@@ -613,7 +837,7 @@ async function scIronMoves() {
   SC.say = 'IRON MAN: BACKFLIP'; await reset(); wx = 150; dummy.x = wx + 120; await scFrames(2); const wb = wx; await press('KeyK'); await scFrames(2); await press('KeyK'); await scFrames(1); const bf = cuAtkAt >= 0 && cuAtkK === 8; let top = 0; for (let f = 0; f < 16; f++) { await scFrames(1); top = Math.max(top, gojoLift); } ok(bf && top > 12 && wb - wx > 60, 'DASH BACK TWICE: BLOW ' + (bf ? 8 : 'NONE') + ', HEIGHT ' + Math.round(top) + ', WENT BACK ' + Math.round(wb - wx));
   SC.say = 'IRON MAN: TWO DASHES FORWARD'; await reset(); scKey('KeyD', true); await press('KeyK'); await scFrames(2); await press('KeyK'); await scFrames(1); scKey('KeyD', false); ok(!(cuAtkAt >= 0 && cuAtkK === 8), 'TWO DASHES FORWARD MADE A BACKFLIP'); await scFrames(8);
   SC.say = 'IRON MAN: REPULSOR MODE'; await reset(); CU_GAME[5].rp = false; await press('KeyE'); await scFrames(2); ok(!!CU_GAME[5].rp && $('cel').innerHTML.indexOf('REPULSOR') >= 0, 'THE MODE BUTTON DID NOT SWITCH THE REPULSOR MODE ON: ' + $('cel').innerHTML);
-  await press('KeyJ'); await scFrames(1); ok(cuAtkAt >= 0 && cuAtkK === 9, 'IN THE REPULSOR MODE THE FIRST ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE R.BLAST'); await scFrames(12); await press('KeyJ'); await scFrames(1); ok(cuAtkAt >= 0 && cuAtkK === 10, 'THE SECOND ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE L.BLAST'); await scFrames(8); ok(hits.n >= 2, 'THE BLASTS HURT NOBODY: THE COMBO COUNTER SAYS ' + hits.n);      // (the enemy's health is not looked at: the Training setting of the scan refills it; the combo counter counts every hit)
+  hits.n = 0; hits.dmg = 0; hits.seq = 0; hits.until = 0; dummy.x = wx + 33; await press('KeyJ'); await scFrames(1); ok(cuAtkAt >= 0 && cuAtkK === 9, 'IN THE REPULSOR MODE THE FIRST ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE R.BLAST'); await scFrames(12); dummy.x = wx + 33; await press('KeyJ'); await scFrames(1); ok(cuAtkAt >= 0 && cuAtkK === 10, 'THE SECOND ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE L.BLAST'); await scFrames(8); ok(hits.n >= 2, 'THE BLASTS HURT NOBODY: THE COMBO COUNTER SAYS ' + hits.n);      // (the enemy's health is not looked at: the Training setting of the scan refills it; the combo counter counts every hit)
   await press('KeyS'); await scFrames(10); await press('KeyJ'); await scFrames(1); ok(cuAtkAt >= 0 && cuAtkK === 6, 'CROUCHED IN THE MODE, ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE LOW JABS'); await scFrames(16); await press('KeyS'); await scFrames(10);
   await press('KeyE'); await scFrames(2); await press('KeyJ'); await scFrames(1); ok(!CU_GAME[5].rp && cuAtkAt >= 0 && cuAtkK === 0, 'WITH THE MODE OFF AGAIN ATTACK WAS BLOW ' + cuAtkK + ' AND NOT THE R.HOOK'); await scFrames(14); CU_GAME[5].rp = false;
   SC.say = 'IRON MAN: BEAR HUG'; await reset(); CU_GAME[5].bhCd = 0; dummy.x = wx + 70; await press('KeyL'); await scFrames(1); ok(!!CU_GAME[5].bh, 'BLUE DID NOT START THE BEAR HUG');
@@ -642,7 +866,7 @@ async function scIronMoves() {
   const ulPh = []; let ulDm = 0, ulTk = 0, ulInv = true; for (let f = 0; f < 140 && CU_GAME[5].bh; f++) { await scFrames(1); const b = CU_GAME[5].bh; if (b) { if (ulPh[ulPh.length - 1] !== b.ph) ulPh.push(b.ph); ulDm = Math.max(ulDm, hits.dmg); ulTk = Math.max(ulTk, b.tk); if (!irUlHit()) ulInv = false; } }
   ok(!CU_GAME[5].bh, 'THE ULTIMATE WAS STILL GOING 7 S AFTER IT BEGAN: ' + (CU_GAME[5].bh && CU_GAME[5].bh.ph)); ok(ulPh.join('>') === 'charge>brace>fire>rel', 'THE ULTIMATE WENT THROUGH ' + ulPh.join('>') + ' AND NOT CHARGE, BRACE, FIRE, RELEASE'); ok(ulTk === 12 && Math.abs(ulDm - Math.round(dummy.max * 0.45)) <= 1, 'THE ULTIMATE DID NOT TAKE 45% OF THE ENEMY HEALTH IN 12 BURSTS: BURSTS ' + ulTk + ', DAMAGE ' + ulDm + ' OF ' + dummy.max); ok(ulInv, 'HE WAS TOUCHABLE DURING THE ULTIMATE');
   await press('KeyV'); await scFrames(2); ok(!CU_GAME[5].bh, 'THE ULTIMATE STARTED AGAIN DURING ITS WAIT'); domReadyAt = 0;
-  await reset(); hits.n = 0; hits.dmg = 0; hits.seq = 0; hits.until = 0; dummy.x = wx - 70; await press('KeyV'); await scFrames(1); let ulBd = 0; for (let f = 0; f < 140 && CU_GAME[5].bh; f++) { await scFrames(1); ulBd = Math.max(ulBd, hits.dmg); } ok(ulBd === 0, 'THE ULTIMATE HURT AN ENEMY WHO WAS BEHIND HIM: DAMAGE ' + ulBd); domReadyAt = 0;
+  await reset(); hits.n = 0; hits.dmg = 0; hits.seq = 0; hits.until = 0; dummy.x = wx - 70; await press('KeyV'); await scFrames(1); let ulBd = 0; for (let f = 0; f < 140 && CU_GAME[5].bh; f++) { await scFrames(1); ulBd = Math.max(ulBd, hits.dmg); } ok(ulBd > 0, 'THE ULTIMATE DID NOT HURT AN ENEMY WHO WAS BEHIND HIM (HE TURNS ROUND FIRST, v1.225): DAMAGE ' + ulBd); domReadyAt = 0;
   show('title');
 }
 
@@ -823,8 +1047,8 @@ async function scStory() {
 // ---------------------------------------------------------------- the run
 let SC_ONLY = {};      // (for the tests: { sec: ['STORY'], scenes: ['CH 4'] })
 // ---------------------------------------------------------------- SKYSCRAPER (v1.173): three fighters fight in the 50-floor building and the scan makes its things happen: a slam through the floors, a fall, a blast, a ceiling broken, glass broken and a fall to the street
-function scSigns() {      // v1.182 the floor signs: a few floors (the lobby, the penthouse, others) have at least 3 each, none hangs on a door or on an inner wall, and none is behind a piece of furniture tall enough to stand in front of it
-  const bad = []; for (const f of [1, 2, 9, 17, 30, 44, 50]) { const F = twFloorData(f), s = twLayout(F).sign; if (s.length < 3) bad.push('FLOOR ' + f + ' HAS ONLY ' + s.length + ' SIGNS');
+function scSigns() {      // (v1.225b the signs are laid out on the floor the way it is: a turned-over fight is turned back for the check) v1.182 the floor signs: a few floors (the lobby, the penthouse, others) have at least 3 each, none hangs on a door or on an inner wall, and none is behind a piece of furniture tall enough to stand in front of it
+  if (mS < 0) mirRestore(pnow()); const bad = []; for (const f of [1, 2, 9, 17, 30, 44, 50]) { const F = twFloorData(f), s = twLayout(F).sign; if (s.length < 3) bad.push('FLOOR ' + f + ' HAS ONLY ' + s.length + ' SIGNS');
     for (const x of s) { if (F.doors.some(d => x - d.x > -33 && x - d.x < 40) || (F.front && Math.abs(x - F.front.x) < 46)) bad.push('FLOOR ' + f + ': A SIGN HANGS ON A DOOR AT ' + x); if (F.xs.some((q, i) => i > 0 && i < F.nr && Math.abs(q - x) < 36)) bad.push('FLOOR ' + f + ': A SIGN HANGS ON AN INNER WALL AT ' + x); if (F.objs.some(o => { const K = TW_K[o.k]; return Math.abs(o.x - x) < K.w / 2 + 15 && 98 - K.h - (o.on ? TW_K[o.on.k].h : 0) < 68; })) bad.push('FLOOR ' + f + ': A SIGN IS BEHIND TALL FURNITURE AT ' + x); } }
   if (bad.length) scNote('fail', 'FLOOR SIGNS: ' + bad[0], bad.length + ' PROBLEMS');
 }
@@ -1007,6 +1231,124 @@ async function scRoof() {
   } finally { Math.random = rnd0; twPick = keep; scKey('ArrowLeft', false); scKey('ArrowRight', false); rof = null; }
 }
 
+async function scM1() {      // v1.231 M1 COOLDOWN: every fighter presses ATTACK all the time for 5 seconds: strings of 4 blows with a second of no blow after each, the button dimmed in it, and the dash still works while M1 is dead
+  SC.sec = 'M1 COOLDOWN'; const WHO = ['gojo', 'yuji', 'verity', 'cat', 'freddy', 'cu3', 'cu4', 'cu5']; scCov('M1 COOLDOWN', 0, WHO.length); SC.plan = WHO.length * 300; SC.done = 0; const keep = twPick; twPick = 0;
+  try {
+    for (const who of WHO) {
+      const label = SC_NAME[who] + ' M1 COOLDOWN'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+      try { startPractice(who, 'gojo'); } catch (e) { scErr(e, label + ' START'); continue; }
+      if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); continue; }
+      if (!(await scIntro())) { show('title'); return; }
+      dummy.x = wx + 40; TR.xHold = dummy.x; const st = [], en = [], pr = []; let last = -2, dim = 0;
+      const ran = await scFrames(300, i => { if (i % 5 === 0) atkReq = true; const sa = atkAt >= 0 ? atkAt : cuAtkAt; if (sa !== last) { if (sa >= 0) { st.push(pnow()); pr.push(m1c.p.pend ? 1 : 0); } else en.push(pnow()); last = sa; } if ($('atk').classList.contains('cd')) dim++; });      // (pr: the blow began with a press of ATTACK waiting for it; the second part of a blow that starts again by itself does not count as a blow of the string)
+      if (!ran) { show('title'); return; }
+      const holes = [], runs = []; let cnt = 0; for (let i = 0; i < st.length; i++) { if (i > 0) { const e = en.filter(x => x >= st[i - 1] && x <= st[i]).pop(), g = e === undefined ? 0 : st[i] - e; if (g >= 900) { holes.push(g); runs.push(cnt); cnt = 0; } } cnt += pr[i]; } runs.push(cnt);
+      scT(st.length >= 5 && holes.length >= 1, label + ': IT DID NOT SWING IN STRINGS (FIVE BLOWS AND A PAUSE WERE EXPECTED)', 'BLOWS ' + st.length + ', PAUSES ' + holes.length);
+      scT(runs.slice(0, -1).every(n => n === 4), label + ': A STRING WAS NOT 4 BLOWS LONG', 'STRINGS ' + runs.join(','));
+      scT(holes.every(g => g >= 950 && g < 1600), label + ': THE PAUSE AFTER A STRING WAS NOT ABOUT ONE SECOND', 'PAUSES ' + holes.map(g => Math.round(g)).join(','));
+      scT(dim >= 40, label + ': THE ATTACK BUTTON WAS NOT DIMMED WHILE M1 WAS DEAD', 'DIMMED FRAMES ' + dim);
+      scCheck(); show('title'); scCov('M1 COOLDOWN', 1, 0);
+    }
+  } finally { twPick = keep; }
+}
+async function scMv() {      // v1.232 MOVE COOLDOWNS: a BLUE move and the dash of five fighters: it starts and is dead for its time (the press is dropped, the button is dimmed), and it works again when the time is over
+  SC.sec = 'MOVE COOLDOWNS'; const CS = [['gojo', 'blue', 'dash'], ['yuji', 'y_div', 'dash'], ['verity', 'v_bite', 'v_tele'], ['cat', 'k_toon', 'dash'], ['cu3', 's_air', 'dash']]; scCov('MOVE COOLDOWNS', 0, CS.length); SC.plan = CS.length * 700; SC.done = 0; const keep = twPick; twPick = 0; window.__suAll = true;
+  try {
+    for (const [who, key, dkey] of CS) {
+      const label = SC_NAME[who] + ' MOVE COOLDOWNS'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 1, php: 0, pce: 0 });
+      try { startPractice(who, 'gojo'); } catch (e) { scErr(e, label + ' START'); continue; }
+      if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); continue; }
+      if (!(await scIntro())) { show('title'); return; }
+      dummy.x = wx + 60; TR.xHold = dummy.x; const cd = MV_CD[key], dcd = MV_CD[dkey]; let dimmed = false;
+      const stepTo = t => scUntil(() => pnow() >= t, 600);      // (the scan's frames are 50 ms)
+      const press = async (flag, k) => { const r0 = mvc.p[k] || 0; if (!(await scFrames(3, i => { if (i === 0) { if (flag === 'lp') lpReq = true; else dashReq = true; } if ($('lap').classList.contains('mv')) dimmed = true; }))) return null; return [r0, mvc.p[k] || 0]; };
+      const t0 = pnow(); let a = await press('lp', key); if (!a) { show('title'); return; }
+      scT(a[1] > a[0] && a[1] - pnow() > cd - 700, label + ': THE MOVE DID NOT START OR WAS NOT DEAD FOR ITS TIME', 'KEY ' + key + ', READY IN ' + Math.round(a[1] - pnow()) + ' OF ' + cd);
+      const ready1 = a[1]; await stepTo(t0 + Math.min(cd * 0.5, 1400)); a = await press('lp', key); if (!a) { show('title'); return; }
+      scT(a[1] === ready1, label + ': A PRESS WHILE THE MOVE WAS DEAD STARTED IT AGAIN', 'KEY ' + key);
+      scT(dimmed, label + ': THE BLUE BUTTON WAS NOT DIMMED WHILE ITS MOVE WAS DEAD', 'KEY ' + key);
+      await stepTo(ready1 + 200); a = await press('lp', key); if (!a) { show('title'); return; }
+      scT(a[1] > ready1, label + ': THE MOVE DID NOT WORK AGAIN WHEN ITS TIME WAS OVER', 'KEY ' + key);
+      await stepTo(pnow() + 2500); const t1 = pnow(); a = await press('dash', dkey); if (!a) { show('title'); return; }
+      const d1 = a[1]; await stepTo(t1 + dcd * 0.5); a = await press('dash', dkey); if (!a) { show('title'); return; }
+      scT(d1 > 0 && a[1] === d1, label + ': THE DASH STARTED AGAIN WHILE IT WAS DEAD', 'KEY ' + dkey);
+      scCheck(); show('title'); scCov('MOVE COOLDOWNS', 1, 0);
+    }
+  } finally { twPick = keep; window.__suAll = false; }
+}
+async function scHe() {      // v1.233 HEIAN SUKUNA'S M1 CHAIN: ATTACK is the only button on; three presses (one during each blow: the press is kept) play the GUT PUNCH, the GRAB and the KICK in order for 8 + 3 + 12 damage; the grab pulls the enemy in and holds him, the kick sends him about 60 px (6 m) back, and after the kick M1 is dead for a second (the string is three blows long)
+  SC.sec = 'HEIAN CHAIN'; scCov('HEIAN CHAIN', 0, 1); SC.plan = 110; SC.done = 0; const keep = twPick; twPick = 0;
+  try {
+    const label = 'HEIAN SUKUNA CHAIN'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+    try { startPractice('cu6', 'gojo'); } catch (e) { scErr(e, label + ' START'); return; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 36; d.vx = 0; TR.xHold = d.x;
+    scT(['atk', 'dash', 'blk', 'lap', 'ce'].every(i => getComputedStyle($(i)).visibility === 'visible') && ['dom', 'fat', 'sns'].every(i => getComputedStyle($(i)).visibility === 'hidden'), label + ': ONLY ATTACK, DASH, BLOCK, BLUE AND MODE SHOULD BE ON', '');
+    const hp0 = d.hp, seq = []; let lastAt = -1, x0 = 0, heldGap = null, dead = null, dim = null;
+    const ran = await scFrames(70, i => {      // (presses at 0, 0.25 s and 0.65 s)
+      if (i === 0 || i === 5 || i === 13) atkReq = true;
+      if (cuAtkAt >= 0 && cuAtkAt !== lastAt) { seq.push(cuAtkK); lastAt = cuAtkAt; if (cuAtkK === 2) x0 = d.x; }
+      if (cuAtkK === 1 && d.heHeld > pnow() && heldGap === null) heldGap = Math.round(d.x - wx);      // (the grab has landed: he is held)
+      if (seq.length === 3 && cuAtkAt < 0 && dead === null) { dead = !!(m1c.p.until > pnow() || m1c.p.cap); dim = $('atk').classList.contains('cd'); }
+    });
+    if (!ran) { show('title'); return; }
+    scT(JSON.stringify(seq) === '[0,1,2]', label + ': THE THREE PRESSES DID NOT PLAY GUT PUNCH, GRAB, KICK IN ORDER', 'BLOWS ' + seq.join(','));
+    scT(hp0 - d.hp === 23, label + ': THE CHAIN DID NOT DEAL 8 + 3 + 12', 'DAMAGE ' + (hp0 - d.hp));
+    scT(heldGap !== null && Math.abs(heldGap - HE_HOLD.gap) <= 6, label + ': THE GRAB DID NOT PULL THE ENEMY IN AND HOLD HIM', 'GAP ' + heldGap);
+    const fly = Math.round(d.x - x0); scT(fly >= 50 && fly <= 70, label + ': THE KICK DID NOT SEND THE ENEMY ABOUT 60 PX BACK', 'FLEW ' + fly);
+    scT(dead === true && dim === true, label + ': M1 WAS NOT DEAD (BUTTON DIMMED) WHEN THE KICK WAS OVER', 'DEAD ' + dead + ', DIMMED ' + dim);
+    scCheck(); show('title'); scCov('HEIAN CHAIN', 1, 0);
+  } finally { twPick = keep; }
+}
+async function scHeB() {      // v1.234 HEIAN SUKUNA'S DASH, BLOCK AND CATCH: the dash carries him 70 px (7 m) forward and back; the block raises his guard; with the guard up a melee blow is CAUGHT (no damage to anyone, v1.235: the game's clock stands still while one of his four straight arms swings out to the attacker's limb, closes on it and lifts him, then the attacker is thrown 40 px (4 m) back), a blow that is not melee is blocked as usual and caught never, without the guard a melee blow hurts him, and v1.235 a blow that breaks a guard or lands too low or too high for his arms hurts him through the guard
+  SC.sec = 'HEIAN BLOCK'; scCov('HEIAN BLOCK', 0, 1); SC.plan = 230; SC.done = 0; const keep = twPick; twPick = 0;
+  try {
+    const label = 'HEIAN SUKUNA BLOCK'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 1, pce: 0 });
+    try { startPractice('cu6', 'gojo'); } catch (e) { scErr(e, label + ' START'); return; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const d = dummy, stand = () => { d.ko = -1; d.hp = d.max = 1000; d.x = wx + 36; d.vx = 0; d.pull = null; d.air = null; d.airH = 0; TR.xHold = d.x; d.heHeld = 0; };
+    d.ko = -1; d.hp = d.max = 1000; d.x = wx + 400; TR.xHold = d.x;
+    let w0 = wx; if (!(await scFrames(14, i => { if (i === 0) { keyR = true; dashReq = true; } if (i === 1) keyR = false; }))) { show('title'); return; }      // (v1.240 his dash takes 0.6 s: 14 frames to see all of it)
+    const fw = wx - w0; scT(Math.abs(fw - 70) <= 10, label + ': THE DASH FORWARD DID NOT CARRY HIM ABOUT 70 PX', 'MOVED ' + Math.round(fw));
+    await scUntil(() => !cuDash && pnow() >= (mvc.p.dash || 0) && pnow() > cuDashReady, 60); w0 = wx; if (!(await scFrames(14, i => { if (i === 0) dashReq = true; }))) { show('title'); return; }
+    const bk = wx - w0; scT(Math.abs(bk + 70) <= 10, label + ': THE DASH BACK DID NOT CARRY HIM ABOUT 70 PX BACK', 'MOVED ' + Math.round(bk));
+    stand(); let up = false; if (!(await scFrames(8, () => { blockHeld = true; if (guardUp(pnow())) up = true; }))) { show('title'); return; }
+    scT(up, label + ': HOLDING BLOCK DID NOT RAISE THE GUARD', '');
+    const n0 = heCatchN, t0 = heThrowN, hp0 = vs.hp, ehp0 = d.hp; stand(); meleeHit(0, pnow()); let off = null, still = false, arm = -1, lift = 0; arm = heCt ? heCt.a : -1;
+    if (!(await scFrames(14, () => { blockHeld = true; if (heCt && !heCt.rel) { if (stopMs > 0) still = true; if (heCt.cl && off === null) off = Math.abs(d.x - (heCt.hx + HE_CT.tg + heCt.ext)); lift = Math.max(lift, d.airH || 0); } }))) { show('title'); return; }
+    scT(heCatchN === n0 + 1 && cuAtkK === 3, label + ': A MELEE BLOW WITH THE GUARD UP WAS NOT CAUGHT', 'CATCHES ' + (heCatchN - n0));
+    scT(vs.hp === hp0 && d.hp === ehp0, label + ': THE CATCH HURT SOMEBODY', 'HIM ' + (hp0 - vs.hp) + ', THE ATTACKER ' + (ehp0 - d.hp));
+    scT(still, label + ': THE CATCH DID NOT HOLD THE GAME\'S CLOCK WHILE THE ARM SWUNG OUT', '');
+    scT(arm >= 0 && arm <= 3, label + ': NO ARM TOOK THE BLOW', 'ARM ' + arm);
+    scT(off !== null && off < 1.5, label + ': THE ATTACKER\'S LIMB WAS NOT IN THE HAND THAT CLOSED ON IT', 'OFF BY ' + off);
+    scT(lift >= 6, label + ': THE HAND DID NOT LIFT THE ATTACKER', 'LIFT ' + lift);
+    if (!(await scFrames(30, () => { blockHeld = true; }))) { show('title'); return; }
+    const thrown = Math.round(d.x - heThrowX);
+    scT(heThrowN === t0 + 1, label + ': THE ATTACKER WAS NOT LET GO AND THROWN', 'THROWS ' + (heThrowN - t0));
+    scT(thrown >= 34 && thrown <= 46, label + ': THE THROW DID NOT CARRY THE ATTACKER ABOUT 40 PX BACK', 'THROWN ' + thrown);
+    scT(blkAt >= 0 && guardUp(pnow()), label + ': THE GUARD WAS NOT UP AGAIN AT ONCE AFTER THE CATCH', 'BLKAT ' + blkAt);
+    stand(); const g1 = heGrip(0, { 20: 20, 21: 20, 22: 20 }), g2 = heGrip(0, { 0: 20, 1: 20, 2: 20 }), g3 = heGrip(0, { 52: 20, 53: 20 }), g4 = heGrip(0, { '-30': 20, '-29': 20 });      // (a blow at the height of a chest: a lower arm (1 or 3); at the head (60 px up): an upper arm (0 or 2); at the feet and far above his reach: no arm)
+    scT(g1 && (g1.a === 1 || g1.a === 3), label + ': A CHEST-HIGH BLOW WAS NOT TAKEN BY A LOWER ARM', JSON.stringify(g1 && g1.a));
+    scT(g2 && (g2.a === 0 || g2.a === 2), label + ': A HEAD-HIGH BLOW WAS NOT TAKEN BY AN UPPER ARM', JSON.stringify(g2 && g2.a));
+    scT(!g3 && !g4, label + ': A BLOW AT HIS FEET OR FAR ABOVE HIS HEAD WAS CAUGHT', JSON.stringify([g3 && g3.a, g4 && g4.a]));
+    await scUntil(() => cuAtkAt < 0, 40); stand(); const n1 = heCatchN, h1 = vs.hp; gojoHit(0, pnow()); if (!(await scFrames(3, () => { blockHeld = true; }))) { show('title'); return; }
+    scT(heCatchN === n1 && vs.hp === h1, label + ': A BLOW THAT IS NOT MELEE WAS CAUGHT OR HURT HIM THROUGH THE GUARD', 'CATCHES ' + (heCatchN - n1) + ', DAMAGE ' + (h1 - vs.hp));
+    const rest = async () => { blockHeld = true; if (!(await scUntil(() => hurtAt < 0 && cuAtkAt < 0 && pnow() - hurtEnd > 300, 80))) return false; stand(); return await scFrames(8, () => { blockHeld = true; }); };      // (his guard is up, he is not reeling and nothing is playing)
+    if (!(await rest())) { show('title'); return; }
+    { const n3 = heCatchN, h3 = vs.hp, tp = HB_TIP.gojo[0]; HB_TIP.gojo[0] = { 48: 20, 49: 20, 50: 20 }; try { meleeHit(0, pnow()); } finally { HB_TIP.gojo[0] = tp; } if (!(await scFrames(3, () => { blockHeld = true; }))) { show('title'); return; }      // (a blow that lands at his feet: the guard is no guard against it)
+      scT(heCatchN === n3 && vs.hp < h3, label + ': A LOW BLOW SHOULD HURT HIM THROUGH THE GUARD AND NOT BE CAUGHT', 'CATCHES ' + (heCatchN - n3) + ', DAMAGE ' + (h3 - vs.hp)); }
+    if (!(await rest())) { show('title'); return; }
+    { const n4 = heCatchN, h4 = vs.hp; meleeHit(42, pnow()); if (!(await scFrames(3, () => { blockHeld = true; }))) { show('title'); return; }      // (CONCENTRATED FIST breaks a guard: it is not caught)
+      scT(heCatchN === n4 && vs.hp < h4, label + ': A GUARD-BREAKING BLOW SHOULD HURT HIM AND NOT BE CAUGHT', 'CATCHES ' + (heCatchN - n4) + ', DAMAGE ' + (h4 - vs.hp)); }
+    blockHeld = false; if (!(await scUntil(() => hurtAt < 0 && pnow() - hurtEnd > 300, 80))) { show('title'); return; }
+    if (!(await scFrames(6, () => { blockHeld = false; }))) { show('title'); return; }
+    stand(); const n2 = heCatchN, h2 = vs.hp; meleeHit(0, pnow()); if (!(await scFrames(3))) { show('title'); return; }
+    scT(heCatchN === n2 && vs.hp < h2, label + ': WITHOUT THE GUARD A MELEE BLOW SHOULD HURT HIM AND NOT BE CAUGHT', 'CATCHES ' + (heCatchN - n2) + ', DAMAGE ' + (h2 - vs.hp));
+    blockHeld = false; scCheck(); show('title'); scCov('HEIAN BLOCK', 1, 0);
+  } finally { twPick = keep; blockHeld = false; }
+}
 async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a burn, a scald): while one runs on a fighter every other one that would start is ignored, it deals the same amount at every tick until it is over and when it has faded the next blow starts it again; on the enemy and on you, with Sukuna's slashes (they used to add up), his fire arrow and the bleeding of lost limbs
   SC.sec = 'TICKS'; scCov('TICKS', 0, 2); SC.plan = 2 * 220; SC.done = 0; const keep = twPick; twPick = 0;
   try {
@@ -1045,7 +1387,7 @@ async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a 
   } finally { twPick = keep; }
 }
 
-const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
+const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
 const scEl = document.createElement('section'); scEl.id = 'scan'; scEl.className = 'screen';
 scEl.innerHTML = '<h2>SCANNING THE GAME</h2><div id="scBar"><i id="scFill"></i></div><small id="scTxt"></small><small id="scLive"></small><small>YOUR SAVES ARE SAFE: THEY WERE COPIED FIRST AND ARE PUT BACK WHEN THE SCAN IS OVER.</small><button id="scCancel">CANCEL</button>';
 document.body.appendChild(scEl);
@@ -1073,6 +1415,8 @@ async function scRun(opts) {      // opts.noReload = for the tests: no reload at
       if (SC_ONLY.sec && !SC_ONLY.sec.includes(name)) continue;
       if (SC.cancel || scReal() > SC.hard) { partial.push(name + ' (NOT RUN)'); continue; }
       if (name === 'MORE FIGHTS' && scReal() > SC.t0 + SC.budget - 3000) continue;
+      window.__m1Off = !['M1 COOLDOWN', 'HEIAN CHAIN', 'FIGHTERS', 'MORE FIGHTS'].includes(name);      window.__mvOff = !['MOVE COOLDOWNS', 'FIGHTERS', 'MORE FIGHTS'].includes(name);      // (v1.232 the same for the move cooldowns: the parts that use a move over and over leave the dead time out)      // (v1.231 the parts that press ATTACK over and over to break a wall or to land a blow leave the dead second out; its own part and the random fights have it on)
+      window.__mirOff = !!window.__mirForce && (window.__mirOffSec || ['CITY', 'ROOF', 'ACHIEVEMENTS']).includes(name);      // (v1.225 the turned-over test mode leaves the parts alone that check the street / the floors in the frame of the real place: the front door and the landings of the city, the roof, the glass of the achievement of the UNIBEAM)
       Object.assign(SC, { sec: name, say: '', secT0: scReal(), cap: secs ? scReal() + secs * 1000 : SC.t0 + SC.budget, part: false, done: 0, plan: 1 }); scUI();
       const f0 = SC.frames; try { await fn(); } catch (e) { scErr(e, name); }
       times.push(name + ' ' + Math.round((scReal() - SC.secT0) / 100) / 10 + 'S/' + (SC.frames - f0) + 'F');
