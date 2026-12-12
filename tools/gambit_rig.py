@@ -5,7 +5,8 @@ build(P) -> the 64 x 64 grid of palette letters; P = the pose:
   back, front : {'A': (x, y) the ankle, 'ang': the foot turned (degrees, + = toe down)}   (hips are (30, 34) and (34, 34); a leg that cannot reach is stretched straight)
   hd          : the whole figure goes DOWN this many rows at the end (his feet stay on the floor: use ankle y = 58 - hd for a foot on the floor)
   coat_sw, coat_lift : the hem swings back (px, negative = further behind him) / lifts (rows)
-  far_e, far_h : the far arm's elbow and hand;  arm : (dx, dy) the card hand moves
+  far_e, far_h : the far arm's elbow and hand;  arm : (dx, dy) the card hand moves;  near_e : the near elbow (default: half way)
+  lean        : v1.274 the body above row 36 leans this many columns at the head (+ = towards the enemy; a shear, the hips stay), for the punches
 STAND is the art's own pose: build(STAND) == gambit_v8.grid (checked by the self-test: python3 gambit_rig.py)."""
 import os, math
 
@@ -80,7 +81,7 @@ def far(cap, ell, P):
 
 def near(cap, poly, put, get, P):
     ox, oy = P.get('arm', (0, 0))                                            # the card hand and its glow move; the elbow half as far
-    ex, ey = 37.5 + ox * .5, 24.5 + oy * .5
+    ex, ey = P.get('near_e', (37.5 + ox * .5, 24.5 + oy * .5))              # the elbow: half way, or where the pose puts it (a punch)
     cap(34.5, 17.5, ex, ey, 2.2, 2.0, 'b')
     cap(ex, ey, 41.5 + ox, 28 + oy, 2.0, 1.8, 'b')
     cap(41 + ox, 28 + oy, 43.3 + ox, 28.3 + oy, 1.8, 1.7, 'G')              # fingerless glove
@@ -143,12 +144,19 @@ for _old, _new in PATCHES:
     assert SRC.count(_old) == 1, _old[:70]
 
 
+def shear(P, r):
+    """how many columns row r (before the figure is lowered by hd) is moved by the lean: the head the most, row 36 and below not at all."""
+    return int(round(P.get('lean', 0) * (36 - r) / 36)) if r < 36 else 0
+
+
 def build(P):
     P = dict(P); src = SRC
     for old, new in PATCHES: src = src.replace(old, new)
     ns = {'__name__': 'gambit_rig_build', 'P': P, '__legs': legs, '__coat': coat, '__far': far, '__near': near, '__boots': boots}
     exec(compile(src, 'gambit_v8(rig)', 'exec'), ns)
     G, hd = ns['grid'], P.get('hd', 0)
+    if P.get('lean'):
+        for r in range(36): d = shear(P, r); G[r] = (['.'] * d + G[r][:W - d]) if d > 0 else (G[r][-d:] + ['.'] * -d) if d < 0 else G[r]
     if hd:
         E = ['.'] * W
         G = ([E[:] for _ in range(hd)] + [row[:] for row in G[:H - hd]]) if hd > 0 else ([row[:] for row in G[-hd:]] + [E[:] for _ in range(-hd)])

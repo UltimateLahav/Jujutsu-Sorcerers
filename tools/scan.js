@@ -361,15 +361,15 @@ async function scRound(r) {      // one round of random fights: every fighter in
   }
   return true;
 }
-async function scGb() {      // v1.273 GAMBIT: 65 pictures (16 idle, 10 walk, 12 jump, 5 crouch, 12 crouch idle, 5 crouch jump spring, 5 jump-to-crouch landing); the stick is on and every button is hidden; he walks, jumps (purple burst on take-off and landing), crouches (S / C, and he cannot walk crouched), crouch-jumps and lands INTO a crouch; every other key (attack, dash, block, the powers) does nothing
-  const label = 'GAMBIT WALKS, JUMPS AND CROUCHES'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12 jump, 5 crouch, 12 crouch idle, 5 crouch jump spring, 5 jump-to-crouch landing, 3 x 6 punches); the stick and the ATTACK button (his M1: RIGHT HOOK, LEFT JAB, BACKFIST) are on and every other button is hidden; he walks, jumps (purple burst on take-off and landing), crouches (S / C, and he cannot walk crouched), crouch-jumps and lands INTO a crouch; every other key (attack, dash, block, the powers) does nothing
+  const label = 'GAMBIT WALKS, JUMPS, CROUCHES AND PUNCHES'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
   try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
   if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 0 && g.bl.length === 0 && g.df.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE CAN DO MORE THAN WALK, JUMP AND CROUCH)', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 3 && g.atk.every(a => a.length === 6) && g.rdy.join() === '0,1,2' && g.an.join() === 'RIGHT HOOK,LEFT JAB,BACKFIST' && g.ev.every(l => l.length === 1 && l[0].d > 0) && g.bl.length === 0 && g.df.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE CAN DO MORE THAN WALK, JUMP AND CROUCH)', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && ['dom', 'ce', 'blk', 'fat', 'lap', 'sns', 'dash', 'atk'].every(i => vis(i) === 'hidden'), label + ': THE STICK SHOULD BE ON AND EVERY BUTTON HIDDEN', '');
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && ['dom', 'ce', 'blk', 'fat', 'lap', 'sns', 'dash'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND ATTACK SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   const x0 = wx; let did = 0;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
@@ -395,10 +395,15 @@ async function scGb() {      // v1.273 GAMBIT: 65 pictures (16 idle, 10 walk, 12
      if (cuJumpAt < 0 && i > 10 && stance === 'crouch' && gbLcAt !== lc0) lc = true; }); if (!JC.ran) return false;
   scT(lc && stance === 'crouch', label + ': HE DID NOT LAND INTO A CROUCH', 'LANDING PICTURES ' + lc + ', STANCE ' + stance);
   if (!(await tap('KeyS', 40))) return false; scT(stance === 'stand', label + ': HE COULD NOT STAND UP AFTER THE CROUCH LANDING', 'STANCE ' + stance);
-  const keys = ['KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyB']; let kp = null; did = 0;
+  // THE M1: three presses, one after the other: the RIGHT HOOK, the LEFT JAB, the BACKFIST, each one hurts the enemy next to him
+  { d.x = wx + 24; d.vx = 0; TR.xHold = d.x; d.hp = d.max = 1000; const ks = []; let np = 0, was = -1, hits = 0, hp0 = d.hp;
+    const ranP = await scFrames(60, i => { d.x = Math.max(d.x, wx + 22); TR.xHold = d.x; if (cuAtkAt >= 0 && was < 0 && ks[ks.length - 1] !== cuAtkK + ':' + np) ks.push(cuAtkK); was = cuAtkAt; if (cuAtkAt < 0 && np < 3 && i > 1) { atkReq = true; np++; } }); if (!ranP) return false;
+    scT(ks.join() === '0,1,2' && d.hp < hp0 - 20, label + ': THE M1 COMBO DID NOT HIT WITH ITS THREE PUNCHES', 'PUNCHES ' + ks.join() + ', ENEMY ' + hp0 + ' > ' + d.hp);
+    scT(stance === 'stand' && cuJumpAt < 0, label + ': HE WAS NOT STANDING AFTER THE COMBO', 'STANCE ' + stance); }
+  const keys = ['KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyB']; let kp = null; did = 0;
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0) did++; });
   if (kp) scKey(kp, false);
-  scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED', 'FRAMES ' + did);
+  scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED WITH A BUTTON HE DOES NOT HAVE', 'FRAMES ' + did);
   show('title'); return ran2;
 }
 async function scFighters() {

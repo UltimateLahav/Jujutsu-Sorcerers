@@ -111,7 +111,7 @@ def jump_pose(i):
 def moving(P, t, period=5):
     """a walk or jump picture: the rig's picture with the card's sparkles twinkling (a sparkle is on for 3 of 5 pictures)."""
     G = rig.build(P); ox, oy = P.get('arm', (0, 0)); hd = P.get('hd', 0)
-    core = {(r + oy + hd, c + ox) for r in range(23, 28) for c in range(43, 46)}
+    core = {(r + oy + hd, c + ox + rig.shear(P, r + oy)) for r in range(23, 28) for c in range(43, 46)}
     spark = [(r, c, G[r][c]) for r in range(H) for c in range(W) if G[r][c] in 'WPQF' and (r, c) not in core]
     for r, c, _ in spark: G[r][c] = '.'
     for r, c, ch in spark:
@@ -133,10 +133,44 @@ CR_JUMP = [cr_pose(10, arm=(0, 1), fh=(29.5, 31)), cr_pose(7, arm=(0, -1), fh=(3
 CR_LAND = [cr_pose(4, coat=5, sw=-3), cr_pose(8, coat=5, sw=-4), cr_pose(12, coat=4, sw=-4.5, arm=(0, 1)), cr_pose(11, coat=3, sw=-3.5), cr_pose(10)]      # the feet touch, the knees take the fall (the deepest picture), up to the crouch
 
 
+# ---- v1.274 THE M1 COMBO: RIGHT HOOK (the near arm), LEFT JAB (the far arm), BACKFIST (the near arm again): 6 pictures each; the impact is on picture 4 (index 3)
+def punch(T=None, E=None, fe=(33, 24), fh=(36, 19), hd=2, lean=0, bx=(27, 37), sw=-2.0, coat=0.5):
+    """a punch picture: T = the wrist of the near arm (the card hand), E = its elbow, fe / fh = the far elbow and hand, hd = how low (the knees), lean = the body leaning at the head,
+    bx = the x of the two ankles (the back foot, the front foot), sw = how far the hem of the coat trails behind him."""
+    P = dict(back=dict(A=(bx[0], 58 - hd), ang=0), front=dict(A=(bx[1], 58 - hd), ang=0), hd=hd, lean=lean, coat_lift=coat, coat_sw=sw, far_e=fe, far_h=fh)
+    if T: P['arm'] = (round(T[0] - 41.5), round(T[1] - 28))
+    if E: P['near_e'] = E
+    return P
+
+
+HOOK = [punch((29, 27), (31, 24.5), hd=2, lean=-1, bx=(26, 36), sw=-1.5),                                  # 0 the right hand is drawn back to the hip
+        punch((27, 22), (30, 22.5), (33, 23), (36, 19), hd=3, lean=-2, bx=(25, 36), sw=-1),                 # 1 cocked behind him, the knees bent
+        punch((46, 14), (41, 19), (33, 23), (36, 18), hd=2, lean=1, bx=(26, 38), sw=-3),                    # 2 the arm swings round
+        punch((50, 12.5), (43, 17.5), (32, 24), (34, 20), hd=2, lean=3, bx=(26, 39), sw=-4.5),               # 3 IMPACT: the fist on the face, the body behind it
+        punch((48, 14), (42.5, 17.5), (31, 24), (33, 21), hd=2, lean=4, bx=(26, 39), sw=-4),                # 4 through
+        punch((41, 26), (38, 24), hd=1, lean=1, bx=(27, 38), sw=-2.5)]                                      # 5 back to the guard
+
+JAB = [punch((41, 27), (37.5, 24.5), (32, 24), (35, 21), hd=1, lean=0, bx=(27, 37), sw=-1.5),               # 0 the guard
+       punch((39, 26), (36.5, 24), (30.5, 23), (32, 20), hd=2, lean=-1, bx=(26, 37), sw=-1),                  # 1 the left hand is drawn back to the chin
+       punch((38, 26), (36, 24), (36, 19), (40.5, 18.8), hd=2, lean=1, bx=(26, 38), sw=-3),                  # 2 it shoots out
+       punch((38, 26), (36, 24), (37.5, 18.8), (44.5, 18.6), hd=2, lean=3, bx=(26, 39), sw=-4),              # 3 IMPACT: the arm is straight
+       punch((38, 26), (36, 24), (37, 18.8), (44, 18.8), hd=2, lean=3, bx=(26, 39), sw=-3.5),               # 4 it stays a moment
+       punch((40, 27), (37, 24.5), (33, 23), (36, 20), hd=1, lean=1, bx=(27, 38), sw=-2.5)]                 # 5 back
+
+BACKFIST = [punch((36, 18), (37, 23), (32, 23.5), (34, 20), hd=2, lean=-1, bx=(26, 37), sw=-1.5),            # 0 the right hand is across his chest, the fist at the far shoulder
+            punch((33, 17), (36, 24), (31, 24), (33, 21), hd=3, lean=-3, bx=(25, 37), sw=-1),                # 1 turned right round, the fist behind his head
+            punch((43, 14), (40, 19), (31, 24), (33, 21), hd=2, lean=2, bx=(26, 38), sw=-3.5),               # 2 the fist whips out
+            punch((50, 17), (42, 18), (30, 25), (32, 22), hd=2, lean=5, bx=(25, 40), sw=-5),                 # 3 IMPACT: the back of the fist, the arm straight
+            punch((51, 17.5), (43, 18.5), (30, 25), (32, 22), hd=2, lean=6, bx=(25, 40), sw=-4.5),           # 4 it carries on
+            punch((42, 25), (38.5, 23.5), (33, 24), (36, 20), hd=1, lean=2, bx=(27, 38), sw=-3)]             # 5 back
+PUNCHES = [HOOK, JAB, BACKFIST]
+
+
 def all_frames():
     return ([frame(t) for t in range(N)] + [moving(walk_pose(i), i) for i in range(10)] + [moving(jump_pose(i), i, 12) for i in range(12)]
             + [moving(p, i, 5) for i, p in enumerate(CR_DOWN)] + [moving(p, i, 12) for i, p in enumerate(CR_IDLE)]
-            + [moving(p, i, 5) for i, p in enumerate(CR_JUMP)] + [moving(p, i, 5) for i, p in enumerate(CR_LAND)])
+            + [moving(p, i, 5) for i, p in enumerate(CR_JUMP)] + [moving(p, i, 5) for i, p in enumerate(CR_LAND)]
+            + [moving(p, i, 6) for L in PUNCHES for i, p in enumerate(L)])
 
 
 def sheet(frames, cols, k, path):
@@ -151,7 +185,7 @@ if __name__ == '__main__':
     F = all_frames(); strip = Image.new('RGBA', (W * len(F), H), (0, 0, 0, 0))
     for t, G in enumerate(F): strip.paste(rgba(G), (t * W, 0))
     p = os.path.join(d, 'gambit_sheet.png'); strip.save(p, optimize=True)
-    sheet(F[:16], 8, 6, os.path.join(d, 'gambit_idle_x6.png')); sheet(F[16:26], 5, 5, os.path.join(d, 'gambit_walk_x5.png')); sheet(F[26:38], 6, 5, os.path.join(d, 'gambit_jump_x5.png')); sheet(F[38:], 9, 5, os.path.join(d, 'gambit_crouch_x5.png'))
+    sheet(F[:16], 8, 6, os.path.join(d, 'gambit_idle_x6.png')); sheet(F[16:26], 5, 5, os.path.join(d, 'gambit_walk_x5.png')); sheet(F[26:38], 6, 5, os.path.join(d, 'gambit_jump_x5.png')); sheet(F[38:65], 9, 5, os.path.join(d, 'gambit_crouch_x5.png')); sheet(F[65:], 6, 6, os.path.join(d, 'gambit_punch_x6.png'))
     assert rgba(F[0]).tobytes() == rgba(BASE).tobytes(), 'picture 0 must be the approved art'
-    assert len(F) == 65
+    assert len(F) == 83
     print('ok', len(F), 'pictures', os.path.getsize(p), 'bytes')
