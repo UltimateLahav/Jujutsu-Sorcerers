@@ -5,3 +5,5 @@ art/domain_look_reference.jpg
 tools/freddy_ref.jpg
 tools/freddy_contact*.png
 art/hometown_reference.gif
+__pycache__/
+dist/JujutsuSorcerers_V*.apk
