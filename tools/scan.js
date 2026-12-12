@@ -425,7 +425,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 0 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 0 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
@@ -437,6 +437,23 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   const x1 = wx; if (!(await walkFrames('KeyA', 40))) return false; const bck = x1 - wx; scT(bck > 14, label + ': HE DID NOT WALK BACK', 'MOVED ' + bck);
   scT(fwd / bck > 1.3 && fwd / bck < 1.7, label + ': HIS WALKING SPEEDS ARE NOT 56 FORWARD AND 38 BACK (A RATIO OF ABOUT 1.5)', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + bck.toFixed(1));
   scT(did === 0, label + ': HE JUMPED, CROUCHED, BLOCKED, DASHED OR ATTACKED WHILE WALKING', 'FRAMES ' + did);
+  // v1.282 THE BARRAGE (automatic): standing still, a blockable blow from the front starts 2 s of blocking every blockable blow (0 damage, a spark on each), then a 5 s cooldown; a blow nothing blocks lands and does not start it; walking he does not block
+  const front = () => { d.x = wx + 40; d.vx = 0; TR.xHold = d.x; }, clear = async () => { hurtAt = -1; return await scFrames(25); };
+  front(); scKey('KeyD', true); if (!(await scFrames(3))) return false; front(); hurtAt = -1; const wk0 = flBlocked; gojoHit(0, pnow()); scKey('KeyD', false);
+  scT(hurtAt >= 0 && flBlocked === wk0 && flAt < 0, label + ': HE BLOCKED A BLOW WHILE WALKING', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - wk0));
+  if (!(await clear())) return false; if (!(await scFrames(10))) return false; front();
+  const b0 = flBlocked, t0 = pnow(); gojoHit(0, t0);
+  scT(hurtAt < 0 && flOnNow(t0) && flBlocked === b0 + 1 && flUntil - flAt === 2000 && flCd - flUntil === 5000, label + ': THE FIRST BLOW WAS NOT BLOCKED BY THE BARRAGE', 'HURT ' + hurtAt + ', ON ' + flOnNow(t0) + ', BLOCKED ' + (flBlocked - b0));
+  if (!(await scFrames(14))) return false; front(); gojoHit(1, pnow());
+  scT(hurtAt < 0 && flBlocked === b0 + 2, label + ': THE SECOND BLOW OF THE BARRAGE WAS NOT BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
+  if (!(await scUntil(() => pnow() > flUntil + 60, 80))) return false; front(); gojoHit(0, pnow());
+  scT(hurtAt >= 0 && flBlocked === b0 + 2 && !flOnNow(pnow()), label + ': A BLOW AFTER THE 2 SECONDS (IN THE COOLDOWN) WAS BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
+  if (!(await clear())) return false;
+  if (!(await scUntil(() => pnow() > flCd + 60, 200))) return false; front(); hurtAt = -1; gojoHit(42, pnow());
+  scT(hurtAt >= 0 && !flOnNow(pnow()), label + ': A BLOW NOTHING BLOCKS STARTED THE BARRAGE OR DID NOT LAND', 'HURT ' + hurtAt);
+  if (!(await clear())) return false; front(); const b1 = flBlocked; gojoHit(0, pnow());
+  scT(hurtAt < 0 && flBlocked === b1 + 1, label + ': THE BARRAGE DID NOT START AGAIN AFTER THE COOLDOWN', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b1));
+  d.x = wx + 200; TR.xHold = d.x; hurtAt = -1;
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
   const keys = ['Space', 'KeyS', 'KeyC', 'KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyB']; let kp = null; did = 0;
   const ran2 = await scFrames(66, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });

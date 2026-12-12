@@ -202,20 +202,47 @@ def walk(i, N=10, S=14.0):
     na = (-sw * 30 + 4, -sw * 30 + 4 + 58 + 28 * max(0, -sw)); fa = (sw * 30 + 4, sw * 30 + 4 + 58 + 28 * max(0, sw))
     return frame(by, hy, n, f, na, fa, lean, tx)
 
+def arm_mask(sx, sy, a1, a2):
+    r1, r2 = math.radians(a1), math.radians(a2); ex, ey = sx + 7.9 * math.sin(r1), sy + 7.9 * math.cos(r1); fx, fy = ex + 6.8 * math.sin(r2), ey + 6.8 * math.cos(r2)
+    return cap(sx, sy, 2.4, ex, ey, 1.9) | cap(ex, ey, 1.9, fx, fy, 1.7) | ell(fx + 1.7 * math.sin(r2), fy + 1.7 * math.cos(r2), 2.4, 2.3), (fx + 1.7 * math.sin(r2), fy + 1.7 * math.cos(r2))
+BL_N, BL_NEAR, BL_FAR = 8, [(12, 122), (44, 92), (26, 165), (-4, 138)], [(4, 150), (36, 112), (14, 172), (-10, 150)]
+def block(i):      # SUPER-SPEED BLOCK (the BARRAGE): his idle stance, but his arms are a blur: the arm is in a new guard every picture (high, forward, low, across) and the last three are still there, fading: translucent red copies, white speed streaks behind the fists, gold sparks round the hands
+    ph = i / BL_N; lean = 1.6; by = round(0.5 + 0.5 * math.sin(2 * math.pi * 2 * ph)); n = BL_NEAR[i % 4]; f = BL_FAR[(i + 2) % 4]
+    g = frame(by, 0, (39.6, 55, 0), (28.8, 55, 0), n, f, lean, 0)
+    sx, sy = 33.8 + lean * (33 - 15.5) / 31, 15.5 + by
+    def ghost(m, rgb, a):
+        for (x, y) in m:
+            if 0 <= x < W and 0 <= y < H and g[y][x] is None: g[y][x] = '#%02x%02x%02x%02x' % (rgb + (a,))
+    for back, a in ((3, 120), (2, 165), (1, 215)):      # (the three guards before this one, the oldest the faintest)
+        ghost(arm_mask(sx - 2.4, sy, *BL_FAR[(i + 2 - back) % 4])[0], (232, 70, 62), a)
+        ghost(arm_mask(sx, sy, *BL_NEAR[(i - back) % 4])[0], (255, 98, 78), a)
+    fx, fy = arm_mask(sx, sy, *n)[1]
+    for k, a in ((1, 255), (2, 235), (3, 190), (4, 140), (5, 90)):      # (white speed streaks trailing behind the near fist)
+        for dy in (-1, 1):
+            x, y = round(fx) - 3 - k * 2, round(fy) + dy * 2 + (i % 2)
+            for dx in (0, 1):
+                if 0 <= x + dx < W and 0 <= y < H and g[y][x + dx] is None: g[y][x + dx] = '#ffffff%02x' % a
+    seed = i * 7 + 3
+    for k in range(5):      # (gold sparks round his hands)
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff; x = 34 + (seed >> 8) % 15; seed = (seed * 1103515245 + 12345) & 0x7fffffff; y = 11 + (seed >> 8) % 20
+        for (dx, dy) in ((0, 0),) + (((1, 0), (0, 1)) if k % 2 == 0 else ()):
+            if 0 <= x + dx < W and 0 <= y + dy < H and g[y + dy][x + dx] is None: g[y + dy][x + dx] = '#ffe98a' + ('f0' if k % 2 == 0 else 'b4')
+    return g
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
         for y in range(H):
             for x in range(W):
                 c = g[y][x]
-                if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
+                if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
-        s = 4; big = Image.new('RGB', (W * s * 13, H * s * 2), (36, 38, 60))
-        for k in range(26):
+        s = 4; big = Image.new('RGB', (W * s * 13, H * s * 3), (36, 38, 60))
+        for k in range(len(fr)):
             c = im.crop((k * W, 0, k * W + W, H)).resize((W * s, H * s), Image.NEAREST); big.paste(c, ((k % 13) * W * s, (k // 13) * H * s), c)
         big.save(pv)

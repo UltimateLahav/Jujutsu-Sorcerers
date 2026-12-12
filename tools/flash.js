@@ -1,15 +1,31 @@
 // ================================================================ v1.280 FLASH, A FIGHTER OF TRAINING (this file is spliced into the page by the build, before the FACING part; the build puts the strip of his pictures, tools/flash_sheet.png (drawn by tools/flash_game.py from the approved art, art/flash_v6.svg), in as FL_PNG)
 // The user: "add him as a character but he has an idle anim and can walk, normal speed and everything"; asked, he chose: TRAINING only, a READY BOUNCE idle, a PLAIN walk (no effects). He is the fighter slot cu8 of the custom engine (customScene draws him, the enemy, the HUD and the effects are the shared ones). Everything he cannot do is an empty list, which customScene reads as "not there": no jump, crouch, block, dash, hurt, K.O. or blows; the stick is on, every button is hidden (see the CSS of body.fl, toggled in tick). The fighter screen lets him fight in TRAINING only, as your fighter (fsWhy).
-// His pictures: 26 of 64 x 64 in one strip: 16 IDLE (a loop of 1.3 s at 12 a second: the knees dip and rise twice, the fists bob), 10 WALK (a loop at wf a second: 5 pictures with a foot planted, 5 swinging). His middle is column 32 and his soles are on row 62, like everyone's. The walk is "normal speed": 56 px/s forward and 38 back, what the other fighters have (the stats list says "THEY HAVE 56" and "THEY HAVE 38"); wf 20 pictures a second: the planted foot moves back 2.8 px a picture, which is 56 px/s, so the feet do not slide going forward.
-const FL_WHO = 'cu8', FL_N = 16, FL_WK = 10, FL_PNG = '/*__FL_PNG__*/';
-let flUI = false;      // (is his HUD on: the buttons are hidden, see tick)
+// His pictures: 34 of 64 x 64 in one strip (v1.282: the last 8 are the BARRAGE): 16 IDLE (a loop of 1.3 s at 12 a second: the knees dip and rise twice, the fists bob), 10 WALK (a loop at wf a second: 5 pictures with a foot planted, 5 swinging). His middle is column 32 and his soles are on row 62, like everyone's. The walk is "normal speed": 56 px/s forward and 38 back, what the other fighters have (the stats list says "THEY HAVE 56" and "THEY HAVE 38"); wf 20 pictures a second: the planted foot moves back 2.8 px a picture, which is 56 px/s, so the feet do not slide going forward.
+// v1.282 The user: "Now add a block animation which is his IDLE but when a punch comes then he will just Block it with Super speed so a barrage ability will make him just block the attacks with Super speed"; asked, he chose: it is AUTOMATIC (no button, it works on every blow the game lets a guard block), the look is his idle with BLURRED ARMS and gold sparks, and it is SHORT: 2 s on, then a 5 s cooldown. So: standing still (not walking, jumping, nothing going on) he is hit by a blockable blow from the front: the BARRAGE starts at once and blocks that blow and every blockable blow for the next 2 s (0 damage, no knock-back, a gold spark and a small shake on each; the blows that nothing blocks, like the CONCENTRATED FIST and the UPPERCUT, still land and do not start it); then 5 s of cooldown. 8 more pictures (BARRAGE): his idle stance, the arms in a new guard every picture with the last three fading behind them, white speed streaks, gold sparks.
+const FL_WHO = 'cu8', FL_N = 16, FL_WK = 10, FL_BL = 8, FL_BFPS = 24, FL_ON = 2000, FL_CD = 5000, FL_PNG = '/*__FL_PNG__*/';
+let flUI = false, flAt = -1e9, flUntil = -1e9, flCd = -1e9, flSpk = 0, flBlocked = 0, flVs = null;      // (is his HUD on: the buttons are hidden, see tick; when the BARRAGE started, when it ends, when it may start again, the last spark of the barrage, how many blows it has blocked in this fight, the fight he was last seen in)
+const flMe = () => !!vs && vs.me === FL_WHO;
+const flOnNow = now => flMe() && now >= flAt && now < flUntil;      // (the BARRAGE is on)
+function flGuard(k, now) {      // gojoHit asks for every blow of the enemy's that gets as far as the guard: true = his guard is up for it. Standing still with the enemy in front: the BARRAGE is on for the next FL_ON ms, or it starts now if it is ready and this blow can be blocked
+  if (!flMe() || !CU_GAME[8] || !dummy || !(dummy.x > wx)) return false;
+  if (stance !== 'stand' || cuAtkAt >= 0 || cuJumpAt >= 0 || cuDash || keyL || keyR || padL || padR) return false;      // (walking or doing anything: no barrage)
+  if (now >= flAt && now < flUntil) return true;
+  if (now < flCd) return false;
+  if (k === 42 || k === 46 || (cmv(k) ? cmv(k).nb : k === FRE_K.pierce)) return false;      // (a blow nothing blocks does not start it)
+  flAt = now; flUntil = now + FL_ON; flCd = flUntil + FL_CD; say('BARRAGE!', wx + 14, '#ffd84a', 8, now); return true;
+}
+function flHit(now) { flBlocked++; spark(wx + 12, gy - 32, 9, ['#ffe98a', '#f5c518', '#ffffff'], false, 1); }      // (a gold spark on every blocked blow; the small shake is the game's own)
+function flStep(now) {      // every frame of his fight (customScene, behind him): a new fight starts clean; while the barrage is on, gold sparks fly round his hands
+  if (flVs !== vs || now - spawnAt < 200) { flVs = vs; flAt = flUntil = flCd = -1e9; flSpk = 0; flBlocked = 0; }      // (a new fight, or a new round, starts clean)
+  if (now >= flAt && now < flUntil && now - flSpk > 70) { flSpk = now; spark(wx + 10 + Math.random() * 12, gy - 40 + Math.random() * 14, 2, ['#ffe98a', '#ffffff'], false, 1); }
+}
 NAMES[FL_WHO] = 'FLASH'; CEC[FL_WHO] = ['#3a0707', '#ff3b2b', '#ffe98a', '#ff7a3a'];      // (his name on the HUD and his energy bar: the red and gold of his suit)
 (() => {
   const a = new Image(); a.onload = () => {
     const cut = (n, k0) => Array.from({ length: n }, (_, i) => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(a, (k0 + i) * 64, 0, 64, 64, 0, 0, 64, 64); return c; });
-    const frames = cut(FL_N, 0), walk = cut(FL_WK, FL_N);
+    const frames = cut(FL_N, 0), walk = cut(FL_WK, FL_N), flb = cut(FL_BL, FL_N + FL_WK);
     const body = cuWiden(frames.map(c => cuSpan(suAlpha(c), r => r - 1))), hs = Object.values(body).map(v => v[1]).sort((x, y) => x - y);      // (the widest every row of his idle pictures gets: his body in the hitboxes of the enemy's blows, and the middle of the rows' reach for the push)
-    CU_GAME[8] = { name: 'FLASH', frames, walk, jump: [], cr: [], ci: [], cj: [], jc: [], crMs: 60, hu: [], ko: [], bl: [], df: [], db: [], atk: [], an: [], rdy: [], cl: [], ev: [], set: [], vfx: [], vxs: [], tipAll: [], body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 20, st: { ...cuStats(null), fw: 56, bk: 38, cw: 0 } };      // (no wbk: customScene plays the walk backward when he walks back; no jump, so the stick up does nothing; no crouch list, so the stick down does nothing)
+    CU_GAME[8] = { name: 'FLASH', frames, walk, jump: [], cr: [], ci: [], cj: [], jc: [], crMs: 60, hu: [], ko: [], bl: [], df: [], db: [], atk: [], an: [], rdy: [], cl: [], ev: [], set: [], vfx: [], vxs: [], tipAll: [], body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 20, fl: true, flb, st: { ...cuStats(null), fw: 56, bk: 38, cw: 0 } };      // (no wbk: customScene plays the walk backward when he walks back; no jump, so the stick up does nothing; no crouch list, so the stick down does nothing)
   };
   a.src = FL_PNG;
 })();
