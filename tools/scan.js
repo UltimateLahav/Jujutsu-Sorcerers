@@ -418,8 +418,34 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
   scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED WITH A BUTTON HE DOES NOT HAVE', 'FRAMES ' + did);
   show('title'); return ran2;
 }
+async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Training only; the stick is on and every button is hidden; he walks at the normal speed (56 forward, 38 back) and does nothing else: no jump, crouch, attack, dash or block
+  const label = 'FLASH STANDS AND WALKS'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+  try { startPractice('cu8', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
+  const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 0 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
+  scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
+  const vis = i => getComputedStyle($(i)).visibility;
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && ['atk', 'dom', 'ce', 'blk', 'fat', 'lap', 'sns', 'dash'].every(i => vis(i) === 'hidden'), label + ': THE STICK SHOULD BE ON AND EVERY BUTTON HIDDEN', '');
+  scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === 'NOT AS ENEMY' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
+  let did = 0; const x0 = wx;
+  const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
+  if (!(await walkFrames('KeyD', 40))) return false; const fwd = wx - x0; scT(fwd > 20, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + fwd);
+  const x1 = wx; if (!(await walkFrames('KeyA', 40))) return false; const bck = x1 - wx; scT(bck > 14, label + ': HE DID NOT WALK BACK', 'MOVED ' + bck);
+  scT(fwd / bck > 1.3 && fwd / bck < 1.7, label + ': HIS WALKING SPEEDS ARE NOT 56 FORWARD AND 38 BACK (A RATIO OF ABOUT 1.5)', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + bck.toFixed(1));
+  scT(did === 0, label + ': HE JUMPED, CROUCHED, BLOCKED, DASHED OR ATTACKED WHILE WALKING', 'FRAMES ' + did);
+  // every other button does nothing: the stick up, down, attack, dash, block, the powers
+  const keys = ['Space', 'KeyS', 'KeyC', 'KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH', 'KeyB']; let kp = null; did = 0;
+  const ran2 = await scFrames(66, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
+  if (kp) scKey(kp, false);
+  scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);
+  show('title'); return ran2;
+}
 async function scFighters() {
-  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 5); SC.plan = (SC_WHO.length + 5) * 280; SC.done = 0; if (!(await scRound(0))) return;
+  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('HEIAN SUKUNA IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu6', 'gojo'); }, 100, 80))) return;      // (v1.223 Heian Sukuna: stands and walks in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -427,6 +453,9 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
+  scCov('FIGHTERS', 1, 0);
+  if (!(await scFl())) return;
   if (!(await scShr())) return;
   if (!(await scSeg('IRON MAN AS THE ENEMY IN FREE PLAY', () => { SET.gore = 1; Object.assign(TR, { beh: 1, ehp: 0, php: 0, pce: 0 }); startPractice('gojo', 'cu5'); }, 100, 78))) return;      // (v1.208 the enemy Iron Man fights back: his chain, his bolts, his uppercut, his UNIBEAM)
   scCov('FIGHTERS', 1, 0);
