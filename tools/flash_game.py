@@ -63,6 +63,15 @@ def blit(l, dx, dy):
         for x in range(W):
             if l[y][x] is not None: setp(x + dx, y + dy, l[y][x])
 
+def shear(l, lean, ref=33.0, top=2.0):
+    """lean the upper body forward: every row above the hips slides forward a little more the higher it is (lean = the shift, in px, at the very top)"""
+    o = newgrid()
+    for y in range(H):
+        d = round(lean * (ref - y) / (ref - top)) if y < ref else 0
+        for x in range(W):
+            if l[y][x] is not None and 0 <= x + d < W: o[y][x + d] = l[y][x]
+    return o
+
 # ---------------- the body parts that only move as one piece (drawn once, at rest)
 def torso_part():
     torso = poly([(28.8, 13), (36.4, 13), (38.6, 15.5), (39.1, 19), (37.4, 24), (36.2, 29), (37, 33.5), (29, 33.5), (28.2, 28), (28, 22), (27.4, 17.5)])
@@ -146,17 +155,19 @@ def arm(sx, sy, a1, a2, near, wrist=True):
     return m
 
 # ---------------- one picture
-def frame(by, hy, near_leg, far_leg, near_arm, far_arm):
-    """by: the body's height offset (+ = down); hy: the head's extra offset; legs = (ankle x, ankle y, foot pitch); arms = (upper, forearm angle)"""
+def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0):
+    """by: the body's height offset (+ = down); hy: the head's extra offset; legs = (ankle x, ankle y, foot pitch); arms = (upper, forearm angle);
+    lean: how far the top of the body is bent forward (px); tx: the whole upper body slides forward or back (px). The feet stay where the ground is: only the hips move."""
     global grid
     grid = newgrid()
-    sx, sy = 33.8, 15.5 + by
+    sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31, 15.5 + by
+    hx = tx + round(lean * (33 - 7) / 31)
     arm(sx - 2.4, sy, far_arm[0], far_arm[1], False, wrist=False)
-    leg(31.8, 33 + by, far_leg[0], far_leg[1], far_leg[2], False)
-    blit(TORSO, 0, by)
-    leg(34, 33 + by, near_leg[0], near_leg[1], near_leg[2], True)
+    leg(31.8 + tx, 33 + by, far_leg[0], far_leg[1], far_leg[2], False)
+    blit(shear(TORSO, lean), tx, by)
+    leg(34 + tx, 33 + by, near_leg[0], near_leg[1], near_leg[2], True)
     arm(sx, sy, near_arm[0], near_arm[1], True)
-    blit(HEAD, 0, by + hy); sep(shift(HMASK, 0, by + hy))
+    blit(HEAD, hx, by + hy); sep(shift(HMASK, hx, by + hy))
     boots = set()
     for y in range(H):
         for x in range(W):
@@ -175,17 +186,21 @@ def idle(i):      # a ready bounce: the knees dip twice in the loop, the fists f
     rock = 0.7 * math.sin(T * ph)
     return frame(by, 0, (39.2 + rock, 55, 0), (29.2 - rock, 55, 0), n, f)
 def walk(i, N=10, S=14.0):
-    ph = i / N; cx = 34.2
+    ph = i / N; cx = 34.2; T = 2 * math.pi
     def foot(p):                                  # (ankle x, ankle y, pitch) of a foot at phase p (0 - 1): 0 - 0.5 planted (moves back), 0.5 - 1 swinging
         p %= 1.0
         if p < 0.5: return (cx + 3 + S / 2 - S * (p / 0.5), 55, 0)
         u = (p - 0.5) / 0.5; lift = 4.6 * math.sin(math.pi * u) ** 0.85
         return (cx + 3 - S / 2 + S * smooth(u), 55 - lift, round((0.5 - u) * 4))
     n, f = foot(ph), foot(ph + 0.5)
-    by = round(0.5 + 0.5 * math.cos(2 * math.pi * ph * 2))                 # the hips are lowest when both feet are on the floor
-    sw = math.sin(2 * math.pi * ph)                                         # arm swing: the near arm goes opposite to the near leg
-    na = (-sw * 26 + 6, -sw * 26 + 6 + 78); fa = (sw * 26 + 6, sw * 26 + 6 + 78)
-    return frame(by, 0, n, f, na, fa)
+    step = math.cos(T * 2 * ph)                                           # +1 = both feet on the floor (the heel strike), -1 = one foot under him
+    by = round(1 + step)                                                  # the whole body dips 2 px at the heel strike and rises over the planted foot
+    hy = -1 if by == 2 else 0                                             # the head stays up a little when the body dips (it is steadier than the chest)
+    lean = 2.4 + 1.2 * math.cos(T * 2 * ph - 0.7)                         # the chest leans forward, a little more at the push-off
+    tx = round(0.9 * math.cos(T * 2 * ph - 0.9))                          # the body surges forward and back a pixel with each step
+    sw = math.sin(T * ph)                                                 # arm swing: the near arm goes opposite to the near leg; the elbow bends more when the arm is forward
+    na = (-sw * 30 + 4, -sw * 30 + 4 + 58 + 28 * max(0, -sw)); fa = (sw * 30 + 4, sw * 30 + 4 + 58 + 28 * max(0, sw))
+    return frame(by, hy, n, f, na, fa, lean, tx)
 
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
