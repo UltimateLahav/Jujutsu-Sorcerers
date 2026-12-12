@@ -1439,6 +1439,18 @@ async function scAi() {      // v1.278 THE RANDOM ENEMY (7th grade, tools/enemy_
     }
     go('gojo', 'gojo', 5); if (!(await scIntro())) { show('title'); return; }
     await scFrames(20); scT(!vs.ar, label + ': SPECIAL GRADE GOT A PERSONALITY', 'AR ' + (vs.ar ? vs.ar.p : '-'));
+    { const wd0 = aiWallDist; go('gojo', 'gojo', 6); if (!(await scIntro())) { show('title'); return; }      // BULLY: a wall 20 px behind you (the street has none, so the test puts one in), he is on you, AGGRESSIVE: he pins you for at most 2.2 s, a jump ends it, 7.5 s before the next
+      try {
+        aiWallDist = () => 20; vs.ar.p = ''; await scFrames(3); dummy.x = wx + 24; dummy.vx = 0; vs.ar.p = 'aggressive'; vs.ar.at = pnow(); vs.ar.pinAt = 0; aiSet(vs.ar, 'aggressive', pnow());
+        let on = 0, max = 0, t0 = 0; await scFrames(60, () => { dummy.x = wx + 24; if (vs.ar.pin) { if (!on) t0 = pnow(); on++; max = Math.max(max, pnow() - t0); } });
+        scT(on > 0, label + ': BULLY DID NOT START WITH HIM ON YOU AND A WALL BEHIND YOU', 'FRAMES ' + on);
+        scT(max <= AI_PIN + 150 && !vs.ar.pin, label + ': BULLY DID NOT END AFTER 2.2 SECONDS', 'LASTED ' + Math.round(max));
+        scT(vs.ar.pinAt > pnow() - 100, label + ': NO COOLDOWN AFTER BULLY', 'NEXT ' + Math.round(vs.ar.pinAt - pnow()));
+        const was = on; await scFrames(40, () => { dummy.x = wx + 24; }); scT(!vs.ar.pin, label + ': BULLY CAME BACK DURING ITS COOLDOWN', '');
+        aiSet(vs.ar, 'aggressive', pnow()); vs.ar.pinAt = 0; dummy.x = wx + 24; await scFrames(3, () => { dummy.x = wx + 24; }); scT(!!vs.ar.pin, label + ': BULLY DID NOT START AFTER THE COOLDOWN', ''); await scUntil(() => { dummy.x = wx + 24; jumpReq = true; return !vs.ar.pin; }, 30);
+        scT(!vs.ar.pin, label + ': A JUMP DID NOT BREAK THE PIN', ''); aiWallDist = () => Infinity; aiSet(vs.ar, 'aggressive', pnow()); vs.ar.pinAt = 0; await scFrames(10, () => { dummy.x = wx + 24; }); scT(!vs.ar.pin, label + ': BULLY STARTED WITH NO WALL', '');
+      } finally { aiWallDist = wd0; }
+    }
     SET.ihp = ihp0;      // (and now whole fights against RANDOM, the player at random: his own brain, a custom fighter's swings (cuAtkAt), Freddy's and the three custom enemies')
     for (const [i, [me, foe]] of [['cu4', 'cu3'], ['gojo', 'cu5'], ['yuji', 'freddy'], ['cu3', 'cu4'], ['verity', 'cat']].entries()) {
       if (!(await scSeg('RANDOM ENEMY: ' + (SC_NAME[me] || me.toUpperCase()) + ' AGAINST ' + (SC_NAME[foe] || foe.toUpperCase()), () => { SET.gore = 1; vsPick.me = me; vsPick.foe = foe; startMatch(6); }, 160, 90 + i))) { show('title'); return; }

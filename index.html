@@ -269,7 +269,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.278</small>
+    <small id="ver">V1.279</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -4191,6 +4191,13 @@ const AI_P = {      // n: the word that pops up when he changes, c: its colour, 
   patient: { n: 'PATIENT', c: '#9affb0', m: { aggr: 0.1, blk: 0.95, dodge: 0.2, combo: 1, smart: 2, react: 80 } },
   hunter: { n: 'HUNTER', c: '#c58aff', m: { aggr: 3, blk: 0.5, dodge: 0.4, combo: 4, smart: 2, react: 90, rush: 1 } },
   gambler: { n: 'GAMBLER', c: '#ff3a3a', m: { aggr: 3, blk: 0.08, dodge: 0.05, combo: 5, smart: 2, react: 160, rush: 1 } } };
+const AI_AGG = ['aggressive', 'hunter', 'gambler'], AI_PIN = 2200, AI_PIN_CD = 7500, AI_PIN_NEAR = 46;      // the AGGRESSIVE category (it may BULLY you: pin you against a wall of the map and hit you without a pause, at most 2.2 s, then 7.5 s before the next pin)
+function aiWallDist(gap, now) {      // how far the wall is BEHIND you (on the side away from him), Infinity when there is none within 90 px: only the maps with borders have one (the SKYSCRAPER's rooms and glass, the roof); the street goes on for ever
+  const back = gap > 0 ? -1 : 1;
+  if (twOn() && vs.tw) { const T = vs.tw, F = T.cab ? T.cabF : twFloorData(T.fMe); if (!F) return Infinity; const r = twRoomClamp(F, wx + back * 90, wx, 0, 'me', now); return Math.abs(r.x - (wx + back * 90)) > 0.01 ? Math.abs(r.x - wx) : Infinity; }
+  if (rof && rof.ph === 'roof' && rofFight()) { const w = back < 0 ? wx - 16 : ROF.RW - 4 - wx; return w < 90 ? Math.max(0, w) : Infinity; }
+  return Infinity;
+}
 const AI_HU = { 3: ['aircut', 'arrow'], 4: ['blast', 'beam'], 5: ['uni', 'laser', 'blast'] };      // the ranged moves of the custom fighters (3 Sukuna, 4 Ryu, 5 Iron Man): Hunter uses only these
 const AI_FAR = { aircut: 30, arrow: 80, blast: 90, beam: 0, uni: 0, laser: 100 };      // the nearest you may stand for each (Iron Man's BLAST works from 70 px)
 const aiPm = () => vs && vs.gi === AI_GI && vs.ar ? vs.ar.p : '';
@@ -4208,13 +4215,12 @@ function aiHuntIr(now, ag) {      // Hunter against Iron Man: only his two range
   return false;
 }
 function aiSet(ar, p, now) {      // he becomes `p`: his numbers (GAMBLER hits 25% harder), the time, what he had then, and the word
-  const d = dummy, P = AI_P[p]; ar.p = p; ar.at = now; ar.hp0 = d.hp; ar.vp0 = vs.hp; ar.kite = 0;
-  GRADES[AI_GI].dmg = AI_DMG * (p === 'gambler' ? 1.25 : 1); ar.G = Object.assign({}, GRADES[AI_GI], P.m);
-  say(P.n, d.x, P.c, 9, now);
+  const d = dummy, P = AI_P[p]; ar.p = p; ar.at = now; ar.hp0 = d.hp; ar.vp0 = vs.hp; ar.kite = 0; if (ar.pin) ar.pinAt = now + AI_PIN_CD; ar.pin = 0;
+  GRADES[AI_GI].dmg = AI_DMG * (p === 'gambler' ? 1.25 : 1); ar.G = Object.assign({}, GRADES[AI_GI], P.m); ar.GB = Object.assign({}, ar.G, { aggr: 3, blk: 0, dodge: 0, combo: 6, react: 300, rush: 1 });      // (GB: the numbers while he bullies you)
 }
 function aiRand(now, dt) {      // every frame of a RANDOM fight: reads you, picks his personality, returns the grade numbers to use
   const d = dummy, G0 = GRADES[AI_GI];
-  if (!vs.ar) { G0.dmg = AI_DMG; vs.ar = { p: '', at: now, ag: 0, ps: 0, px: wx, sa: -1, sc: -1, so: false, hp0: 0, vp0: 0, kite: 0, noKite: 0, cuAt: 0, cuSeen: -1, cuRoll: true, G: null }; }
+  if (!vs.ar) { G0.dmg = AI_DMG; vs.ar = { p: '', at: now, ag: 0, ps: 0, px: wx, sa: -1, sc: -1, so: false, hp0: 0, vp0: 0, kite: 0, noKite: 0, cuAt: 0, cuSeen: -1, cuRoll: true, G: null, GB: null, pin: 0, pinAt: 0 }; }
   const ar = vs.ar;
   if (vs.ph !== 'fight' || !d || d.ko >= 0) { ar.px = wx; return ar.G || G0; }
   if (dt > 0.1) dt = 0.1;
@@ -4236,7 +4242,9 @@ function aiRand(now, dt) {      // every frame of a RANDOM fight: reads you, pic
     else if (dw >= AI_CYCLE) np = AI_CYC[(AI_CYC.indexOf(np) + 1) % AI_CYC.length];      // no good read: the next personality
   }
   if (np !== ar.p) aiSet(ar, np, now);
-  return ar.G;
+  if (ar.pin) { if (now >= ar.pin || blockHeld || jumpAt >= 0 || cuJumpAt >= 0 || dgAt >= 0 || cuDash || ag > 70 || aiWallDist(gap, now) > 70) { ar.pin = 0; ar.pinAt = now + AI_PIN_CD; } }      // BULLY ends: the time is up, or you blocked, jumped or dashed, or he or the wall is no longer close
+  else if (AI_AGG.includes(ar.p) && now >= ar.pinAt && ag <= 36 && gojoLift <= 12 && jumpAt < 0 && cuJumpAt < 0 && !d.fa && !d.cact && d.ai !== 'hurt' && aiWallDist(gap, now) <= AI_PIN_NEAR) ar.pin = now + AI_PIN;      // BULLY starts: he is on you, the wall is right behind you
+  return ar.pin ? ar.GB : ar.G;
 }
 function aiLayer(now, dt, gap, ag, toward, G) {      // the rules that numbers cannot do; true = he has used this frame
   const d = dummy, ar = vs.ar; if (!ar || !ar.p || d.fa || d.cact || d.ai === 'attack' || d.ai === 'rest' || d.ai === 'power') return false;
@@ -4244,7 +4252,7 @@ function aiLayer(now, dt, gap, ag, toward, G) {      // the rules that numbers c
   if (cuMe() && cuAtkAt >= 0 && cuAtkAt !== ar.cuSeen) { ar.cuSeen = cuAtkAt; ar.cuAt = now; ar.cuRoll = false; }      // (a custom fighter's swing is not in atkAt: he reads it here, after his reaction time, and guards)
   if (!ar.cuRoll && cuAtkAt >= 0 && now - ar.cuAt >= G.react * (0.8 + Math.random() * 0.4)) { ar.cuRoll = true; if (ag <= 70 && gap > -4 && Math.random() < G.blk) return guard(520); }
   if (ar.p === 'defensive' && ag < 64 && gap > -4 && Math.random() < dt * 1.4) return guard(450);      // you are close: his guard is up again and again
-  if (ar.p === 'hunter') {      // kites: a ranged move that is ready needs room; one that is nearly ready is waited for
+  if (ar.p === 'hunter' && !ar.pin) {      // kites: a ranged move that is ready needs room; one that is nearly ready is waited for
     const w = aiWait(aiN(), now);
     if (w && now >= ar.noKite) {
       if (w.t <= 0 && ag < w.min) { ar.kite += dt; if (ar.kite > 1.8) { ar.kite = 0; ar.noKite = now + 2200; return false; } d.walkDir = toward; d.x += -toward * FOE_WALK * G.spd * dt; d.ai = 'walk'; return true; }      // (cornered for 1.8 s: he fights for 2.2 s)
@@ -28218,6 +28226,15 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.279",
+  "t": "BULLY, AND THE RANDOM ENEMY HIDES HIS CHANGES",
+  "n": [
+   "NEW: BULLY. The three AGGRESSIVE personalities of the RANDOM enemy (Aggressive, Hunter and Gambler) can now pin you against a wall of the map: when he is right on you and the wall is right behind you he stops guarding and hits you without a pause for up to 2.2 seconds. A JUMP, a DASH or a BLOCK breaks the pin, and after every pin he needs 7.5 seconds before the next one.",
+   "Only maps with borders have walls: the SKYSCRAPER (its rooms and its glass ends) and the roof. The street goes on for ever, so he cannot pin you there.",
+   "CHANGED: the RANDOM enemy no longer shows a word when he changes personality. You have to read it from how he fights."
+  ]
+ },
+ {
   "v": "1.278",
   "t": "THE RANDOM ENEMY",
   "n": [
@@ -33241,6 +33258,18 @@ async function scAi() {      // v1.278 THE RANDOM ENEMY (7th grade, tools/enemy_
     }
     go('gojo', 'gojo', 5); if (!(await scIntro())) { show('title'); return; }
     await scFrames(20); scT(!vs.ar, label + ': SPECIAL GRADE GOT A PERSONALITY', 'AR ' + (vs.ar ? vs.ar.p : '-'));
+    { const wd0 = aiWallDist; go('gojo', 'gojo', 6); if (!(await scIntro())) { show('title'); return; }      // BULLY: a wall 20 px behind you (the street has none, so the test puts one in), he is on you, AGGRESSIVE: he pins you for at most 2.2 s, a jump ends it, 7.5 s before the next
+      try {
+        aiWallDist = () => 20; vs.ar.p = ''; await scFrames(3); dummy.x = wx + 24; dummy.vx = 0; vs.ar.p = 'aggressive'; vs.ar.at = pnow(); vs.ar.pinAt = 0; aiSet(vs.ar, 'aggressive', pnow());
+        let on = 0, max = 0, t0 = 0; await scFrames(60, () => { dummy.x = wx + 24; if (vs.ar.pin) { if (!on) t0 = pnow(); on++; max = Math.max(max, pnow() - t0); } });
+        scT(on > 0, label + ': BULLY DID NOT START WITH HIM ON YOU AND A WALL BEHIND YOU', 'FRAMES ' + on);
+        scT(max <= AI_PIN + 150 && !vs.ar.pin, label + ': BULLY DID NOT END AFTER 2.2 SECONDS', 'LASTED ' + Math.round(max));
+        scT(vs.ar.pinAt > pnow() - 100, label + ': NO COOLDOWN AFTER BULLY', 'NEXT ' + Math.round(vs.ar.pinAt - pnow()));
+        const was = on; await scFrames(40, () => { dummy.x = wx + 24; }); scT(!vs.ar.pin, label + ': BULLY CAME BACK DURING ITS COOLDOWN', '');
+        aiSet(vs.ar, 'aggressive', pnow()); vs.ar.pinAt = 0; dummy.x = wx + 24; await scFrames(3, () => { dummy.x = wx + 24; }); scT(!!vs.ar.pin, label + ': BULLY DID NOT START AFTER THE COOLDOWN', ''); await scUntil(() => { dummy.x = wx + 24; jumpReq = true; return !vs.ar.pin; }, 30);
+        scT(!vs.ar.pin, label + ': A JUMP DID NOT BREAK THE PIN', ''); aiWallDist = () => Infinity; aiSet(vs.ar, 'aggressive', pnow()); vs.ar.pinAt = 0; await scFrames(10, () => { dummy.x = wx + 24; }); scT(!vs.ar.pin, label + ': BULLY STARTED WITH NO WALL', '');
+      } finally { aiWallDist = wd0; }
+    }
     SET.ihp = ihp0;      // (and now whole fights against RANDOM, the player at random: his own brain, a custom fighter's swings (cuAtkAt), Freddy's and the three custom enemies')
     for (const [i, [me, foe]] of [['cu4', 'cu3'], ['gojo', 'cu5'], ['yuji', 'freddy'], ['cu3', 'cu4'], ['verity', 'cat']].entries()) {
       if (!(await scSeg('RANDOM ENEMY: ' + (SC_NAME[me] || me.toUpperCase()) + ' AGAINST ' + (SC_NAME[foe] || foe.toUpperCase()), () => { SET.gore = 1; vsPick.me = me; vsPick.foe = foe; startMatch(6); }, 160, 90 + i))) { show('title'); return; }
