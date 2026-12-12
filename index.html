@@ -269,7 +269,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.275</small>
+    <small id="ver">V1.276</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -8065,7 +8065,8 @@ function goreVar(src, mask, rg) {
   let m = GVC.get(src); if (!m) GVC.set(src, m = new Map());
   const key = mask | gdSet() << 12 | (rg | 0) << 14; let v = m.get(key); if (v === undefined) { v = goreBuild(src, mask, rg) || src; if (v !== src && (GVPX += v.width * v.height) > GVMAX) { GVC = new WeakMap(); GVPX = 0; } else m.set(key, v); } return v;
 }
-function goreMask(B) { return (B.st.an === 2 ? 1 : 0) | (B.st.af === 2 ? 2 : 0) | (B.st.lf === 2 ? 4 : 0) | (B.st.lb === 2 ? 8 : 0) | (B.st.an === 1 ? 16 : 0) | (B.st.af === 1 ? 32 : 0) | (B.hurt.ch ? 64 : 0) | (B.hurt.bl ? 128 : 0) | (B.hurt.hd ? 256 : 0) | (B.st.lf === 2 && B.st.lb === 2 ? 512 : 0); }
+function goreMask(B) { const m = goreMask0(B), s = B.shm && pnow() - B.shmAt < 60 ? B.shm : 0; return s ? (m | s | (((m | s) & 12) === 12 ? 512 : 0)) : m; }      // (v1.276 B.shm: the limbs the SHRINE is tearing off Verity this very frame, for the picture only: they are not lost, see shrShred)
+function goreMask0(B) { return (B.st.an === 2 ? 1 : 0) | (B.st.af === 2 ? 2 : 0) | (B.st.lf === 2 ? 4 : 0) | (B.st.lb === 2 ? 8 : 0) | (B.st.an === 1 ? 16 : 0) | (B.st.af === 1 ? 32 : 0) | (B.hurt.ch ? 64 : 0) | (B.hurt.bl ? 128 : 0) | (B.hurt.hd ? 256 : 0) | (B.st.lf === 2 && B.st.lb === 2 ? 512 : 0); }
 function goreSrc(side, src, geom) {      // the picture a fighter is drawn with: src without the limbs he has lost; geom(px, py) -> {x: world x, y: height from the ground line} places the pieces that fly off
   const B = GB[side]; if (!B || !gdActive(side)) return src; const mask = goreMask(B), rg = goreRG(B);
   if (B.pend.length && geom) { const pend = B.pend; B.pend = []; for (const k of pend) goreFly(side, k, src, geom); }      // (a piece that has just been ripped off is cut from the picture that still has the limb)
@@ -8083,11 +8084,11 @@ function gorePiece(pic, k, flip) {      // the ripped limb as a picture of its o
   c2.putImageData(im, 0, 0); return { cv, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w, h: hh };
 }
 function goreFly(side, k, pic, geom) {
-  const meta = MKM.get(pic); if (!meta) return; const ex = dummy ? dummy.x : wx - 1, dir = side === 'f' ? (ex >= wx ? 1 : -1) : (wx >= ex ? 1 : -1), clean = gdSet() === 1;      // (in a HUNT there may be no enemy at all)
+  const meta = MKM.get(pic); if (!meta) return; const ex = dummy ? dummy.x : wx - 1, dir = side === 'f' ? (ex >= wx ? 1 : -1) : (wx >= ex ? 1 : -1), clean = gdSet() === 1, lite = !!GB[side].shm && pnow() - GB[side].shmAt < 150;      // (in a HUNT there may be no enemy at all; v1.276 lite: a piece the shrine tears off Verity, a few drops and it is taken away after half a second)
   const pc = gorePiece(pic, k, false); if (!pc) return; const at = geom(pc.cx, pc.cy), fl = 1 + ((Math.random() * 4) | 0), flipped = geom(pc.cx + 1, pc.cy).x < at.x;
   const p2 = flipped ? gorePiece(pic, k, true) : pc;
-  GSTAT.fly++; gibs.push({ x: at.x, y: at.y, vx: dir * (60 + Math.random() * 60), vy: -(110 + Math.random() * 60), cv: p2.cv, hw: p2.w / 2, hh: p2.h / 2, fl, rest: false, l: 0, lay: 1, gore: clean ? 2 : 1, gk: side + k });
-  if (!clean) for (let n = 0; n < 26; n++) { const th = -Math.PI * (0.1 + Math.random() * 0.8), v = 40 + Math.random() * 120; spawnDrop(at.x + Math.random() * 4 - 2, at.y + Math.random() * 4 - 2, Math.cos(th) * v + dir * 30, Math.sin(th) * v, fl); }
+  GSTAT.fly++; gibs.push({ x: at.x, y: at.y, vx: dir * (60 + Math.random() * 60), vy: -(110 + Math.random() * 60), cv: p2.cv, hw: p2.w / 2, hh: p2.h / 2, fl, rest: false, l: 0, lay: 1, gore: clean ? 2 : 1, gk: side + k, shr: lite ? pnow() : 0 });
+  if (!clean) for (let n = 0, nn = lite ? 4 : 26; n < nn; n++) { const th = -Math.PI * (0.1 + Math.random() * 0.8), v = 40 + Math.random() * 120; spawnDrop(at.x + Math.random() * 4 - 2, at.y + Math.random() * 4 - 2, Math.cos(th) * v + dir * 30, Math.sin(th) * v, fl); }
   GB[side].stumpAt = pnow();
 }
 // ---- the damage
@@ -8163,8 +8164,17 @@ function goreCough(side, now) {
   say('COUGH', side === 'f' ? dummy.x : wx, '#ff6a5a', 8, now); const x = side === 'f' ? dummy.x : wx; if (gdSet() === 0) for (let n = 0; n < 8; n++) spawnDrop(x + 4 + Math.random() * 4, -(34 + Math.random() * 6), 20 + Math.random() * 40, -20 - Math.random() * 30, 1 + ((Math.random() * 3) | 0));
   if (side === 'p') pStun = Math.max(pStun, now + 500); else { dummy.stunUntil = Math.max(dummy.stunUntil, now + 500); dummy.ai = 'rest'; dummy.aiAt = now; dummy.restFor = 500; }
 }
+function shrShred(side, now) {      // v1.276 the user: "if sukuna uses shrine on verity then verity will be able to regenerate so fast but his limbs will be ripped apart violently each millisecond": while the shrine cuts a human Verity (his own, or the one you fight) two of his four limbs are torn off IN EVERY FRAME (the screen draws about 60 frames a second, so one every 16 ms is as fast as it can be shown) and grown back by the next one. It is for the picture only (B.shm): nothing is really lost, so his walking, his punches, his RCT and his bleeding stay as they are; the pieces that fly off are taken away again after half a second (shrGibs)
+  if (!gdActive(side) || gdKind(side) !== 'verity' || gdBall(side)) return;
+  const B = GB[side]; if (B.kind !== 'verity') return; const t = pnow(), K = ['an', 'af', 'lf', 'lb'], bit = [1, 2, 4, 8]; let m = 0;
+  for (let n = 0; n < 2; n++) m |= bit[(Math.random() * 4) | 0];
+  B.shm = m; B.shmAt = t;
+  if (t - (B.shrPc || 0) > 50) { B.shrPc = t; for (let i = 0; i < 4; i++) if ((m & bit[i]) && B.pend.length < 6) B.pend.push(K[i]); }      // (a piece flies off about 20 times a second)
+  if (t - (B.shrFx || 0) > 80) { B.shrFx = t; const x = side === 'f' ? dummy.x : wx; spark(x, gy - 30, 6, ['#ffffff', '#bfe6ff'], false, Math.random() < 0.5 ? 1 : -1); tqBlood(x + Math.random() * 8 - 4, gy - 34 + Math.random() * 14, 5, 1); snd('hit', 3); goreRedUntil = now + 70; shakeUntil = Math.max(shakeUntil, now + 90); shakeAmp = Math.max(shakeAmp, 2); }
+}
+function shrGibs() { const t = pnow(); for (let i = gibs.length - 1; i >= 0; i--) { const g = gibs[i]; if (g.shr && t - g.shr > 500) { spark(g.x, gy + g.y, 4, ['#ffffff', '#bfe6ff'], false, 1); gibs.splice(i, 1); } } }      // (v1.276 the pieces the shrine tore off Verity are taken back into the white energy)
 function goreTick(now, dt) {      // every frame of a fight (vsTick): looks for lost health and acts on what the body has lost
-  if (!vs || vs.ph !== 'fight') return;
+  shrGibs(); if (!vs || vs.ph !== 'fight') return;
   for (const side of ['p', 'f']) {
     const B = GB[side]; if (!gdActive(side)) { B.last = null; continue; } const kind = gdKind(side), other = side === 'p' ? 'f' : 'p', O = GB[other];
     if (B.kind !== kind) { if (B.kind) Object.assign(B, goreBody()); B.kind = kind; }      // (another fighter steps in: a new body)
@@ -8952,7 +8962,8 @@ function suDomTick(now) {      // one cut of the domain: slashes across the enem
   snd('sukdom', 5); for (let i = 0; i < 4; i++) suDomSpawn(now, true, ex + (Math.random() - 0.5) * 22, ey + (Math.random() - 0.5) * 34);
   spark(d.x + Math.random() * 8 - 4, ey - 6 + Math.random() * 16, 4, S.cols, false, Math.random() < 0.5 ? 1 : -1); tqBlood(d.x - 4 + Math.random() * 8, ey - 6 + Math.random() * 16, 8, 1);
   if (d.vform && d.vform !== 'verity') return;      // (a smoke ball takes nothing, as with the burn)
-  const dm = (d.max || DUMMY_HP) * S.pct / 100; d.hp = Math.max(0, d.hp - dm); hits.dmg += dm; if (suDom) suDom.hits++; say(S.pct + '%', d.x + Math.random() * 10 - 5, '#ff3a4a', 8, now);
+  const dm = (d.max || DUMMY_HP) * S.pct / 100 * (vs && vs.foe === 'verity' ? 0.5 : 1); d.hp = Math.max(0, d.hp - dm);      // (v1.276 a Verity takes half of what the others take from the shrine)
+   hits.dmg += dm; if (suDom) suDom.hits++; say(S.pct + '%', d.x + Math.random() * 10 - 5, '#ff3a4a', 8, now);
   if (d.hp <= 0) koDummy(now);
 }
 function suDomEnd(now) {      // the 20 s are over, the enemy is down or the round has ended: the shrine sinks back into the ground and the button starts its 30 s
@@ -8967,6 +8978,7 @@ function suDomStep(now) {      // every frame (suBleedFx): the cuts of the domai
   if (D.sink >= 0) { if (now - D.sink >= SU_DOM.sink + 300) suDom = null; return; }
   if (!vs || vs.ph !== 'fight' || !d || d.ko >= 0) { suDomEnd(now); return; }
   while (D.n < SU_DOM.n && now >= D.next) { D.next += SU_DOM.gap; D.n++; suDomTick(now); if (D.sink >= 0 || !dummy || dummy.ko >= 0) break; }
+  if (D.sink < 0 && D.n > 0 && vs && vs.foe === 'verity' && dummy && dummy.ko < 0) shrShred('f', now);      // (v1.276 the shrine tears the enemy Verity apart, every frame)
   if (D.n >= SU_DOM.n && now >= D.until) suDomEnd(now);
 }
 function suUltUI(now) {      // every frame: the DOMAIN button is his ULTIMATE (a shrine on a crimson button; it is lit while the sign or the domain lasts, and its fill counts the 30 s down); setModeUI and setDomUI write it too, so it is checked every time
@@ -23463,7 +23475,8 @@ function cuenSpecialAct(now, dt, gap, ag, toward, G, g, n, a) {
     if (!a.shot && t >= SU_FL.T[13]) { a.shot = true; snd('swing', 3); (d.ca = d.ca || []).push({ x: d.x - toward * -14, x0: d.x, dir: toward, at: now }); }
     if (t >= SU_FL.end) cuenEnd(now);
   } else if (a.type === 'dom') {      // the sign for 1.9 s, then the shrine opens: a cut across you every 0.5 s for 6 s (about 3 health, times the damage of the grade), no guard stops it
-    if (t >= 1900 && t - (a.tick || 1900) >= 500 && t < 7900) { a.tick = t; vsHurt(Math.max(1, Math.round(3 * G.dmg)), now); spark(wx, gy - 28 - ((Math.random() * 20) | 0), 8, ['#ffffff', '#ff2a3a', '#ffb0b8'], false, Math.random() < 0.5 ? 1 : -1); snd('hit', 1); shakeUntil = now + 90; shakeAmp = 1; }
+    const vy = vs.me === 'verity'; if (vy && t >= 1900 && t < 7900) shrShred('p', now);      // (v1.276 Verity: half the damage, and the shrine tears his limbs off every frame and he grows them back at once)
+    if (t >= 1900 && t - (a.tick || 1900) >= 500 && t < 7900) { a.tick = t; if (vy) { a.carry = (a.carry || 0) + Math.max(1, Math.round(3 * G.dmg)) / 2; const w = Math.floor(a.carry); a.carry -= w; if (w > 0) vsHurt(w, now); } else vsHurt(Math.max(1, Math.round(3 * G.dmg)), now); spark(wx, gy - 28 - ((Math.random() * 20) | 0), 8, ['#ffffff', '#ff2a3a', '#ffb0b8'], false, Math.random() < 0.5 ? 1 : -1); snd('hit', 1); shakeUntil = now + 90; shakeAmp = 1; }
     if (t >= 7900 || vs.ph !== 'fight') cuenEnd(now);
   } else if (a.type === 'blast') {
     a.ms = 1000 / (26 * G.spd) * g.atk[12].length; if (!a.shot && t >= a.ms * 7 / g.atk[12].length) { a.shot = true; snd('swing', 3); (d.cb = d.cb || []).push({ x: d.x - toward * -16, x0: d.x, dir: toward, at: now }); }
@@ -28057,6 +28070,15 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.276",
+  "t": "THE SHRINE TEARS VERITY APART",
+  "n": [
+   "NEW: when Sukuna's MALEVOLENT SHRINE cuts a Verity (the enemy Sukuna's shrine on you as Verity, or your own shrine on an enemy Verity), the cuts rip his limbs off violently in every single frame, two at a time, with flying pieces and blood, and he grows them back at once so there is always a new limb ripped off. Nothing is really lost: he can still walk, fight and use his powers while it happens.",
+   "CHANGED: a Verity takes only half the damage of the shrine that the other fighters take.",
+   "The tearing needs graphic damage to be on in the settings (FULL or CLEAN). The Verity smoke ball has no limbs, so it only takes the half damage."
+  ]
+ },
+ {
   "v": "1.275",
   "t": "GAMBIT HAS NO CARDS FOR NOW",
   "n": [
@@ -31972,6 +31994,18 @@ async function scRound(r) {      // one round of random fights: every fighter in
   }
   return true;
 }
+async function scShr() {      // v1.276 THE SHRINE ON VERITY: one cut of the shrine takes half of what it takes from the others (1% = 5 of 1000 for Verity) and tears two of his limbs off in the picture (the mask), which are whole again a few frames later
+  const label = 'SHRINE ON VERITY'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+  try { startPractice('cu3', 'verity'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  const d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 60; d.vx = 0; TR.xHold = d.x;
+  if (!(await scFrames(4))) return false;
+  const hp0 = d.hp; suDomTick(pnow()); scT(Math.abs(hp0 - d.hp - 5) < 0.01, label + ': A CUT DID NOT TAKE HALF OF THE USUAL 1% FROM VERITY', 'TOOK ' + (hp0 - d.hp));
+  shrShred('f', pnow()); const m = goreMask(GB.f) & 15; scT(m !== 0 && GB.f.pend.length > 0, label + ': THE SHRINE DID NOT TEAR HIS LIMBS OFF', 'MASK ' + m + ', PIECES ' + GB.f.pend.length);
+  if (!(await scFrames(6))) return false; scT((goreMask(GB.f) & 15) === 0 && GB.f.st.an === 0 && GB.f.st.lf === 0, label + ': HIS LIMBS DID NOT GROW BACK AT ONCE', 'MASK ' + (goreMask(GB.f) & 15));
+  show('title'); return true;
+}
 async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12 jump, 5 crouch, 12 crouch idle, 5 crouch jump spring, 5 jump-to-crouch landing, 3 x 6 punches); the stick and the ATTACK button (his M1: RIGHT HOOK, LEFT JAB, BACKFIST) are on and every other button is hidden; he walks, jumps (purple burst on take-off and landing), crouches (S / C, and he cannot walk crouched), crouch-jumps and lands INTO a crouch; every other key (attack, dash, block, the powers) does nothing
   const label = 'GAMBIT WALKS, JUMPS, CROUCHES AND PUNCHES'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
   try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
@@ -32026,6 +32060,7 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scShr())) return;
   if (!(await scSeg('IRON MAN AS THE ENEMY IN FREE PLAY', () => { SET.gore = 1; Object.assign(TR, { beh: 1, ehp: 0, php: 0, pce: 0 }); startPractice('gojo', 'cu5'); }, 100, 78))) return;      // (v1.208 the enemy Iron Man fights back: his chain, his bolts, his uppercut, his UNIBEAM)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('RYU AGAINST IRON MAN', () => { SET.gore = 2; vsPick.me = 'cu4'; vsPick.foe = 'cu5'; startMatch(2); }, 160, 79))) return;

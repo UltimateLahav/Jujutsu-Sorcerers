@@ -361,6 +361,18 @@ async function scRound(r) {      // one round of random fights: every fighter in
   }
   return true;
 }
+async function scShr() {      // v1.276 THE SHRINE ON VERITY: one cut of the shrine takes half of what it takes from the others (1% = 5 of 1000 for Verity) and tears two of his limbs off in the picture (the mask), which are whole again a few frames later
+  const label = 'SHRINE ON VERITY'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+  try { startPractice('cu3', 'verity'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  const d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 60; d.vx = 0; TR.xHold = d.x;
+  if (!(await scFrames(4))) return false;
+  const hp0 = d.hp; suDomTick(pnow()); scT(Math.abs(hp0 - d.hp - 5) < 0.01, label + ': A CUT DID NOT TAKE HALF OF THE USUAL 1% FROM VERITY', 'TOOK ' + (hp0 - d.hp));
+  shrShred('f', pnow()); const m = goreMask(GB.f) & 15; scT(m !== 0 && GB.f.pend.length > 0, label + ': THE SHRINE DID NOT TEAR HIS LIMBS OFF', 'MASK ' + m + ', PIECES ' + GB.f.pend.length);
+  if (!(await scFrames(6))) return false; scT((goreMask(GB.f) & 15) === 0 && GB.f.st.an === 0 && GB.f.st.lf === 0, label + ': HIS LIMBS DID NOT GROW BACK AT ONCE', 'MASK ' + (goreMask(GB.f) & 15));
+  show('title'); return true;
+}
 async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12 jump, 5 crouch, 12 crouch idle, 5 crouch jump spring, 5 jump-to-crouch landing, 3 x 6 punches); the stick and the ATTACK button (his M1: RIGHT HOOK, LEFT JAB, BACKFIST) are on and every other button is hidden; he walks, jumps (purple burst on take-off and landing), crouches (S / C, and he cannot walk crouched), crouch-jumps and lands INTO a crouch; every other key (attack, dash, block, the powers) does nothing
   const label = 'GAMBIT WALKS, JUMPS, CROUCHES AND PUNCHES'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
   try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
@@ -415,6 +427,7 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scShr())) return;
   if (!(await scSeg('IRON MAN AS THE ENEMY IN FREE PLAY', () => { SET.gore = 1; Object.assign(TR, { beh: 1, ehp: 0, php: 0, pce: 0 }); startPractice('gojo', 'cu5'); }, 100, 78))) return;      // (v1.208 the enemy Iron Man fights back: his chain, his bolts, his uppercut, his UNIBEAM)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('RYU AGAINST IRON MAN', () => { SET.gore = 2; vsPick.me = 'cu4'; vsPick.foe = 'cu5'; startMatch(2); }, 160, 79))) return;
