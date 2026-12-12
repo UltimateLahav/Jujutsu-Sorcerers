@@ -1405,6 +1405,47 @@ async function scHeSp() {      // v1.277 HEIAN SUKUNA'S AIR SPIN: BLUE in the ai
     scCheck(); show('title'); scCov('HEIAN SPIN', 1, 0);
   } finally { twPick = keep; heDis = false; }
 }
+async function scAi() {      // v1.278 THE RANDOM ENEMY (7th grade, tools/enemy_ai.js): he starts TACTICAL, goes round DEFENSIVE, AGGRESSIVE, TACTICAL, PATIENT while he cannot read you, answers an aggressive player with DEFENSIVE or PATIENT and a passive one with AGGRESSIVE, HUNTER only under 25% of YOUR health, GAMBLER only under 25% of HIS; against Sukuna HUNTER uses the air cut and the arrow (never the shrine) and GAMBLER opens the shrine; the six older grades have none of it
+  SC.sec = 'RANDOM ENEMY'; scCov('RANDOM ENEMY', 0, 1); SC.plan = 2100; SC.done = 0; const keep = twPick, ihp0 = SET.ihp; twPick = 0;
+  try {
+    const label = 'RANDOM ENEMY'; SC.say = label; SET.gore = 0; SET.ihp = 1;
+    scT(GRADES.length === 7 && GRADES[6].name === 'RANDOM' && GRADES[6].hp > GRADES[5].hp && GRADES[6].dmg > GRADES[5].dmg, label + ': THE 7TH GRADE IS NOT THERE OR NOT THE HARDEST', 'GRADES ' + GRADES.length);
+    const sv0 = vsLoad(); scT(sv0.st.length === 7 && sv0.un <= 6, label + ': THE SAVED STARS DO NOT HAVE 7 PLACES', 'STARS ' + sv0.st.length);
+    const go = (me, foe, gi) => { vsPick.me = me; vsPick.foe = foe; startMatch(gi); };
+    go('gojo', 'gojo', 6); if (state !== 'play' || !vs) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const seq = [], seen = {}, note = () => { if (vs.ar && vs.ar.p) { if (seq[seq.length - 1] !== vs.ar.p) seq.push(vs.ar.p); seen[vs.ar.p] = 1; } };
+    if (!(await scFrames(320, note))) { show('title'); return; }
+    scT(seq.slice(0, 4).join() === 'tactical,patient,defensive,aggressive', label + ': WITHOUT A READ HE DID NOT GO ROUND TACTICAL, PATIENT, DEFENSIVE, AGGRESSIVE', 'SEQUENCE ' + seq.join());
+    scT(!seen.hunter && !seen.gambler, label + ': HUNTER OR GAMBLER SWITCHED ON WITH BOTH FIGHTERS HEALTHY', 'SEEN ' + Object.keys(seen).join());
+    const feed = (a, b) => { vs.ar.ag = a; vs.ar.ps = b; };
+    await scUntil(() => { feed(12, 0); return vs.ar.p === 'defensive' || vs.ar.p === 'patient'; }, 150);
+    scT(vs.ar.p === 'defensive' || vs.ar.p === 'patient', label + ': AN AGGRESSIVE PLAYER WAS NOT ANSWERED WITH DEFENSIVE OR PATIENT', 'HE IS ' + vs.ar.p);
+    await scUntil(() => { feed(0, 12); return vs.ar.p === 'aggressive'; }, 150);
+    scT(vs.ar.p === 'aggressive', label + ': A PASSIVE PLAYER WAS NOT ANSWERED WITH AGGRESSIVE', 'HE IS ' + vs.ar.p);
+    scT(!!vs.ar.G && vs.ar.G.rush === 1 && vs.ar.G.aggr > 2, label + ': AGGRESSIVE DID NOT CHARGE (NUMBERS)', JSON.stringify(vs.ar.G));
+    vs.hp = Math.round(PHP * 0.23); await scFrames(4, () => feed(0, 0)); scT(vs.ar.p === 'hunter', label + ': HUNTER DID NOT SWITCH ON UNDER 25% OF YOUR HEALTH', 'HE IS ' + vs.ar.p);
+    vs.hp = PHP; await scFrames(4, () => feed(0, 0)); scT(vs.ar.p !== 'hunter', label + ': HUNTER STAYED ON AFTER YOU HEALED', 'HE IS ' + vs.ar.p);
+    dummy.hp = Math.round(dummy.max * 0.1); await scFrames(4); scT(vs.ar.p === 'gambler' && GRADES[6].dmg > 1.7, label + ': GAMBLER DID NOT SWITCH ON UNDER 25% OF HIS HEALTH OR DID NOT HIT HARDER', 'HE IS ' + vs.ar.p + ', DAMAGE ' + GRADES[6].dmg);
+    vs.hp = Math.round(PHP * 0.23); await scFrames(4); scT(vs.ar.p === 'gambler', label + ': HUNTER TOOK THE PLACE OF GAMBLER', 'HE IS ' + vs.ar.p);
+    for (const [pm, foe, want, never] of [['hunter', 'cu3', ['aircut', 'arrow'], 'dom'], ['gambler', 'cu3', ['dom'], ''], ['hunter', 'cu4', ['blast', 'beam'], ''], ['gambler', 'cu5', ['uni'], '']]) {
+      go('gojo', foe, 6); if (!(await scIntro())) { show('title'); return; }
+      const fa = {}; dummy.born = pnow() - 20000; dummy.sp = {}; dummy.hp = dummy.max; vs.hp = PHP;
+      if (pm === 'hunter') vs.hp = Math.round(PHP * 0.23); else dummy.hp = Math.round(dummy.max * 0.1);
+      if (!(await scFrames(pm === 'hunter' ? 260 : 140, () => { if (dummy.fa) fa[dummy.fa.type] = 1; }))) { show('title'); return; }
+      scT(vs.ar.p === pm, label + ': ' + foe.toUpperCase() + ' WAS NOT ' + pm.toUpperCase(), 'HE IS ' + vs.ar.p);
+      scT(want.some(k => fa[k]), label + ': ' + pm.toUpperCase() + ' ' + foe.toUpperCase() + ' DID NOT USE ' + want.join(' OR '), 'USED ' + Object.keys(fa).join());
+      if (never) scT(!fa[never], label + ': ' + pm.toUpperCase() + ' USED HIS ' + never.toUpperCase(), 'USED ' + Object.keys(fa).join());
+    }
+    go('gojo', 'gojo', 5); if (!(await scIntro())) { show('title'); return; }
+    await scFrames(20); scT(!vs.ar, label + ': SPECIAL GRADE GOT A PERSONALITY', 'AR ' + (vs.ar ? vs.ar.p : '-'));
+    SET.ihp = ihp0;      // (and now whole fights against RANDOM, the player at random: his own brain, a custom fighter's swings (cuAtkAt), Freddy's and the three custom enemies')
+    for (const [i, [me, foe]] of [['cu4', 'cu3'], ['gojo', 'cu5'], ['yuji', 'freddy'], ['cu3', 'cu4'], ['verity', 'cat']].entries()) {
+      if (!(await scSeg('RANDOM ENEMY: ' + (SC_NAME[me] || me.toUpperCase()) + ' AGAINST ' + (SC_NAME[foe] || foe.toUpperCase()), () => { SET.gore = 1; vsPick.me = me; vsPick.foe = foe; startMatch(6); }, 160, 90 + i))) { show('title'); return; }
+    }
+    scCheck(); show('title'); scCov('RANDOM ENEMY', 1, 0);
+  } finally { twPick = keep; SET.ihp = ihp0; }
+}
 async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a burn, a scald): while one runs on a fighter every other one that would start is ignored, it deals the same amount at every tick until it is over and when it has faded the next blow starts it again; on the enemy and on you, with Sukuna's slashes (they used to add up), his fire arrow and the bleeding of lost limbs
   SC.sec = 'TICKS'; scCov('TICKS', 0, 2); SC.plan = 2 * 220; SC.done = 0; const keep = twPick; twPick = 0;
   try {
@@ -1443,7 +1484,7 @@ async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a 
   } finally { twPick = keep; }
 }
 
-const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
+const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['RANDOM ENEMY', 30, scAi], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
 const scEl = document.createElement('section'); scEl.id = 'scan'; scEl.className = 'screen';
 scEl.innerHTML = '<h2>SCANNING THE GAME</h2><div id="scBar"><i id="scFill"></i></div><small id="scTxt"></small><small id="scLive"></small><small>YOUR SAVES ARE SAFE: THEY WERE COPIED FIRST AND ARE PUT BACK WHEN THE SCAN IS OVER.</small><button id="scCancel">CANCEL</button>';
 document.body.appendChild(scEl);

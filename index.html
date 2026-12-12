@@ -198,7 +198,7 @@ button:active{transform:translate(1px,2px);box-shadow:none;background:#b3121f}
 .fst.hot{border-color:#e0242f;border-bottom-color:#e0242f;background:linear-gradient(180deg,#2a0b10,#0b0a0f);color:#fff;animation:fshot .5s steps(2) infinite}.fst.hot.s2{border-color:#39a2ff;border-bottom-color:#39a2ff;background:linear-gradient(180deg,#0b1d33,#0b0a0f)}@keyframes fshot{50%{border-color:#fff}}
 .fst::before{content:attr(data-mark);position:absolute;left:.4vh;top:.4vh;z-index:1;display:none;font-size:clamp(7px,1.5vh,9px);padding:.2vh .5vh;background:#e0242f;color:#fff}.fst[data-mark="P1"]::before,.fst[data-mark="P2"]::before{display:block}.fst[data-mark="P2"]::before{background:#39a2ff;color:#07060a}
 #fsMsg,#lsMsg{min-height:2.8vh;max-width:66vh;font-size:clamp(7px,1.8vh,10px);line-height:1.5}#fsMsg[data-on="1"],#lsMsg[data-on="1"]{color:#ff8a7a}#fsNote{max-width:90vw;font-size:clamp(7px,1.8vh,10px);line-height:1.5}.fscen .row{gap:1.4vh}.fscen .row button{padding:1.1vh 1.8vh;font-size:var(--fs-btn,clamp(9px,2.6vh,15px))}
-#fsGrades{display:flex;gap:1vh;justify-content:center}#fsGrades .gr{min-width:0;width:min(27vh,13.6vw);min-height:8.6vh;padding:.8vh .3vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(7px,1.7vh,10px);line-height:1.3}#fsGrades .gr small{margin-top:.5vh;font-size:inherit}#fsCity{padding:1vh 2vh;font-size:clamp(7px,1.9vh,11px);border-color:#ffd34d;color:#ffd34d}
+#fsGrades{display:flex;gap:1vh;justify-content:center}#fsGrades .gr{min-width:0;width:min(23vh,11.6vw);min-height:8.6vh;padding:.8vh .3vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(7px,1.7vh,10px);line-height:1.3}#fsGrades .gr small{margin-top:.5vh;font-size:inherit}#fsCity{padding:1vh 2vh;font-size:clamp(7px,1.9vh,11px);border-color:#ffd34d;color:#ffd34d}
 .mps{display:flex;gap:3vh;justify-content:center;align-items:flex-start}.mp{position:relative;width:min(92vh,45vw);height:auto;padding:1vh 1vh 1.2vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.8vh;font-size:clamp(9px,2.6vh,15px)}.mp canvas{width:100%;height:auto;aspect-ratio:288/128;border:3px solid #000;filter:brightness(.55) saturate(.75)}.mp.sel canvas{filter:none}.mp.sel{border-color:#e0242f;border-bottom-color:#39a2ff}.mp b{font-weight:normal}.mp i{font-size:.7em}.mp.sel::after{content:'SELECTED';position:absolute;top:2vh;left:2vh;background:#e0242f;color:#fff;font-size:clamp(7px,1.8vh,10px);padding:.4vh 1vh}
 #vsplash{flex-direction:row;gap:2vh;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#2a0b10,#07060a 70%)}#vsplash .fsp{width:min(46vh,30vw);height:72vh}#vsplash .fsbig{height:min(46vh,calc(30vw - 2vh))}#vsplash .fsnm{font-size:clamp(12px,4vh,24px)}.vsv{font-size:clamp(24px,14vh,80px);color:#f1ecdf;text-shadow:.9vh .9vh 0 #b3121f;font-style:italic;transform:skewX(-8deg)}
 #vsplash.go #vsxL{animation:vsl .45s cubic-bezier(.2,.9,.3,1) both}#vsplash.go #vsxR{animation:vsr .45s cubic-bezier(.2,.9,.3,1) both}#vsplash.go .vsv{animation:vsv .5s steps(5) .35s both}@keyframes vsl{from{transform:translateX(-120vw)}to{transform:none}}@keyframes vsr{from{transform:translateX(120vw)}to{transform:none}}@keyframes vsv{0%{transform:skewX(-8deg) scale(3);opacity:0}100%{transform:skewX(-8deg) scale(1);opacity:1}}
@@ -269,7 +269,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.277</small>
+    <small id="ver">V1.278</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -4068,12 +4068,13 @@ const GRADES = [
   { name: 'GRADE 2', hp: 1.0, dmg: 0.9, spd: 0.95, react: 380, aggr: 0.55, blk: 0.28, dodge: 0.12, combo: 2, smart: 1 },
   { name: 'SEMI-GRADE 1', hp: 1.3, dmg: 1.1, spd: 1.05, react: 260, aggr: 0.7, blk: 0.42, dodge: 0.22, combo: 3, smart: 1 },
   { name: 'GRADE 1', hp: 1.7, dmg: 1.3, spd: 1.15, react: 160, aggr: 0.85, blk: 0.58, dodge: 0.36, combo: 3, smart: 2 },
-  { name: 'SPECIAL GRADE', hp: 2.3, dmg: 1.6, spd: 1.25, react: 90, aggr: 1.0, blk: 0.78, dodge: 0.5, combo: 4, smart: 3 }];
+  { name: 'SPECIAL GRADE', hp: 2.3, dmg: 1.6, spd: 1.25, react: 90, aggr: 1.0, blk: 0.78, dodge: 0.5, combo: 4, smart: 3 },
+  { name: 'RANDOM', hp: 2.5, dmg: 1.7, spd: 1.25, react: 80, aggr: 1.0, blk: 0.8, dodge: 0.5, combo: 4, smart: 3 }];      // (v1.278 the 7th grade: he changes his personality, see tools/enemy_ai.js)
 const PHP = 300;                              // Gojo's health in a match
 const KO_HOLD = 450, KO_MS = 1800, ROUND_MS = 45000, INTRO_MS = 1500, INTRO_ROUND = 800;            // a K.O.: the picture freezes for 0.45 s, then the loser topples; 1.8 s after it the next round starts (or the result shows); a round lasts 45 s; the intro (ROUND n, then FIGHT!) takes 1.5 s
 let vs = null, vsSel = 0;
 const vsPick = { me: 'gojo', foe: 'gojo' }, NAMES = { gojo: 'GOJO', verity: 'VERITY', yuji: 'YUJI', cat: 'CARTOON CAT', freddy: 'FREDDY KRUEGER' };      // who you and the enemy have picked (v1.180: the fighter screen itself is in tools/select.js)
-const vsLoad = () => { try { const st = JSON.parse(localStorage.getItem('jsv_stars') || '[]'); return { un: Math.max(0, Math.min(5, +localStorage.getItem('jsv_unlock') || 0)), st: [0, 1, 2, 3, 4, 5].map(i => +st[i] || 0) }; } catch (e) { return { un: 0, st: [0, 0, 0, 0, 0, 0] }; } };
+const vsLoad = () => { try { const st = JSON.parse(localStorage.getItem('jsv_stars') || '[]'); const s7 = [0, 1, 2, 3, 4, 5, 6].map(i => +st[i] || 0); return { un: s7[5] > 0 ? 6 : Math.max(0, Math.min(6, +localStorage.getItem('jsv_unlock') || 0)), st: s7 }; } catch (e) { return { un: 0, st: [0, 0, 0, 0, 0, 0, 0] }; } };      // (v1.278 RANDOM is unlocked by a star on SPECIAL GRADE)
 const vsStore = (un, st) => { try { localStorage.setItem('jsv_unlock', String(un)); localStorage.setItem('jsv_stars', JSON.stringify(st)); } catch (e) { } };
 const dBlocks = () => !!dummy && (dummy.mode === 'blocker' || dummy.ai === 'block');
 function buildGrades() {                       // the six grade buttons: locked until the grade before has been beaten, with the stars earned
@@ -4085,7 +4086,7 @@ function startMatch(gi, story, retry, foe) { if ((story === 'k5' || (!story && (
   vs.inv = !story && vs.me === vs.foe; if (twWant && !story) twInit(); twWant = false; beginRound(pnow()); }      // (retry: the story fight again after a failed red)
 function beginRound(now) {                     // a fresh round: the scene is reset, the enemy steps in, "ROUND n" and "FIGHT!"
   const keep = vs, gore = keep.story && keep.foe === 'cat' ? [gibs, drops, decals, pools] : null; show('play'); vs = keep; if (gore) [gibs, drops, decals, pools] = gore; ceReset(); const t = pnow(), G = GRADES[vs.gi]; if (vs.c3) c3Begin(t);      // (chapter 2's fight: the street and Verity's STOP are set up, see chap2.js)
-  Object.assign(vs, { ph: 'intro', t0: t, tl: vs.story ? 1e9 : ROUND_MS, hp: PHP, sh: PHP, hist: [], seenAtk: -1, seenAt: 0, seenK: 0, rolled: true, whiffAt: -1, prevAtk: -1, hitAt: -9999, why: '', who: '', koAt: 0, crater: null, noHead: false, kWait: 0, kRel: 0, kEarly: false, netFat: 0, netU: null, netNeg: 0 });      // (v1.219 Wi-Fi: the finisher wait, the queued fatality and the tint start clean in every round) blindOff = false; bfo = null; bfp = false; bclGone = false;
+  Object.assign(vs, { ph: 'intro', t0: t, tl: vs.story ? 1e9 : ROUND_MS, hp: PHP, sh: PHP, hist: [], ar: null, seenAtk: -1, seenAt: 0, seenK: 0, rolled: true, whiffAt: -1, prevAtk: -1, hitAt: -9999, why: '', who: '', koAt: 0, crater: null, noHead: false, kWait: 0, kRel: 0, kEarly: false, netFat: 0, netU: null, netNeg: 0 });      // (v1.219 Wi-Fi: the finisher wait, the queued fatality and the tint start clean in every round) blindOff = false; bfo = null; bfp = false; bclGone = false;
   spawnDummy(t, 'fighter'); goreReset(); dummy.max = Math.round(DUMMY_HP * G.hp); dummy.hp = dummy.shown = dummy.max; dummy.spd = G.spd; dummy.x = wx + Math.max(44, Math.min(90, (VW >> 1) - 84)); if (vs.net) { dummy.net = true; dummy.max = dummy.hp = dummy.shown = PHP; dummy.x = dummy.tx = wx + NET_G0; dummy.pose = null; vs.toSent = false; }      // (the Wi-Fi fight: the other player, drawn from his phone's pictures)
   vdg = cst = null; smear.length = drip.length = 0; cProj = []; if (vs.rush) rushSpawn(t); else if (vs.cv) initCurse(dummy, vs.cv, wx + Math.max(54, Math.min(90, (VW >> 1) - 70)), vs.hard ? 1.5 : 1);      // (a challenge: the curse steps in; a RUSH wave: one or two)
   $('vsres').classList.remove('on');      // (REMATCH and NEXT start a new fight: the result screen goes away. Since v7.12 this line had slipped into a comment, so the result screen stayed on top of the new fight)
@@ -4171,13 +4172,89 @@ function finishMatch(now) {
   vs.ph = 'over'; $('vsAgain').textContent = 'REMATCH'; $('vsAgain').classList.toggle('hot', !(vs.story ? vs.pw >= 1 : vs.pw >= 2));      // (chapter 2's fight is not won here: it ends when you get into the portal, see c3Enter in chap2.js)
   if (vs.story && vs.foe === 'verity' && vs.pw >= 1 && story) { vs.res = { win: true, stars: 3 }; earnOnce('s1', 200); storyDone(); story.toOutro = true; return; }      if (vs.story && vs.foe === 'cat' && vs.pw >= 1 && story) { vs.res = { win: true, stars: 3 }; earnOnce('s2', 300); storyDone2(); story.toMaster = true; return; }      if (vs.story && vs.tn && vs.pw >= 1 && story) { vs.res = { win: true, stars: 3 }; earnOnce('s3', 300); storyDone3(); story.toEnd = true; return; }      // (beating Gojo in the training: the happy ending, v1.55)      // (beating the Cat: the Master's scene follows, then END OF CHAPTER 1, v1.54)      // (beating Verity: the report to the higher-ups follows, started by the main loop)
   const win = vs.story ? vs.pw >= 1 : vs.pw >= 2, pf = vs.hp / PHP, stars = win ? (pf >= 0.7 ? 3 : pf >= 0.35 ? 2 : 1) : 0, sv = vsLoad(), gi = vs.gi; if (win) STAT.w++; else STAT.l++; statSave();
-  if (win && !vs.story) { sv.un = Math.max(sv.un, Math.min(5, gi + 1)); sv.st[gi] = Math.max(sv.st[gi], stars); vsStore(sv.un, sv.st); earn([15, 25, 40, 60, 90, 140][gi]); }
-  vs.res = { win, stars }; $('vsTitle').textContent = win ? 'VICTORY' : 'DEFEAT'; $('vsInfo').textContent = GRADES[gi].name + '  -  ROUNDS ' + vs.pw + ' : ' + vs.ew + (win && !vs.story ? '\n+$' + [15, 25, 40, 60, 90, 140][gi] : '');
-  $('vsStars').innerHTML = win ? [0, 1, 2].map(i => '<span class="star' + (i < stars ? '' : ' off') + '"></span>').join('') : ''; $('vsNext').textContent = 'NEXT GRADE'; $('vsNext').style.display = win && gi < 5 ? '' : 'none'; $('vsres').classList.add('on'); snd(win ? 'finisher' : 'ko');
+  if (win && !vs.story) { sv.un = Math.max(sv.un, Math.min(6, gi + 1)); sv.st[gi] = Math.max(sv.st[gi], stars); vsStore(sv.un, sv.st); earn([15, 25, 40, 60, 90, 140, 250][gi]); }
+  vs.res = { win, stars }; $('vsTitle').textContent = win ? 'VICTORY' : 'DEFEAT'; $('vsInfo').textContent = GRADES[gi].name + '  -  ROUNDS ' + vs.pw + ' : ' + vs.ew + (win && !vs.story ? '\n+$' + [15, 25, 40, 60, 90, 140, 250][gi] : '');
+  $('vsStars').innerHTML = win ? [0, 1, 2].map(i => '<span class="star' + (i < stars ? '' : ' off') + '"></span>').join('') : ''; $('vsNext').textContent = 'NEXT GRADE'; $('vsNext').style.display = win && gi < 6 ? '' : 'none'; $('vsres').classList.add('on'); snd(win ? 'finisher' : 'ko');
   if (vs.story) { $('vsTitle').textContent = win ? (vs.foe === 'cat' ? 'END OF CHAPTER 1' : 'TO BE CONTINUED') : 'DEFEAT'; $('vsInfo').textContent = vs.foe === 'cat' ? (win ? 'TO BE CONTINUED' : 'THE CAT WAS TOO STRONG') : vs.c3 ? 'VERITY STILL BLOCKS THE PORTAL\n' + c3Tip() : vs.tn ? 'KEEP TRAINING, YUJI!' : win ? 'THE MYSTERY: VERITY' : 'VERITY WAS TOO STRONG'; $('vsStars').innerHTML = ''; $('vsNext').style.display = 'none'; if (win) { earnOnce(vs.foe === 'cat' ? 's2' : 's1', vs.foe === 'cat' ? 300 : 200); if (vs.foe === 'cat') storyDone2(); else storyDone(); } }
 }
+// ---------------------------------------------------------------- v1.278 THE RANDOM ENEMY (the 7th and hardest grade, GRADES[6]). He READS how you play and changes PERSONALITY (spliced in front of updateFighterVs by build78.py).
+// Every personality is a small change of the grade's numbers (the copy ar.G is handed to every brain: the Gojo / Yuji / Verity / Cat brain, Freddy's and the custom fighters' in place of GRADES[vs.gi]) plus a few rules in aiLayer.
+// READ: aggressive points = your swings, orbs and the ground you walk towards him; passive points = the ground you give up, and every second of your guard. Both fade with a 5 s memory. Not enough points, or no clear winner = no good read.
+// DEFENSIVE (you are aggressive): backs away, baits, guard up a lot. AGGRESSIVE (you are passive): charges, no rest, never waits for your swing. TACTICAL: careful, punishes, hands over as soon as the read is clear.
+// PATIENT (you are aggressive): stays close, does not back away, blocks your swing and answers with one counter. HUNTER (you are under 25% health): ranged moves whenever one is ready, close blows only when none is; no ranged moves = charges.
+// GAMBLER (he is under 25% health): all in, his ULTIMATE as soon as it is ready, more damage, almost no guard. No good read = they follow each other: DEFENSIVE, AGGRESSIVE, TACTICAL, PATIENT.
+const AI_GI = 6, AI_DMG = 1.7, AI_LOW = 0.25, AI_MIN = 3000, AI_CYCLE = 4500, AI_CYC = ['defensive', 'aggressive', 'tactical', 'patient'];
+const AI_P = {      // n: the word that pops up when he changes, c: its colour, m: the numbers that change (rush = he does not wait for your swing to end and does not stop chaining when you swing)
+  defensive: { n: 'DEFENSIVE', c: '#7fc8ff', m: { aggr: 0.3, blk: 0.94, dodge: 0.35, combo: 2, smart: 3, react: 80 } },
+  aggressive: { n: 'AGGRESSIVE', c: '#ff6a5a', m: { aggr: 3, blk: 0.12, dodge: 0.1, combo: 5, smart: 2, react: 140, rush: 1 } },
+  tactical: { n: 'TACTICAL', c: '#ffe27a', m: { aggr: 0.8, blk: 0.88, dodge: 0.6, combo: 3, smart: 3, react: 70 } },
+  patient: { n: 'PATIENT', c: '#9affb0', m: { aggr: 0.1, blk: 0.95, dodge: 0.2, combo: 1, smart: 2, react: 80 } },
+  hunter: { n: 'HUNTER', c: '#c58aff', m: { aggr: 3, blk: 0.5, dodge: 0.4, combo: 4, smart: 2, react: 90, rush: 1 } },
+  gambler: { n: 'GAMBLER', c: '#ff3a3a', m: { aggr: 3, blk: 0.08, dodge: 0.05, combo: 5, smart: 2, react: 160, rush: 1 } } };
+const AI_HU = { 3: ['aircut', 'arrow'], 4: ['blast', 'beam'], 5: ['uni', 'laser', 'blast'] };      // the ranged moves of the custom fighters (3 Sukuna, 4 Ryu, 5 Iron Man): Hunter uses only these
+const AI_FAR = { aircut: 30, arrow: 80, blast: 90, beam: 0, uni: 0, laser: 100 };      // the nearest you may stand for each (Iron Man's BLAST works from 70 px)
+const aiPm = () => vs && vs.gi === AI_GI && vs.ar ? vs.ar.p : '';
+const aiN = () => cuFoeOn() ? +vs.foe.slice(2) : 0;
+function aiReadyAt(n, k) { const d = dummy, s = d.sp && d.sp[k]; return s !== undefined ? s : d.born + (k === 'beam' || k === 'uni' ? 15000 : n === 5 ? 3000 : 0); }      // when a move may start (the same waits as cuenSpecialTry and cuirTry)
+function aiWait(n, now) {      // the ranged move that will be ready first: { t: ms to wait (0 or less = ready now), min: the nearest distance it works from }; null when the foe has none
+  const L = AI_HU[n]; if (!L) return null; let b = null;
+  for (const k of L) { const t = aiReadyAt(n, k) - now, m = k === 'blast' && n === 5 ? 70 : AI_FAR[k]; if (!b) b = { t, min: m }; else if (t <= 0 && b.t <= 0) { b.min = Math.min(b.min, m); b.t = Math.min(b.t, t); } else if (t < b.t) b = { t, min: m }; }      // (when several are ready, the nearest one decides how close he may stand)
+  return b;
+}
+function aiHuntIr(now, ag) {      // Hunter against Iron Man: only his two ranged moves (the LASER and the BLAST; the UNIBEAM is tried in cuenSpecialTry)
+  const d = dummy, S = d.sp = d.sp || {}, can = k => now >= (S[k] === undefined ? d.born + 3000 : S[k]);
+  if (ag >= 100 && ag <= 330 && can('laser')) { S.laser = now + 14000; cuenStart(0, now, 'ilaser'); return true; }
+  if (ag >= 70 && ag <= 330 && can('blast')) { S.blast = now + 8000; cuenStart(0, now, 'iblast'); return true; }
+  return false;
+}
+function aiSet(ar, p, now) {      // he becomes `p`: his numbers (GAMBLER hits 25% harder), the time, what he had then, and the word
+  const d = dummy, P = AI_P[p]; ar.p = p; ar.at = now; ar.hp0 = d.hp; ar.vp0 = vs.hp; ar.kite = 0;
+  GRADES[AI_GI].dmg = AI_DMG * (p === 'gambler' ? 1.25 : 1); ar.G = Object.assign({}, GRADES[AI_GI], P.m);
+  say(P.n, d.x, P.c, 9, now);
+}
+function aiRand(now, dt) {      // every frame of a RANDOM fight: reads you, picks his personality, returns the grade numbers to use
+  const d = dummy, G0 = GRADES[AI_GI];
+  if (!vs.ar) { G0.dmg = AI_DMG; vs.ar = { p: '', at: now, ag: 0, ps: 0, px: wx, sa: -1, sc: -1, so: false, hp0: 0, vp0: 0, kite: 0, noKite: 0, cuAt: 0, cuSeen: -1, cuRoll: true, G: null }; }
+  const ar = vs.ar;
+  if (vs.ph !== 'fight' || !d || d.ko >= 0) { ar.px = wx; return ar.G || G0; }
+  if (dt > 0.1) dt = 0.1;
+  const gap = d.x - wx, ag = Math.abs(gap), fade = Math.exp(-dt / 5), mv = wx - ar.px, tw = gap > 0 ? mv : -mv;      // tw > 0: you walked towards him
+  ar.px = wx; ar.ag *= fade; ar.ps *= fade;
+  if (keyL || keyR || padL || padR) { if (tw > 0) ar.ag += tw / 28; else if (tw < 0 && ag < 200) ar.ps -= tw / 28; }      // (only the ground you walk yourself: a push from his blow is not a retreat)
+  if (blockHeld) ar.ps += dt;
+  if (atkAt >= 0 && atkAt !== ar.sa) { ar.sa = atkAt; ar.ag += 1.2; }
+  if (cuMe() && cuAtkAt >= 0 && cuAtkAt !== ar.sc) { ar.sc = cuAtkAt; ar.ag += 1.2; }
+  const orbs = !!(rdOrb || orb || purple); if (orbs && !ar.so) ar.ag += 1.2; ar.so = orbs;
+  const lowE = d.max > 0 && d.hp <= d.max * AI_LOW, lowP = vs.hp <= PHP * AI_LOW, read = ar.ag + ar.ps < 2.5 ? '' : ar.ag > ar.ps * 1.7 ? 'agg' : ar.ps > ar.ag * 1.7 ? 'pas' : '';
+  const dw = now - ar.at, lost = ar.hp0 - d.hp > d.max * 0.15 && vs.hp >= ar.vp0 - PHP * 0.03;      // lost: since he changed he has lost 15% of his health and taken less than 1% of yours (what he does is not working)
+  let np = ar.p;
+  if (lowE) np = 'gambler'; else if (lowP) np = 'hunter';
+  else if (!np || np === 'gambler' || np === 'hunter') np = 'tactical';      // the first one of the round, or the one after GAMBLER / HUNTER: he looks first
+  else if (dw >= AI_MIN) {
+    if (read === 'agg') np = np === 'defensive' || np === 'patient' ? (lost && dw >= 5000 ? (np === 'defensive' ? 'patient' : 'defensive') : np) : 'defensive';
+    else if (read === 'pas') np = np === 'aggressive' ? (lost && dw >= 5000 ? 'tactical' : np) : 'aggressive';
+    else if (dw >= AI_CYCLE) np = AI_CYC[(AI_CYC.indexOf(np) + 1) % AI_CYC.length];      // no good read: the next personality
+  }
+  if (np !== ar.p) aiSet(ar, np, now);
+  return ar.G;
+}
+function aiLayer(now, dt, gap, ag, toward, G) {      // the rules that numbers cannot do; true = he has used this frame
+  const d = dummy, ar = vs.ar; if (!ar || !ar.p || d.fa || d.cact || d.ai === 'attack' || d.ai === 'rest' || d.ai === 'power') return false;
+  const guard = ms => { d.ai = 'block'; d.aiAt = now; d.until = now + ms; return true; };
+  if (cuMe() && cuAtkAt >= 0 && cuAtkAt !== ar.cuSeen) { ar.cuSeen = cuAtkAt; ar.cuAt = now; ar.cuRoll = false; }      // (a custom fighter's swing is not in atkAt: he reads it here, after his reaction time, and guards)
+  if (!ar.cuRoll && cuAtkAt >= 0 && now - ar.cuAt >= G.react * (0.8 + Math.random() * 0.4)) { ar.cuRoll = true; if (ag <= 70 && gap > -4 && Math.random() < G.blk) return guard(520); }
+  if (ar.p === 'defensive' && ag < 64 && gap > -4 && Math.random() < dt * 1.4) return guard(450);      // you are close: his guard is up again and again
+  if (ar.p === 'hunter') {      // kites: a ranged move that is ready needs room; one that is nearly ready is waited for
+    const w = aiWait(aiN(), now);
+    if (w && now >= ar.noKite) {
+      if (w.t <= 0 && ag < w.min) { ar.kite += dt; if (ar.kite > 1.8) { ar.kite = 0; ar.noKite = now + 2200; return false; } d.walkDir = toward; d.x += -toward * FOE_WALK * G.spd * dt; d.ai = 'walk'; return true; }      // (cornered for 1.8 s: he fights for 2.2 s)
+      if (w.t > 0 && w.t < 1500 && ag > 36) { d.walkDir = toward; d.ai = 'think'; return true; }
+    }
+  }
+  return false;
+}
 function updateFighterVs(now, dt) {            // the grade AI (see GRADES): reaction time, block, dodge, combos, and from Grade 2 up it reads and punishes
-  const d = dummy, G = GRADES[vs.gi], gap = d.x - wx, ag = Math.abs(gap), toward = gap > 0 ? -1 : 1;
+  const d = dummy, G = vs.gi === AI_GI ? aiRand(now, dt) : GRADES[vs.gi], gap = d.x - wx, ag = Math.abs(gap), toward = gap > 0 ? -1 : 1;
   if (d.ko >= 0 || vs.ph !== 'fight' || now < d.stunUntil || (admFrozen() && !admBusy(d, now))) return;      // (v1.206 the admin panel: with FREEZE on his brain decides nothing, and a move that was clicked in it is the only thing that runs; the frame in which that move ends is closed here too, see admin.js)
   if (now - d.rxAt < RX_DUR[d.rx]) { d.ai = 'hurt'; if (d.fa) freActEnd(now, true); return; }
   if (d.ai === 'hurt') { d.ai = 'think'; d.aiAt = now; d.chain = 0; d.held = null; }
@@ -4198,6 +4275,7 @@ function updateFighterVs(now, dt) {            // the grade AI (see GRADES): rea
     if (rdOrb && Math.abs(rdOrb.x - d.x) < 60 && now > (d.nextDodge || 0)) { d.nextDodge = now + 900; dodge(350); return; }
     const ox = orb ? orb.x1 : purple ? purple.x : null; if (ox !== null && Math.abs(d.x - ox) < 70) { d.x += (d.x >= ox ? 1 : -1) * 70 * dt; d.ai = 'walk'; return; }
   }
+  if (vs.gi === AI_GI && aiLayer(now, dt, gap, ag, toward, G)) return;      // (v1.278 the RANDOM enemy's personality rules)
   if (vs.foe === 'freddy') { freFoe(now, dt, gap, ag, toward, G); return; }      // (v1.188 the enemy Freddy has his own brain: tools/fred4.js)
   if (cuFoeOn()) { cuFoe(now, dt, gap, ag, toward, G); return; }      // (v1.189 so have the enemy Sukuna and Ryu: tools/cuen.js)
   // 3. a swing in progress (chained into a combo of up to G.combo hits)
@@ -4216,7 +4294,7 @@ function updateFighterVs(now, dt) {            // the grade AI (see GRADES): rea
       if (d.k === 10 && now < gDownUntil) { d.k = 3; d.aiAt = now; d.hitDone = false; d.swung = false; d.hitN = 0; d.chain = 0; d.vx -= 100; return; }      // (the sweep dropped you: he follows at once with the jump kicks, which still hit you on the floor)
       d.ai = 'rest'; d.aiAt = now; d.restFor = (430 + Math.random() * 600) / (0.45 + G.aggr * 0.9); return;
     }
-    if (f >= 15) { d.chain = (d.chain || 0) + 1; if (cat ? (d.held && d.chain < 4) : (d.chain < G.combo && !admFrozen() && Math.random() < 0.8 && !(G.smart >= 2 && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4))) {      // (v1.206 no chain while the admin box holds him: the SWEEP and the UPPERCUT start their follow-up with a chain of 0) (from Grade 2 up he does not keep chaining into a swing of yours: he drops the combo and defends)
+    if (f >= 15) { d.chain = (d.chain || 0) + 1; if (cat ? (d.held && d.chain < 4) : (d.chain < G.combo && !admFrozen() && Math.random() < 0.8 && !(G.smart >= 2 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4))) {      // (v1.206 no chain while the admin box holds him: the SWEEP and the UPPERCUT start their follow-up with a chain of 0) (from Grade 2 up he does not keep chaining into a swing of yours: he drops the combo and defends)
        d.k = vs.foe === 'yuji' && d.k >= 5 && d.k <= 8 ? 5 + (d.k - 4) % 4 : (d.k + 1) % 4; d.aiAt = now; d.hitDone = false; d.swung = false; d.hitN = 0; if (vs.foe === 'yuji' && d.k === 3) d.vx -= 100; } else { d.held = null; if (cat) vs.catHold = 0; d.ai = 'rest'; d.aiAt = now; d.restFor = (430 + Math.random() * 600) / (0.45 + G.aggr * 0.9); } }
     return;
   }
@@ -4231,9 +4309,9 @@ function updateFighterVs(now, dt) {            // the grade AI (see GRADES): rea
   if (admFrozen()) return;      // (v1.206 the power-up that was clicked in the admin panel has just ended: no new move after it)
   const want = G.smart >= 3 ? Math.max(...(vs.me === 'yuji' && cm === 1 ? [5, 6, 7, 8] : [0, 1, 2, 3]).map(pMove)) + 8 : eMove(vs.foe === 'yuji' && d.ce ? 5 : 0) - 6; let move = 0;      // (the smartest one stays just outside the longest move you have; the others come as close as their first move reaches)
   if (ag > want + 4) move = toward; else if (G.smart >= 3 && ag < want - 6 && ag > 20) move = -toward;
-  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < eMove(3) + 6 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1][vs.gi] * dt * 14;      // Gojo just missed: strike while he is open
+  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < eMove(3) + 6 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1, 1][vs.gi] * dt * 14;      // Gojo just missed: strike while he is open
   const counter = G.smart >= 2 && d.counter && now - d.counter < 500 && gap > 0 && ag < eMove(0) + 8;      // he just blocked: answer at once
-  const hold = G.smart >= 1 && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);      // a smart enemy does not start his own swing while yours is coming: he defends first (if the defence fails he trades)
+  const hold = G.smart >= 1 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);      // a smart enemy does not start his own swing while yours is coming: he defends first (if the defence fails he trades)
   let go = punish || counter;
   if (!go && !hold && ag <= eMove(vs.foe === 'yuji' && d.ce ? 5 : 0) - 1 && now >= (d.nextDecide || 0)) { d.nextDecide = now + 250; go = Math.random() < G.aggr; }      // (v1.85: he is ready when his first move reaches you, as his walk-in distance says; the old check used the move he swung last, and when that was the short ELBOW he stood 23 to 27 px away and never swung again: the move is picked next, and one that is out of reach becomes the first one)
   if (go) { const yce = vs.foe === 'yuji' && !!d.ce; d.k = vs.foe === 'cat' ? 0 : yce ? 5 + ((Math.random() * 4) | 0) : (punish || counter) && ag <= eMove(3) - 1 ? 3 : (Math.random() * 4) | 0; if (ag > eMove(d.k) - 1) d.k = yce ? 5 : 0; if (vs.foe === 'yuji' && !yce && now >= (d.divAt || 0) && ag <= eMove(4) - 1 && Math.random() < 0.16 + vs.gi * 0.04) { d.k = 4; d.divOk = 0; }
@@ -23191,7 +23269,7 @@ function freFoe(now, dt, gap, ag, toward, G) {
     if (!d.hitDone && f >= ATK_IMPACT[d.k]) { d.hitDone = true; snd('f:hit', d.k); hbE(d.k); if (ag <= eHit(d.k)) meleeHit(d.k, now); }
     if (f >= 15) {
       d.chain = (d.chain || 0) + 1; const far = d.k >= FRED_FAR.k0, nk = far ? (d.k === FRED_FAR.k0 ? FRED_FAR.k0 + 1 : FRED_FAR.k0) : (d.k + 1) % 2;
-      if (d.chain < G.combo && Math.random() < 0.8 && (far ? ag > near + 6 && ag <= farR : ag <= eMove(nk) - 1) && !(G.smart >= 2 && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4)) { d.k = nk; d.aiAt = now; d.hitDone = false; d.swung = false; }      // (from Grade 2 up he does not keep chaining into a swing of yours: he drops the combo and defends)
+      if (d.chain < G.combo && Math.random() < 0.8 && (far ? ag > near + 6 && ag <= farR : ag <= eMove(nk) - 1) && !(G.smart >= 2 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4)) { d.k = nk; d.aiAt = now; d.hitDone = false; d.swung = false; }      // (from Grade 2 up he does not keep chaining into a swing of yours: he drops the combo and defends)
       else { d.ai = 'rest'; d.aiAt = now; d.restFor = (430 + Math.random() * 600) / (0.45 + G.aggr * 0.9); }
     }
     return;
@@ -23201,8 +23279,8 @@ function freFoe(now, dt, gap, ag, toward, G) {
   // thinking: walk in (the smartest one stays just outside your longest move, where his stretched punch still reaches), and decide when to strike
   const want = G.smart >= 3 ? Math.min(farR - 4, Math.max(...[0, 1, 2, 3].map(pMove)) + 8) : near - 5; let move = 0;
   if (ag > want + 4) move = toward; else if (G.smart >= 3 && ag < want - 6 && ag > 20) move = -toward;
-  const hold = G.smart >= 1 && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);      // (a smart enemy does not start his own swing while yours is coming: he defends first)
-  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < near + 8 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1][vs.gi] * dt * 14;      // (you just missed: strike while you are open)
+  const hold = G.smart >= 1 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);      // (a smart enemy does not start his own swing while yours is coming: he defends first)
+  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < near + 8 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1, 1][vs.gi] * dt * 14;      // (you just missed: strike while you are open)
   const counter = G.smart >= 2 && d.counter && now - d.counter < 500 && gap > 0 && ag < near + 8;      // (he just blocked: answer at once)
   let go = punish || counter, k = 0;
   if (!go && !hold && now >= (d.nextDecide || 0)) {
@@ -23449,8 +23527,8 @@ function cuFoe(now, dt, gap, ag, toward, G) {
   const P = CUEN[n], near = cuenReach(g, P.chain[0]) - 2; d.walkDir = toward;
   const want = G.smart >= 3 ? Math.max(near - 4, Math.max(...[0, 1, 2, 3].map(pMove)) + 8) : near - 5; let move = 0;
   if (ag > want + 4) move = toward; else if (G.smart >= 3 && ag < want - 6 && ag > 20) move = -toward;
-  const hold = G.smart >= 1 && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);
-  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < near + 8 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1][vs.gi] * dt * 14;
+  const hold = G.smart >= 1 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(vs.seenK) + 4 && now < atkAt + pImpMs(vs.seenK) && !(vs.rolled && !vs.defended);
+  const punish = G.smart >= 2 && vs.whiffAt > 0 && now - vs.whiffAt < 450 && gap > 0 && ag < near + 8 && Math.random() < [0, 0, 0.25, 0.5, 0.8, 1, 1][vs.gi] * dt * 14;
   const counter = G.smart >= 2 && d.counter && now - d.counter < 500 && gap > 0 && ag < near + 8;
   let go = punish || counter, k = -1;
   if (!go && !hold && now >= (d.nextDecide || 0) && gap > -4) {
@@ -23491,7 +23569,7 @@ function cuenAct(now, dt, gap, ag, toward, G, g, n) {
   g.ev[a.k].forEach((e, j) => { if (!a.fired[j] && e.f <= fi) { a.fired[j] = 1; cuenEv(e, now, gap, ag, toward, g, a.k); } });
   if (ap >= 1) { d.fa = null; const P = CUEN[n]; d.chain = (d.chain || 0) + 1;
     const nk = P.chain[(d.cuC = (d.cuC | 0) + 1) % P.chain.length];
-    if (P.chain.includes(a.k) && d.chain < G.combo && Math.random() < 0.8 && ag <= cuenReach(g, nk) - 2 && !(G.smart >= 2 && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4)) cuenStart(nk, now, 'cu');
+    if (P.chain.includes(a.k) && d.chain < G.combo && Math.random() < 0.8 && ag <= cuenReach(g, nk) - 2 && !(G.smart >= 2 && !G.rush && atkAt >= 0 && gap > 0 && ag <= pMove(atkK) + 4)) cuenStart(nk, now, 'cu');
     else { d.ai = 'rest'; d.aiAt = now; d.restFor = (430 + Math.random() * 600) / (0.45 + G.aggr * 0.9); d.chain = 0; } }
 }
 function cuenEv(e, now, gap, ag, toward, g, k) {      // one event of the blow comes up
@@ -23509,8 +23587,8 @@ function cuenEv(e, now, gap, ag, toward, g, k) {      // one event of the blow c
 // 4. THE SPECIAL MOVES (code in the player's version, so each has a small enemy version here). Sukuna: AIR CUT (a slash that cuts you and makes you bleed), the fire arrow (the long cast, then an arrow that burns you), MALEVOLENT SHRINE (his domain: 6 seconds of cuts). Ryu: the ki blast and the beam of JUST THIS ONCE. A blow of yours ends the move he is making.
 const CUEN_SP = { 3: { aircut: [5000, 0], arrow: [12000, 2], dom: [35000, 3] }, 4: { blast: [4000, 0], beam: [32000, 3] }, 5: { uni: [32000, 2] } };      // [cooldown ms, first grade index]
 function cuenSpecialTry(now, gap, ag, G, g, n) {
-  const d = dummy; if (now < (d.spNext || 0) || gap < -4 || vs.ph !== 'fight' || now - d.born < 1500) return false; d.spNext = now + 350 + Math.random() * 450; const r = Math.random(), gi = vs.gi, S = CUEN_SP[n]; d.sp = d.sp || {};
-  const ok = k => gi >= S[k][1] && now >= (d.sp[k] === undefined ? d.born + (k === 'dom' || k === 'beam' || k === 'uni' ? 15000 : 0) : d.sp[k]);
+  const d = dummy; if (now < (d.spNext || 0) || gap < -4 || vs.ph !== 'fight' || now - d.born < 1500) return false; d.spNext = now + 350 + Math.random() * 450; const pm = aiPm(), r = pm === 'hunter' || pm === 'gambler' ? 0 : Math.random(), gi = vs.gi, S = CUEN_SP[n]; d.sp = d.sp || {};      // (v1.278 HUNTER and GAMBLER: r = 0, so the move is used the moment it is ready and in reach; HUNTER never uses the shrine)
+  const ok = k => !(pm === 'hunter' && k === 'dom') && gi >= S[k][1] && now >= (d.sp[k] === undefined ? d.born + (k === 'dom' || k === 'beam' || k === 'uni' ? 15000 : 0) : d.sp[k]);
   if (n === 3) {
     if (ok('dom') && ag <= 200 && r < 0.25 && !dom && !fd && !ult) { d.sp.dom = now + S.dom[0]; cuenStart(0, now, 'dom'); return true; }
     if (ok('arrow') && ag >= 80 && ag <= 280 && r < 0.2) { d.sp.arrow = now + S.arrow[0]; cuenStart(22, now, 'arrow'); return true; }
@@ -23520,7 +23598,7 @@ function cuenSpecialTry(now, gap, ag, G, g, n) {
     if (ok('blast') && ag >= 90 && ag <= 320 && r < 0.3) { d.sp.blast = now + S.blast[0]; cuenStart(12, now, 'blast'); return true; }
   } else {
     if (ok('uni') && ag <= 320 && (vs.k5 ? k5Threat(now) && r < 0.5 : r < 0.2) && !dom && !fd && !ult) { d.sp.uni = now + S.uni[0]; cuenStart(0, now, 'uni'); return true; }      // (v1.208 Iron Man: the UNIBEAM, the long charge first; v1.211 in the chapter 5 fight only when he FEELS THREATENED, see k5Threat in tools/chap5c.js)
-    if (cuirTry(now, gap, ag, G, g)) return true;      // (v1.211 and his other moves, tools/cuenir.js)
+    if (pm === 'hunter' ? aiHuntIr(now, ag) : cuirTry(now, gap, ag, G, g)) return true;      // (v1.211 and his other moves, tools/cuenir.js)
   }
   return false;
 }
@@ -28140,6 +28218,18 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.278",
+  "t": "THE RANDOM ENEMY",
+  "n": [
+   "NEW: a 7th difficulty, RANDOM, the hardest one. You unlock it by beating SPECIAL GRADE (a star on it is enough). He is stronger than SPECIAL GRADE and he READS how you play: your swings, orbs, the ground you walk towards him or give up, and your guard. He changes PERSONALITY to fit it, and a word pops up over him when he does.",
+   "DEFENSIVE (you are aggressive): he backs away, baits you and keeps his guard up a lot. PATIENT (you are aggressive too): he stays close, does not back away, blocks your swing and answers it with a counter. AGGRESSIVE (you are passive or backing away): he charges, hardly rests and does not wait for your swing. TACTICAL: he looks for a flaw, punishes your misses and hands over as soon as he can read you.",
+   "If he cannot get a good read he goes through the personalities one after the other (about 4.5 seconds each): DEFENSIVE, AGGRESSIVE, TACTICAL, PATIENT. If a personality is not working (he loses 15% of his health and you lose almost nothing) he swaps it.",
+   "HUNTER switches on only when YOUR health is under 25% (and off when you heal above it): he uses his ranged moves the moment one is ready (Sukuna's air cut and fire arrow, Ryu's blast and beam, Iron Man's laser, blast and unibeam), keeps room to use them and fights close only when none is ready. A fighter with no ranged moves just charges.",
+   "GAMBLER switches on only when HE is under 25% health: a last resort. He goes all in, hits 25% harder, hardly guards, and uses his ULTIMATE (the shrine, the beam, the unibeam) the moment it is ready.",
+   "Beating RANDOM pays $250. The older six difficulties are unchanged."
+  ]
+ },
+ {
   "v": "1.277",
   "t": "HEIAN SUKUNA'S AIR SPIN",
   "n": [
@@ -31173,7 +31263,7 @@ addEventListener('pointerup', e => { if (state === 'story') { if (story && story
 addEventListener('pointerdown', () => { if (sr && !paused) srTap(pnow()); });      // (v1.214 the enemy Sukuna's finisher on you: two taps skip it)
 addEventListener('pointerdown', () => { if (yf && !paused) yfTap(pnow()); });      // (v1.49 Yuji's FATALITY: two taps skip it)
 addEventListener('pointerdown', () => { if (typeof suFgOn === 'function' && suFgOn() && !paused) suFgTap(pnow()); });      // (v1.127 Sukuna's FUGA cutscene: two taps skip it)
-$('vsNext').addEventListener('click', () => { twWant = !!vs && !!vs.twStart && !vs.story && !vs.hunt && !vs.rush && !vs.cv; if (vs && vs.cv) { startCurse(vs.ci + 1, 0); return; } const g = Math.min(5, (vs ? vs.gi : vsSel) + 1); vsSel = g; startMatch(g); });
+$('vsNext').addEventListener('click', () => { twWant = !!vs && !!vs.twStart && !vs.story && !vs.hunt && !vs.rush && !vs.cv; if (vs && vs.cv) { startCurse(vs.ci + 1, 0); return; } const g = Math.min(6, (vs ? vs.gi : vsSel) + 1); vsSel = g; startMatch(g); });
 $('vsAgain').addEventListener('click', () => { twWant = !!vs && !!vs.twStart && !vs.story && !vs.hunt && !vs.rush && !vs.cv; return vs && vs.hunt ? startHunt(vs.hunt.i) : vs && vs.rush ? (vs.run === ROUL ? startRoulette() : startRush()) : vs && vs.cv ? startCurse(vs.ci, vs.hard, vs.daily) : vs && vs.net ? netRematch() : startMatch(vs ? vs.gi : vsSel, vs && vs.story, 0, vs && vs.foe); });
 $('vsMenu').addEventListener('click', () => { if (vs && vs.net) { lanLeave(); return; } if (vs && vs.hunt) { show('chal'); buildHunts(); return; } if (vs && vs.cv) { show('chal'); buildChal(); return; } if (vs && vs.story) { svView = 0; show('saves'); renderSaves(); } else fsOpen('battle'); });
 $('back').addEventListener('click', () => { leavePlay(); });
@@ -33117,6 +33207,47 @@ async function scHeSp() {      // v1.277 HEIAN SUKUNA'S AIR SPIN: BLUE in the ai
     scCheck(); show('title'); scCov('HEIAN SPIN', 1, 0);
   } finally { twPick = keep; heDis = false; }
 }
+async function scAi() {      // v1.278 THE RANDOM ENEMY (7th grade, tools/enemy_ai.js): he starts TACTICAL, goes round DEFENSIVE, AGGRESSIVE, TACTICAL, PATIENT while he cannot read you, answers an aggressive player with DEFENSIVE or PATIENT and a passive one with AGGRESSIVE, HUNTER only under 25% of YOUR health, GAMBLER only under 25% of HIS; against Sukuna HUNTER uses the air cut and the arrow (never the shrine) and GAMBLER opens the shrine; the six older grades have none of it
+  SC.sec = 'RANDOM ENEMY'; scCov('RANDOM ENEMY', 0, 1); SC.plan = 2100; SC.done = 0; const keep = twPick, ihp0 = SET.ihp; twPick = 0;
+  try {
+    const label = 'RANDOM ENEMY'; SC.say = label; SET.gore = 0; SET.ihp = 1;
+    scT(GRADES.length === 7 && GRADES[6].name === 'RANDOM' && GRADES[6].hp > GRADES[5].hp && GRADES[6].dmg > GRADES[5].dmg, label + ': THE 7TH GRADE IS NOT THERE OR NOT THE HARDEST', 'GRADES ' + GRADES.length);
+    const sv0 = vsLoad(); scT(sv0.st.length === 7 && sv0.un <= 6, label + ': THE SAVED STARS DO NOT HAVE 7 PLACES', 'STARS ' + sv0.st.length);
+    const go = (me, foe, gi) => { vsPick.me = me; vsPick.foe = foe; startMatch(gi); };
+    go('gojo', 'gojo', 6); if (state !== 'play' || !vs) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const seq = [], seen = {}, note = () => { if (vs.ar && vs.ar.p) { if (seq[seq.length - 1] !== vs.ar.p) seq.push(vs.ar.p); seen[vs.ar.p] = 1; } };
+    if (!(await scFrames(320, note))) { show('title'); return; }
+    scT(seq.slice(0, 4).join() === 'tactical,patient,defensive,aggressive', label + ': WITHOUT A READ HE DID NOT GO ROUND TACTICAL, PATIENT, DEFENSIVE, AGGRESSIVE', 'SEQUENCE ' + seq.join());
+    scT(!seen.hunter && !seen.gambler, label + ': HUNTER OR GAMBLER SWITCHED ON WITH BOTH FIGHTERS HEALTHY', 'SEEN ' + Object.keys(seen).join());
+    const feed = (a, b) => { vs.ar.ag = a; vs.ar.ps = b; };
+    await scUntil(() => { feed(12, 0); return vs.ar.p === 'defensive' || vs.ar.p === 'patient'; }, 150);
+    scT(vs.ar.p === 'defensive' || vs.ar.p === 'patient', label + ': AN AGGRESSIVE PLAYER WAS NOT ANSWERED WITH DEFENSIVE OR PATIENT', 'HE IS ' + vs.ar.p);
+    await scUntil(() => { feed(0, 12); return vs.ar.p === 'aggressive'; }, 150);
+    scT(vs.ar.p === 'aggressive', label + ': A PASSIVE PLAYER WAS NOT ANSWERED WITH AGGRESSIVE', 'HE IS ' + vs.ar.p);
+    scT(!!vs.ar.G && vs.ar.G.rush === 1 && vs.ar.G.aggr > 2, label + ': AGGRESSIVE DID NOT CHARGE (NUMBERS)', JSON.stringify(vs.ar.G));
+    vs.hp = Math.round(PHP * 0.23); await scFrames(4, () => feed(0, 0)); scT(vs.ar.p === 'hunter', label + ': HUNTER DID NOT SWITCH ON UNDER 25% OF YOUR HEALTH', 'HE IS ' + vs.ar.p);
+    vs.hp = PHP; await scFrames(4, () => feed(0, 0)); scT(vs.ar.p !== 'hunter', label + ': HUNTER STAYED ON AFTER YOU HEALED', 'HE IS ' + vs.ar.p);
+    dummy.hp = Math.round(dummy.max * 0.1); await scFrames(4); scT(vs.ar.p === 'gambler' && GRADES[6].dmg > 1.7, label + ': GAMBLER DID NOT SWITCH ON UNDER 25% OF HIS HEALTH OR DID NOT HIT HARDER', 'HE IS ' + vs.ar.p + ', DAMAGE ' + GRADES[6].dmg);
+    vs.hp = Math.round(PHP * 0.23); await scFrames(4); scT(vs.ar.p === 'gambler', label + ': HUNTER TOOK THE PLACE OF GAMBLER', 'HE IS ' + vs.ar.p);
+    for (const [pm, foe, want, never] of [['hunter', 'cu3', ['aircut', 'arrow'], 'dom'], ['gambler', 'cu3', ['dom'], ''], ['hunter', 'cu4', ['blast', 'beam'], ''], ['gambler', 'cu5', ['uni'], '']]) {
+      go('gojo', foe, 6); if (!(await scIntro())) { show('title'); return; }
+      const fa = {}; dummy.born = pnow() - 20000; dummy.sp = {}; dummy.hp = dummy.max; vs.hp = PHP;
+      if (pm === 'hunter') vs.hp = Math.round(PHP * 0.23); else dummy.hp = Math.round(dummy.max * 0.1);
+      if (!(await scFrames(pm === 'hunter' ? 260 : 140, () => { if (dummy.fa) fa[dummy.fa.type] = 1; }))) { show('title'); return; }
+      scT(vs.ar.p === pm, label + ': ' + foe.toUpperCase() + ' WAS NOT ' + pm.toUpperCase(), 'HE IS ' + vs.ar.p);
+      scT(want.some(k => fa[k]), label + ': ' + pm.toUpperCase() + ' ' + foe.toUpperCase() + ' DID NOT USE ' + want.join(' OR '), 'USED ' + Object.keys(fa).join());
+      if (never) scT(!fa[never], label + ': ' + pm.toUpperCase() + ' USED HIS ' + never.toUpperCase(), 'USED ' + Object.keys(fa).join());
+    }
+    go('gojo', 'gojo', 5); if (!(await scIntro())) { show('title'); return; }
+    await scFrames(20); scT(!vs.ar, label + ': SPECIAL GRADE GOT A PERSONALITY', 'AR ' + (vs.ar ? vs.ar.p : '-'));
+    SET.ihp = ihp0;      // (and now whole fights against RANDOM, the player at random: his own brain, a custom fighter's swings (cuAtkAt), Freddy's and the three custom enemies')
+    for (const [i, [me, foe]] of [['cu4', 'cu3'], ['gojo', 'cu5'], ['yuji', 'freddy'], ['cu3', 'cu4'], ['verity', 'cat']].entries()) {
+      if (!(await scSeg('RANDOM ENEMY: ' + (SC_NAME[me] || me.toUpperCase()) + ' AGAINST ' + (SC_NAME[foe] || foe.toUpperCase()), () => { SET.gore = 1; vsPick.me = me; vsPick.foe = foe; startMatch(6); }, 160, 90 + i))) { show('title'); return; }
+    }
+    scCheck(); show('title'); scCov('RANDOM ENEMY', 1, 0);
+  } finally { twPick = keep; SET.ihp = ihp0; }
+}
 async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a burn, a scald): while one runs on a fighter every other one that would start is ignored, it deals the same amount at every tick until it is over and when it has faded the next blow starts it again; on the enemy and on you, with Sukuna's slashes (they used to add up), his fire arrow and the bleeding of lost limbs
   SC.sec = 'TICKS'; scCov('TICKS', 0, 2); SC.plan = 2 * 220; SC.done = 0; const keep = twPick; twPick = 0;
   try {
@@ -33155,7 +33286,7 @@ async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a 
   } finally { twPick = keep; }
 }
 
-const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
+const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['RANDOM ENEMY', 30, scAi], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
 const scEl = document.createElement('section'); scEl.id = 'scan'; scEl.className = 'screen';
 scEl.innerHTML = '<h2>SCANNING THE GAME</h2><div id="scBar"><i id="scFill"></i></div><small id="scTxt"></small><small id="scLive"></small><small>YOUR SAVES ARE SAFE: THEY WERE COPIED FIRST AND ARE PUT BACK WHEN THE SCAN IS OVER.</small><button id="scCancel">CANCEL</button>';
 document.body.appendChild(scEl);
