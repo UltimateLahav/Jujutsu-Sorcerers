@@ -13,6 +13,7 @@ import os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, 'gambit_v8.py'), encoding='utf-8').read()
 H = W = 64
+CARD = True      # v1.275: False = no card in his hand (no card, no glow, no sparkles): tools/gambit_game.py switches it off
 BO = 'uvwx'      # the blues of the boots
 
 # ---------------------------------------------------------------- the poses
@@ -86,6 +87,7 @@ def near(cap, poly, put, get, P):
     cap(ex, ey, 41.5 + ox, 28 + oy, 2.0, 1.8, 'b')
     cap(41 + ox, 28 + oy, 43.3 + ox, 28.3 + oy, 1.8, 1.7, 'G')              # fingerless glove
     put(45 + ox, 27 + oy, 'S'); put(45 + ox, 28 + oy, 'S')
+    if not CARD: return
     poly([(43 + ox, 22.5 + oy), (46.5 + ox, 23.2 + oy), (46 + ox, 28 + oy), (42.5 + ox, 27.3 + oy)], 'P')            # the card
     poly([(43.5 + ox, 23.5 + oy), (46 + ox, 24 + oy), (45.4 + ox, 27.2 + oy), (43 + ox, 26.7 + oy)], 'W')
     put(44 + ox, 25 + oy, 'Q'); put(45 + ox, 25 + oy, 'P')

@@ -12,7 +12,8 @@ import gambit_rig as rig
 from PIL import Image
 
 N, W, H = 16, 64, 64
-BASE = g.grid
+rig.CARD = False      # v1.275 the user: "Remove the cards from his hands for now": no card, no glow and no sparkles in any picture (tools/gambit_rig.py CARD)
+BASE = [row[:] for row in rig.build(rig.STAND)[:43]] + [row[:] for row in g.grid[43:]]      # the approved art without the card (the head and body from the rig's own STAND pose, the boots as drawn in the art)
 CARD = {(r, c) for r in range(23, 28) for c in range(43, 46)}      # the card itself: rows 23 - 27, columns 43 - 45
 LAYER = [(r, c, BASE[r][c]) for r in range(H) for c in range(W) if BASE[r][c] in 'WPQF']       # card + sparkles
 HEM = range(44, 50)                                                # the rows of the coat that sway
@@ -186,6 +187,7 @@ if __name__ == '__main__':
     for t, G in enumerate(F): strip.paste(rgba(G), (t * W, 0))
     p = os.path.join(d, 'gambit_sheet.png'); strip.save(p, optimize=True)
     sheet(F[:16], 8, 6, os.path.join(d, 'gambit_idle_x6.png')); sheet(F[16:26], 5, 5, os.path.join(d, 'gambit_walk_x5.png')); sheet(F[26:38], 6, 5, os.path.join(d, 'gambit_jump_x5.png')); sheet(F[38:65], 9, 5, os.path.join(d, 'gambit_crouch_x5.png')); sheet(F[65:], 6, 6, os.path.join(d, 'gambit_punch_x6.png'))
-    assert rgba(F[0]).tobytes() == rgba(BASE).tobytes(), 'picture 0 must be the approved art'
+    diff = [(r, c) for r in range(H) for c in range(W) if rgba(F[0]).getpixel((c, r)) != rgba(g.grid).getpixel((c, r))]
+    assert diff and all(16 <= r <= 33 and 36 <= c <= 54 for r, c in diff), 'picture 0 must be the approved art, only the card gone: ' + str(diff[:8])
     assert len(F) == 83
     print('ok', len(F), 'pictures', os.path.getsize(p), 'bytes')
