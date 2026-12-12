@@ -1367,6 +1367,44 @@ async function scHeB() {      // v1.234 HEIAN SUKUNA'S DASH, BLOCK AND CATCH: th
     blockHeld = false; scCheck(); show('title'); scCov('HEIAN BLOCK', 1, 0);
   } finally { twPick = keep; blockHeld = false; }
 }
+async function scHeSp() {      // v1.277 HEIAN SUKUNA'S AIR SPIN: BLUE in the air of his jump (DISMANTLE off) with the enemy in reach: he drops, grabs him (1), rises with him, turns round once with him in his hands (his picture is squeezed and turned round, the enemy goes round him) and throws him away (9); DASH while he holds him makes it a kick (12) instead; with nobody in reach or DISMANTLE on nothing starts and nothing is spent
+  SC.sec = 'HEIAN SPIN'; scCov('HEIAN SPIN', 0, 1); SC.plan = 200; SC.done = 0; const keep = twPick; twPick = 0;
+  try {
+    const label = 'HEIAN SUKUNA AIR SPIN'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+    try { startPractice('cu6', 'gojo'); } catch (e) { scErr(e, label + ' START'); return; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const d = dummy, reset = x => { d.ko = -1; d.hp = d.max = 1000; d.x = wx + x; d.vx = 0; d.pull = null; d.air = null; d.airH = 0; d.heHeld = 0; TR.xHold = d.x; mvc.p = {}; };
+    const land = async () => scUntil(() => cuJumpAt < 0 && cuAtkAt < 0 && !heSp && !cuDash, 80);
+    const run = async (x, mode, dis) => {      // (jump, BLUE in the flight; mode 'kick' presses DASH in the turn; dis: DISMANTLE is on)
+      reset(x); heDis = !!dis; const o = { hp0: d.hp, ph: [], sxMax: -9, sxMin: 9, dxMin: 999, dxMax: -999, ahMax: 0, hMax: 0, ks: [], label: '', rel: false }; let blued = false;
+      const ran = await scFrames(60, i => {
+        if (i === 0) jumpReq = true;
+        if (i === 8 && !blued) { blued = true; o.label = $('lapl').innerHTML; lpReq = true; }
+        if (heSp) { if (o.ph[o.ph.length - 1] !== heSp.ph) o.ph.push(heSp.ph); o.hMax = Math.max(o.hMax, heSp.h); if (heSp.ph === 'spin') { o.sxMax = Math.max(o.sxMax, heSpSx); o.sxMin = Math.min(o.sxMin, heSpSx); o.dxMin = Math.min(o.dxMin, d.x - wx); o.dxMax = Math.max(o.dxMax, d.x - wx); if (mode === 'kick') dashReq = true; } o.ahMax = Math.max(o.ahMax, d.airH || 0); }
+        if (cuAtkK >= 17 && cuAtkAt >= 0 && o.ks[o.ks.length - 1] !== cuAtkK) o.ks.push(cuAtkK);
+      }); if (!ran) return null;
+      if (!(await land())) return null; o.hp = o.hp0 - d.hp; o.fly = Math.round(d.x - wx); o.lift = Math.round(gojoLift || 0); return o;
+    };
+    const A = await run(36, 'throw'); if (!A) { show('title'); return; }
+    scT(A.label === 'HEIAN<br>SPIN', label + ': THE BLUE BUTTON DID NOT SAY HEIAN SPIN IN THE AIR', 'LABEL ' + A.label);
+    scT(A.ph.join() === 'carry,spin,swing', label + ': THE MOVE DID NOT GO CARRY, SPIN, SWING', 'PHASES ' + A.ph.join());
+    scT(A.hp === 10, label + ': THE GRAB AND THE THROW DID NOT DEAL 1 + 9', 'DAMAGE ' + A.hp);
+    scT(A.hMax >= HE_SP.hov - 1 && A.ahMax >= HE_SP.hov - 3, label + ': HE DID NOT RISE WITH THE ENEMY IN HIS HANDS', 'HE ' + A.hMax + ', THE ENEMY ' + Math.round(A.ahMax));
+    scT(A.sxMax >= 0.95 && A.sxMin <= -0.8, label + ': HIS PICTURE DID NOT TURN ROUND ONCE', 'WIDTH ' + A.sxMin.toFixed(2) + ' TO ' + A.sxMax.toFixed(2));
+    scT(A.dxMin <= -HE_SP.gap + 3 && A.dxMax >= HE_SP.gap - 3, label + ': THE ENEMY DID NOT GO ROUND HIM', 'FROM ' + Math.round(A.dxMin) + ' TO ' + Math.round(A.dxMax));
+    scT(A.fly >= 50 && !heSp && cuJumpAt < 0, label + ': THE THROW DID NOT SEND THE ENEMY AWAY OR HE DID NOT LAND', 'FLEW ' + A.fly);
+    const B = await run(36, 'kick'); if (!B) { show('title'); return; }
+    scT(B.ks.join() === '17,18' && B.ph.indexOf('kick') >= 0, label + ': DASH IN THE TURN DID NOT BECOME THE KICK', 'BLOWS ' + B.ks.join() + ', PHASES ' + B.ph.join());
+    scT(B.hp === 13, label + ': THE GRAB AND THE KICK DID NOT DEAL 1 + 12', 'DAMAGE ' + B.hp);
+    scT(B.fly >= 50 && !heSp, label + ': THE KICK DID NOT SEND THE ENEMY BACK', 'FLEW ' + B.fly);
+    const C = await run(300, 'throw'); if (!C) { show('title'); return; }
+    scT(C.ph.length === 0 && C.hp === 0 && !(mvc.p.h_spin > 0), label + ': WITH NOBODY IN REACH SOMETHING STARTED OR SOMETHING WAS SPENT', 'PHASES ' + C.ph.join() + ', COOLDOWN ' + mvc.p.h_spin);
+    const D = await run(36, 'throw', true); heDis = false; if (!D) { show('title'); return; }
+    scT(D.ph.length === 0 && D.hp === 0, label + ': DISMANTLE ON STILL STARTED THE AIR SPIN', 'PHASES ' + D.ph.join());
+    scCheck(); show('title'); scCov('HEIAN SPIN', 1, 0);
+  } finally { twPick = keep; heDis = false; }
+}
 async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a burn, a scald): while one runs on a fighter every other one that would start is ignored, it deals the same amount at every tick until it is over and when it has faded the next blow starts it again; on the enemy and on you, with Sukuna's slashes (they used to add up), his fire arrow and the bleeding of lost limbs
   SC.sec = 'TICKS'; scCov('TICKS', 0, 2); SC.plan = 2 * 220; SC.done = 0; const keep = twPick; twPick = 0;
   try {
@@ -1405,7 +1443,7 @@ async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a 
   } finally { twPick = keep; }
 }
 
-const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
+const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
 const scEl = document.createElement('section'); scEl.id = 'scan'; scEl.className = 'screen';
 scEl.innerHTML = '<h2>SCANNING THE GAME</h2><div id="scBar"><i id="scFill"></i></div><small id="scTxt"></small><small id="scLive"></small><small>YOUR SAVES ARE SAFE: THEY WERE COPIED FIRST AND ARE PUT BACK WHEN THE SCAN IS OVER.</small><button id="scCancel">CANCEL</button>';
 document.body.appendChild(scEl);

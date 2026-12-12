@@ -269,7 +269,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.276</small>
+    <small id="ver">V1.277</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -7895,7 +7895,7 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
     cuLpQ = 0; const st = g.set[bk];
     if (mvOk('p', SU_BLUE_ID[bk], now) && suBlueOk(bk, now) && (!st.c || ceSpend(st.c * 100 / cuS.em, now))) { mvUse('p', SU_BLUE_ID[bk], now); cuAtkK = bk; cuAtkAt = now; cuFired = []; cuRes = []; cuLunged = 0; cuMs = 1000 / st.v; cuCmb = cuSn = cuCp = 0; cuCmbBy = now + 1e9; suBlueStart(bk, now); snd('swing', bk); }
   }
-  if (g && g.he) heBlueStep(g, now, ctl, lpr);      // (v1.238 Heian Sukuna's BLUE: HEIAN WRATH, see heian.js)
+  if (g && g.he) { heBlueStep(g, now, ctl, lpr); heSpKey(g, now, dsh); }      // (v1.238 Heian Sukuna's BLUE: HEIAN WRATH, see heian.js)
   if (g && g.ry) ryBlueStep(g, now, ctl, lpr, dsh);      // (v1.163 Ryu's BLUE moves and the DASH KICK, see ryu.js; before the dash, which a kick that has just started takes the place of)
   if (dsh && !irD && ctl && g && stance === 'stand' && cuJumpAt < 0 && cuAtkAt < 0 && !cuDash && blkAt < 0 && now > cuDashReady && mvOk('p', 'dash', now) && (g.df.length || g.db.length)) {      // (DASH: holding forward is a front dash, anything else a back dash, like the others; the pictures of that dash, or the other dash's pictures backwards; free, a 0.15 s pause after it, and his blows miss you for the first part)
     const d = (keyR || padR) ? 1 : -1, fr = d > 0 ? (g.df.length ? g.df : g.db.slice().reverse()) : (g.db.length ? g.db : g.df.slice().reverse());
@@ -7930,13 +7930,14 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
     else { jp = (now - cuJumpAt) / cuS.jt; if (jp >= 1) { cuJumpAt = -1; jp = -1; snd('land', 1); if (g && g.gb && hasCr && (cuLC || stickDown)) { stance = 'crouch'; stAt = now; stickCr = !!stickDown; gbLcAt = now; } if (g && g.gb) cuLC = false; } else lift = Math.round(cuS.jh * 4 * jp * (1 - jp)); }      // (v1.273 Gambit lands INTO a crouch when the stick is held down or CROUCH was pressed in the air: he is crouched at once and his landing pictures play, see gbLcAt)
   }
   if (ap >= 0 && g.al && g.al[cuAtkK]) lift = g.al[cuAtkK][Math.min(g.al[cuAtkK].length - 1, Math.floor(ap * g.al[cuAtkK].length))];      // (v1.109: a blow that hops, with its own height for every picture)
-  if (g && g.cs && g.cs.lift !== undefined) lift = g.cs.lift;      // (v1.119 the DIVE CLEAVE: his height is the state's)
+  if (g && g.cs && g.cs.lift !== undefined) lift = g.cs.lift;
+  if (g && g.he && heSp) lift = heSp.h;      // (v1.277 the AIR SPIN: his height is the move's)      // (v1.119 the DIVE CLEAVE: his height is the state's)
   if (g && g.ir && g.bh && g.bh.lift !== undefined) lift = g.bh.lift;      // (v1.194 the bear hug: his height is the state's)
   gojoLift = lift; const grp = g && g.ir && g.bh ? irBhGrp(g) : null;      // (grp: while the two of them turn over, the middle of the hug and the angle)
   const can = (stance === 'crouch' ? hasCr : stance === 'stand' && !!g && g.walk.length > 0) && ctl && cuAtkAt < 0 && !cuDash && (jfr < 0 || (jfr >= 3 && jfr <= 11)) && !(g && g.hj && cuJumpAt >= 0), dir = can ? ((keyR || padR) ? 1 : 0) - ((keyL || padL) ? 1 : 0) : 0;      // (the only thing it can do: walk, when it has walking frames)
   jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = senseReq = false; atkHold = -1; teleAt = -1; gojoGone = false; atkAt = jumpAt = -1; dgAt = cuDash ? cuDash.at : -1; mode = 'idle';      // (it cannot attack or block yet; gojoLift, set above, makes the enemy's swings miss while it is high in the air)
   if (hurtAt >= 0 && now - hurtAt > 700) { hurtAt = -1; hurtEnd = now; }
-  { const v = dir * (dir > 0 ? cuS.fw : cuS.bk) * (stance === 'crouch' ? cuS.cw / 100 : 1) * (blkAt >= 0 && !(g && g.he && stance === 'crouch') ? 0.3 : 1); wx += (g && (g.yu || g.ry) ? walkVel(v, dt, jfr >= 0 && jfr <= 11) : v * goreSpd()) * dt; } cuPh = dir ? cuPh + dir * dt * ((g && g.wf) || 12) : 0; if (g && g.ry) ryStep(now, dir); playerSlide(dt); if (!(g && g.cs && (g.cs.dash || g.cs.cl || g.cs.fat)) && !(g && g.ry && ryUl) && !(g && g.ir && irBhHeld(g))) physCollide(now, dt);      // (the DASH SLASH passes through the enemy and the CLEAVE moves put him exactly where they need him: the bodies are not solid for them; v1.194 nor are the two of them in the bear hug: it would push him back while he holds the enemy)
+  { const v = dir * (dir > 0 ? cuS.fw : cuS.bk) * (stance === 'crouch' ? cuS.cw / 100 : 1) * (blkAt >= 0 && !(g && g.he && stance === 'crouch') ? 0.3 : 1); wx += (g && (g.yu || g.ry) ? walkVel(v, dt, jfr >= 0 && jfr <= 11) : v * goreSpd()) * dt; } cuPh = dir ? cuPh + dir * dt * ((g && g.wf) || 12) : 0; if (g && g.ry) ryStep(now, dir); playerSlide(dt); if (!(g && g.cs && (g.cs.dash || g.cs.cl || g.cs.fat)) && !(g && g.ry && ryUl) && !(g && g.ir && irBhHeld(g)) && !(g && g.he && heSp)) physCollide(now, dt);      // (the DASH SLASH passes through the enemy and the CLEAVE moves put him exactly where they need him: the bodies are not solid for them; v1.194 nor are the two of them in the bear hug: it would push him back while he holds the enemy)
   ctx.save(); shkX = shkY = 0; if (now < shakeUntil && !SET.lite) { shkX = Math.round((Math.random() * 2 - 1) * shakeAmp); shkY = Math.round((Math.random() * 2 - 1) * shakeAmp); ctx.translate(shkX, shkY); }
   ctx.imageSmoothingEnabled = false; const hcam = g && g.hj && lift > 5 ? lift - 5 : 0; if (hcam) { ctx.translate(0, hcam); shkY += hcam; ctx.fillStyle = '#070b1e'; ctx.fillRect(-8, -hcam - 8, VW + 16, hcam + 9); }      // (v1.224 he is 96 px tall on a screen that is 128 high with the floor line at 100: his head would leave the top of the screen as soon as he is more than 7 px in the air, so while he is higher than 5 px the camera follows him up: the whole scene is drawn that much lower, the band that opens at the top is the colour of the sky, and the health bars, which are drawn with the shake taken out, stay where they are)
   const fgc = g && g.blue ? suFgCam(now) : null; if (fgc) suFgCamBegin(fgc); const rcm = g && g.ry ? ryUlCam(now) : null; if (rcm) ryUlCamBegin(rcm); const dk = g && g.blue ? suDomCover(now) : 0; if (dk < 1) drawBackdrop(now); if (g && g.blue) suDomBack(now, cx, dt); drawSmoke(now, dt); drawBloodFloor(now, dt); if (g && g.ir) irGround(now, cx); if (grp) irGrpBegin(grp, true); if (g && g.he && heCt && heCt.spy) heSpyOn(); const hfl = g && g.he && heTrAng ? heTrFlat(cx) : false; drawFoes(now, dt); if (hfl) ctx.restore(); /* (v1.238 the Trample: the enemy lies face down, his whole picture turned about his feet) */ if (heSpyL) heSpyEnd(); if (grp) ctx.restore(); updatePeds(now, dt); if (!dk) drawPeds(now, dt, 0); if (fgc) suFgBack(now, cx);      // (v1.125 / v1.126 THE ORDER, back to front: the ground (the map, drawn by drawBackdrop), then Sukuna's picture (the face of the sign, then the domain: suDomBack), then everything else: the smoke and the blood on the floor, the enemy and what he throws, Sukuna, his effects, the slashes and sparks, the health bars. While the face or the domain covers the whole screen the map is not drawn at all (it would be hidden), and the passers-by are not drawn while the picture shows: only the two fighters and their effects)
@@ -7947,7 +7948,7 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
   if (g && g.ry && ryUl) ryUlBack(now, cx, x, y);      // (v1.172 the beam of his ULTIMATE is behind him)
   if (g && g.ir) irWorld(g, now, cx, x, y, src);      // (v1.195 the beam of his BLAST is behind him too: his hand and arm stay in front of it; v1.196 the LASER the same, and the hole it made in the enemy)
   if (src && vs.net) netPic(src, cx, x - (src.ox || 0), y, lift);      // (v1.219 Wi-Fi: the other phone draws the picture I am drawn with, see tools/wifi.js)
-  if (src) { const gsrc = gdActive('p') ? goreSrc('p', src, (px, py) => ({ x: wx + (x + px - cx), y: y + py - gy })) : src; const ox = src.ox || 0; rofCapBegin(); ctx.save(); if (grp) irGrpTf(grp); ctx.beginPath(); ctx.rect(x - ox, y + ry, src.width, 64 + (g && g.eh || 0) - ry); ctx.clip(); ctx.globalAlpha = Math.min(1, t * 2); const hA = g && g.he && src.heR ? heArmSet(src) : null; if (hA) heArmsDraw(hA, true, x - ox, y); ctx.drawImage(gsrc, x - ox, y); if (hurtAt >= 0 && now - hurtAt < 70) ctx.drawImage(whiteOf(gsrc), x - ox, y); if (hA) heArmsDraw(hA, false, x - ox, y); ctx.restore(); rofCapEnd(now, cx); }      // (v1.235 Heian Sukuna's BLOCK and CATCH pictures show his body without arms: each arm is a straight picture of its own on its shoulder, the far pair behind the body and the near pair in front of it)      // (v1.192 a WIDE picture, Iron Man's charge lying flat: c.ox = how many columns more it has on the left of the usual window)      // (v1.128 GRAPHIC DAMAGE: without the limbs he has lost)
+  if (src) { const gsrc = gdActive('p') ? goreSrc('p', src, (px, py) => ({ x: wx + (x + px - cx), y: y + py - gy })) : src; const ox = src.ox || 0; rofCapBegin(); ctx.save(); if (grp) irGrpTf(grp); if (g && g.he && heSpSx !== 1) { const hx = x - ox + 32; ctx.translate(hx, 0); ctx.scale(heSpSx, 1); ctx.translate(-hx, 0); } ctx.beginPath(); ctx.rect(x - ox, y + ry, src.width, 64 + (g && g.eh || 0) - ry); ctx.clip(); ctx.globalAlpha = Math.min(1, t * 2); const hA = g && g.he && src.heR ? heArmSet(src) : null; if (hA) heArmsDraw(hA, true, x - ox, y); ctx.drawImage(gsrc, x - ox, y); if (hurtAt >= 0 && now - hurtAt < 70) ctx.drawImage(whiteOf(gsrc), x - ox, y); if (hA) heArmsDraw(hA, false, x - ox, y); ctx.restore(); rofCapEnd(now, cx); }      // (v1.235 Heian Sukuna's BLOCK and CATCH pictures show his body without arms: each arm is a straight picture of its own on its shoulder, the far pair behind the body and the near pair in front of it)      // (v1.192 a WIDE picture, Iron Man's charge lying flat: c.ox = how many columns more it has on the left of the usual window)      // (v1.128 GRAPHIC DAMAGE: without the limbs he has lost)
   drawGiantNow('foe'); cuDrawVfx(now, cx); cuDrawShots(now, cx); if (g && g.ir && g.bh) irBhFx(g, now, cx, x, y, src); if (g && g.ry) ryDraw(now, cx, x, y, src); if (g && g.blue) { suFlDraw(now, cx, x, y); suDomFront(now, cx, x, y, dt); suFgDraw(now, dt, cx, x, y, src); }      // (v1.120 the flames, the slime, the bow, the fire arrows and the burning enemy of the FLAME mode; v1.124 the slashes, flashes and words of the ULTIMATE)
   if (t < 1) { const R = 6 + t * 70; ctx.fillStyle = 'rgba(255,225,110,' + (1 - t) + ')'; for (let a = 0; a < 64; a++) { const th = a / 64 * 6.2832; ctx.fillRect(Math.round(cx + Math.cos(th) * R), Math.round(y + 34 + (g && g.eh ? g.eh >> 1 : 0) + Math.sin(th) * R * 0.45), 1, 1); } ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, 0.55 - t * 1.8) + ')'; ctx.fillRect(0, 0, VW, VH); }      // (it appears with a ring and a flash, like the others)
   drawDivFx(now); drawSparks(now, dt); if (!dk) drawPeds(now, dt, 1); drawGibs(now); drawPopups(now); if (fgc) suFgCamEnd(now, shkX, shkY); else { if (rcm) ryUlCamEnd(); if (!ryUlNoHud()) drawVs(now, -shkX, -shkY); }      // (v1.127 the FUGA cutscene: everything above was seen through its camera; the health bars give way to the black bars)
@@ -19962,18 +19963,86 @@ function heModeUI() {      // every frame: the MODE button's name and light foll
   if (b.classList.contains('lit') !== on) b.classList.toggle('lit', on);
   b.classList.remove('red', 'fl'); if (b.getAttribute('aria-pressed') !== p) b.setAttribute('aria-pressed', p); if (b.getAttribute('aria-label') !== aria) b.setAttribute('aria-label', aria);
 }
-const HE_BK = { wrath: 'h_wrath', tramp: 'h_tramp', throw: 'h_throw', swipe: 'h_swipe' }, heFw = () => !!(keyR || padR) && !(keyL || padL);      // (the cooldown each BLUE move of his is kept under, see mvcd.js; v1.241 is he walking on: the key that goes towards the enemy is held, the fight is turned so that it is always the same one)
-const heBlueKind = now => cuAtkAt >= 0 && cuAtkK === 7 ? 'wrath' : cuAtkAt >= 0 && cuAtkK === 11 ? 'swipe' : stance === 'crouch' ? 'swipe' : heDp(now) || (cuAtkAt >= 0 && cuAtkK === 8) ? 'tramp' : (cuAtkAt >= 0 && cuAtkK >= 9) || heFw() ? 'throw' : 'wrath';      // (which move BLUE is now: the one that is playing, else crouched the SWIPE (v1.242), the TRAMPLE in a forward dash and just after it, the THROW walking on, the WRATH standing still)
+// v1.277 HEIAN AIR SPIN (this file is spliced into the page by w/build77.py, in front of `const HE_BK`; the pictures are his existing THROW row 'th' and KICK row 'a2', nothing new is drawn)
+// The user: "Add to heian sukuna if i jump and use his special in normal mode or melee mode which is the base mode then sukuna will grab the enemy and then spin 360 with the enemy while holding him and then he will throw the enemy away and if the user uses dash then he will kick the enemy back". I asked 6 questions, he sent the request again without answering, so my suggestions stand: the special is the BLUE button; it works with DISMANTLE off, in the air of his jump, with the enemy on the floor up to 40 px in front; he drops to the grab, lifts the enemy and hovers, turns 360 degrees in 0.7 s with him in his hands, then the throw (the 'th' row's last pictures) sends the enemy away; DASH pressed while he is held turns it into a KICK (row a2) that sends him back.
+const HE_SP = { v: 24, g: 6, fr: 10, rel: 14, grabH: 0, hov: 30, ms: 700, gap: 26, hold: 3.5, dm: { thr: 9 }, tv: 390, tl: 14, stun: 1, cost: 20, reach: 40, m: 12, lt: 0.2, fall: 380, rise: 170 };      // (pictures a second, the picture the grab lands on, the picture the turn waits on (the enemy is up in his hands), the picture the throw lets go on, how high he is at the grab (px: on the floor, the grab only reaches him there, like the ground throw), how high he hovers with the enemy, the turn (ms), where the enemy is held (px in front of his hips), how long he is held at most (s), the throw's damage (the grab 1 + 9 = 10), its speed (px/s) and hop (px), the stun after it (s), the energy (%), the reach of the start (px: the hands reach 31 px, he steps in 12 more while he drops, m / lt: the step and the part of the move it takes), the way down after the throw (ms), the way up with the enemy (ms))
+let heSp = null, heSpSx = 1;      // (the Air Spin that is on: { d: the enemy once the grab has landed, ph: carry / spin / swing / kick, h: his height now, L0: his height when BLUE was pressed, gAt: the grab, sAt: the turn's start, fAt: the way down's start, hF: the height it starts from, rel: thrown, hk: kicked }; heSpSx: the width of his picture while he turns, 1 = side on, negative = turned round)
+const heSpE = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+function heSpStart(g, now) {      // BLUE in the air of his jump (DISMANTLE off): the enemy must be on the floor, in front and near; otherwise TOO FAR / NO TARGET and nothing is spent
+  const d = dummy, gap = d ? d.x - wx : 1e9;
+  if (!d || d.ko >= 0 || d.cap || (d.airH || 0) > 2 || now < (d.down || 0) || gap < -4 || gap > HE_SP.reach) { say(d && gap > HE_SP.reach ? 'TOO FAR' : 'NO TARGET', wx, '#9a9aa8', 8, now); return; }
+  if (!ceSpend(HE_SP.cost * 100 / cuS.em, now, 'h_spin')) return;
+  const J = g.hj, u = (now - cuJumpAt - J.po) / J.fl, L0 = Math.max(0, Math.round((cuJumpC ? J.cjh : J.jh) * 4 * u * (1 - u)));
+  heSp = { d: null, ph: 'carry', t0: now, L0, h: L0, gAt: 0, sAt: 0, fAt: 0, hF: 0, rel: false, hk: false, h0: undefined };
+  cuJumpAt = -1; cuHjTd = cuHjLC = cuLC = cuJumpC = false;      // (the jump is over: the move has his height from here, see heSpLift)
+  cuAtkK = 17; cuAtkAt = now; cuFired = []; cuRes = []; cuLunged = 0; cuMs = 1000 / g.set[17].v; cuCmb = cuSn = cuCp = 0; cuCmbBy = now + 1e9; snd('swing', 3);
+}
+function heSpLift(now) {      // his height: down to the grab, up with the enemy once it has landed, down again after the throw or the kick
+  const S = heSp;
+  if (S.fAt) return Math.round(S.hF * (1 - heSpE((now - S.fAt) / HE_SP.fall)));
+  if (!S.d) return Math.round(S.L0 + (HE_SP.grabH - S.L0) * heSpE((now - S.t0) / ((HE_SP.g - 2) * 1000 / HE_SP.v)));
+  return Math.round(HE_SP.grabH + (HE_SP.hov - HE_SP.grabH) * heSpE((now - S.gAt) / HE_SP.rise));
+}
+function heSpGrab(now) {      // the grab landed (the callback of its 6th picture, only if it hit): the enemy is pulled in to his hands and held, quietly, and cannot block
+  const d = dummy, S = heSp; if (!S || !d || d.ko >= 0 || !vs || vs.ph !== 'fight') return;
+  S.d = d; S.gAt = now; cuStun(HE_SP.hold, now, true); d.heHeld = now + HE_SP.hold * 1000; d.pull = { from: d.x, to: wx + HE_SP.gap, at: now, ms: 140 }; d.vx = 0; snd('cloth');
+}
+function heSpRel(now) {      // the throw lets go (the callback of the 14th picture): the last hit, and the enemy flies away over the floor
+  const S = heSp; if (!S || !S.d || S.rel || S.hk) return; const d = S.d; S.rel = true; S.fAt = now; S.hF = S.h; heSpSx = 1; if (d.ko >= 0 || d.cap) return;
+  cuHit(HE_SP.dm.thr, now, { knock: 0.01, gb: true, rx: 1, sy: (d.airH || 0) + 30 }, undefined, 140); d.pull = null; if (d.ko >= 0) { d.air = null; d.airH = 0; return; }
+  hitStop(70); snd('swing', 3);
+  d.x = wx + HE_SP.gap; d.vx = HE_SP.tv / (physOn() ? mScale(massOf(d)) : 1); d.air = airMake(now, d.airH || 0, Math.sqrt(2 * AIR_G * HE_SP.tl), AIR_G, 'up'); d.rx = AIR_RX; d.rxAt = now;
+  foeSwap(d, () => cuStun(HE_SP.stun, now, true)); d.heHeld = now + HE_SP.stun * 1000; shakeUntil = now + 140; shakeAmp = 2; puff(d.x, 3);
+}
+function heSpKickHit(now) {      // the kick landed (the callback of its 6th picture, only if it hit): he flies back like the chain's kick does, and falls from where he was held
+  const S = heSp; heKick(now); if (!S || !S.d) return; const d = S.d; S.fAt = now; S.hF = S.h; d.pull = null; if (d.ko >= 0 || d.cap) return;
+  d.air = airMake(now, d.airH || 0, 0, AIR_G, 'up'); d.rx = AIR_RX; d.rxAt = now; d.heHeld = now + 600;
+}
+function heSpEnd() {      // the move is over or was cut (a K.O., the round): whoever is still held in the air is let down
+  const S = heSp; heSp = null; heSpSx = 1; if (!S || !S.d) return; const d = S.d; d.pull = null;
+  if (!S.rel && !S.hk) { if (d.air && d.air.kind === 'hold') { d.air = null; d.airH = 0; } d.heHeld = 0; }
+}
+function heSpDown(now) { const S = heSp; if (S.fAt) return; S.fAt = now; S.hF = S.h; heSpSx = 1; }      // (start the way down)
+function heSpStep(now) {      // every frame of his scene: his height, the enemy's place and the turn by the picture the move is on; a grab or a kick that missed ends it
+  const S = heSp; if (!S) return; const k = cuAtkK, d = S.d;
+  if (!heMe() || !vs || vs.ph !== 'fight' || (d && (d.ko >= 0 || (d.cap && !S.rel && !S.hk)))) { heSpEnd(); return; }
+  if (!S.fAt) {
+    if (cuAtkAt < 0 || (k !== 17 && k !== 18)) heSpDown(now);      // (the row ran out)
+    else if (!d && cuRes[0] === false) { cuAtkAt = -1; cuCmbBy = now + 700; cuFired = []; heSpDown(now); }      // (the grab missed)
+    else if (S.hk && cuRes[0] === false) { cuAtkAt = -1; cuCmbBy = now + 700; cuFired = []; heSpDown(now); if (d) { d.heHeld = 0; d.pull = null; d.air = airMake(now, d.airH || 0, 0, AIR_G, 'up'); } S.hk = false; S.rel = true; }      // (the kick missed)
+  }
+  S.h = heSpLift(now);
+  if (S.fAt && now - S.fAt >= HE_SP.fall) { snd('land', 1); puff(wx, 4); heSpEnd(); return; }
+  if (!d || S.rel || S.hk || S.fAt || cuAtkAt < 0) return;
+  const J = HE_ARMJ.rows.th, u = (now - cuAtkAt) / cuMs, i = Math.min(J.length - 1, Math.max(HE_TH.lift, Math.min(Math.floor(u), HE_SP.fr))), f = J[i], lh = HE_ARMJ.lh; let sh = 0; for (const a of [1, 3]) { const r = f.an[a] * Math.PI / 180; sh += 97 - f.sh[a][1] - lh[a] * Math.cos(r); }
+  const hh = sh / 2; if (S.h0 === undefined) S.h0 = hh;
+  const up = Math.max(0, S.h - HE_SP.grabH) + Math.max(0, hh - S.h0); d.air = { at: now, h0: up, v0: 0, g: 0, kind: 'hold', T: 1e9 }; d.airH = up;      // (the enemy rides his hands up: the way he rises plus the way the hands rise on the pictures)
+  if (S.ph === 'carry' && u >= HE_SP.fr) { S.ph = 'spin'; S.sAt = now; }
+  if (S.ph === 'spin') {
+    const e = (now - S.sAt) / HE_SP.ms;
+    if (e >= 1) { S.ph = 'swing'; heSpSx = 1; d.pull = null; d.x = wx + HE_SP.gap; }
+    else { cuAtkAt = now - HE_SP.fr * cuMs; const c = Math.cos(Math.PI * 2 * heSpE(e)); d.pull = null; d.x = wx + HE_SP.gap * c; heSpSx = Math.abs(c) < 0.4 ? (c < 0 ? -0.4 : 0.4) : c; }      // (the pictures wait on the 10th while the two of them turn: the enemy goes round him, he turns about his middle: the picture is squeezed to the turn's width, and reversed on the far half)
+  } else if (S.ph === 'swing') { d.pull = null; d.x = wx + HE_SP.gap; }
+}
+function heSpKey(g, now, dsh) {      // DASH while he holds the enemy: the throw becomes a KICK
+  const S = heSp; if (!dsh || !S || !S.d || S.rel || S.hk || S.fAt) return; const d = S.d;
+  S.hk = true; S.ph = 'kick'; heSpSx = 1; d.pull = null; d.x = wx + HE_SP.gap; d.vx = 0; d.air = { at: now, h0: S.h, v0: 0, g: 0, kind: 'hold', T: 1e9 }; d.airH = S.h; d.heHeld = now + 1500;
+  cuAtkK = 18; cuAtkAt = now; cuFired = []; cuRes = []; cuLunged = 0; cuMs = 1000 / g.set[18].v; cuCmb = cuSn = cuCp = 0; cuCmbBy = now + 1e9; snd('swing', 3);
+}
+const HE_BK = { wrath: 'h_wrath', tramp: 'h_tramp', throw: 'h_throw', swipe: 'h_swipe', spin: 'h_spin' }, heFw = () => !!(keyR || padR) && !(keyL || padL);      // (the cooldown each BLUE move of his is kept under, see mvcd.js; v1.241 is he walking on: the key that goes towards the enemy is held, the fight is turned so that it is always the same one)
+const heBlueKind = now => heSp || (cuAtkAt >= 0 && (cuAtkK === 17 || cuAtkK === 18)) || (cuJumpAt >= 0 && !heDis) ? 'spin' : cuAtkAt >= 0 && cuAtkK === 7 ? 'wrath' : cuAtkAt >= 0 && cuAtkK === 11 ? 'swipe' : stance === 'crouch' ? 'swipe' : heDp(now) || (cuAtkAt >= 0 && cuAtkK === 8) ? 'tramp' : (cuAtkAt >= 0 && cuAtkK >= 9) || heFw() ? 'throw' : 'wrath';      // (which move BLUE is now: the one that is playing, else crouched the SWIPE (v1.242), the TRAMPLE in a forward dash and just after it, the THROW walking on, the WRATH standing still)
 function heBlueStep(g, now, ctl, lpr) {      // BLUE: HEIAN WRATH starts if the enemy is within reach, on the floor, in front; otherwise TOO FAR / NO TARGET and nothing is spent; then it is paid for (the energy, the cooldown) and played like a blow
   const sw = stance === 'crouch', tr = !sw && heDp(now), th = !sw && !tr && heFw();      // (v1.238 in a forward dash or just after it BLUE is the TRAMPLE; v1.241 walking forward it is the THROW; v1.242 crouched it is the LOW HEIAN SWIPE)
-  if (!lpr || !ctl || !heMe() || (stance !== 'stand' && !sw) || cuJumpAt >= 0 || cuAtkAt >= 0 || (cuDash && !tr) || blkAt >= 0) return;
+  const ja = !heDis && stance === 'stand' && cuJumpAt >= 0 && !heSp && g.hj && now - cuJumpAt >= g.hj.po && now - cuJumpAt < g.hj.po + g.hj.fl;      // (v1.277 BLUE in the flight of his jump, DISMANTLE off: the AIR SPIN, see heian_spin.js)
+  if (!lpr || !ctl || !heMe() || (stance !== 'stand' && !sw) || (cuJumpAt >= 0 && !ja) || cuAtkAt >= 0 || (cuDash && !tr) || blkAt >= 0) return;
+  if (ja) { heSpStart(g, now); return; }
   const d = dummy, gap = d ? d.x - wx : 1e9;
   if (!d || d.ko >= 0 || d.cap || (d.airH || 0) > 2 || now < (d.down || 0) || gap < -4 || gap > HE_WR.reach) { say(d && gap > HE_WR.reach ? 'TOO FAR' : 'NO TARGET', wx, '#9a9aa8', 8, now); return; }
   if (!ceSpend((sw ? HE_SW.cost : tr ? HE_TR.cost : th ? HE_TH.cost : HE_WR.cost) * 100 / cuS.em, now, sw ? 'h_swipe' : tr ? 'h_tramp' : th ? 'h_throw' : 'h_wrath')) return;
   const k = sw ? 11 : tr ? 8 : th ? (twOn() && !vs.tw.cab && vs.tw.fMe < TW_N ? 10 : 9) : 7; if (tr) { cuDash = null; heDshDir = 0; heTr = { d, x0: wx, tx: d.x - HE_TR.gap, held: false, rel: false, last: now }; heTrAng = 0; } if (sw) { heCrLock = !!stickDown; heSw = null; }
   cuAtkK = k; cuAtkAt = now; cuFired = []; cuRes = []; cuLunged = 0; cuMs = 1000 / g.set[k].v; cuCmb = cuSn = cuCp = 0; cuCmbBy = now + 1e9; snd('swing', 3);
 }
-function heBlueUI(now) { const el = $('lapl'), K = heBlueKind(now); const L = K === 'tramp' ? 'HEIAN<br>TRAMPLE' : K === 'throw' ? 'HEIAN<br>THROW' : K === 'swipe' ? 'LOW HEIAN<br>SWIPE' : 'HEIAN<br>WRATH'; if (el.innerHTML !== L) { el.innerHTML = L; $('lap').setAttribute('aria-label', K === 'tramp' ? 'Heian Trample: after a dash he grabs the enemy by the face and slams it into the floor, jumps, lands on his back, drags him and kicks him away; in the skyscraper the floor breaks and they fall three floors first' : K === 'throw' ? 'Heian Throw: walking forward he grabs the enemy and throws him back; in the skyscraper he throws him up through the ceiling' : K === 'swipe' ? 'Low Heian Swipe: crouched he sweeps the enemy off his feet, grabs him in the air with one arm, chops his neck, and when he is on the ground kicks him away, ending standing up' : 'Heian Wrath: he grabs the enemy and punches his face, lifts him over his head, punches his stomach and throws him away'); } }      // (the name on the BLUE button: TRAMPLE during a forward dash and just after it (v1.238), THROW while he walks forward (v1.241), SWIPE while he is crouched (v1.242), see heBlueKind)
+function heBlueUI(now) { const el = $('lapl'), K = heBlueKind(now); const L = K === 'spin' ? 'HEIAN<br>SPIN' : K === 'tramp' ? 'HEIAN<br>TRAMPLE' : K === 'throw' ? 'HEIAN<br>THROW' : K === 'swipe' ? 'LOW HEIAN<br>SWIPE' : 'HEIAN<br>WRATH'; if (el.innerHTML !== L) { el.innerHTML = L; $('lap').setAttribute('aria-label', K === 'spin' ? 'Heian Spin: in the air of his jump he grabs the enemy, spins round once with him in his hands and throws him away; DASH while he holds him makes it a kick' : K === 'tramp' ? 'Heian Trample: after a dash he grabs the enemy by the face and slams it into the floor, jumps, lands on his back, drags him and kicks him away; in the skyscraper the floor breaks and they fall three floors first' : K === 'throw' ? 'Heian Throw: walking forward he grabs the enemy and throws him back; in the skyscraper he throws him up through the ceiling' : K === 'swipe' ? 'Low Heian Swipe: crouched he sweeps the enemy off his feet, grabs him in the air with one arm, chops his neck, and when he is on the ground kicks him away, ending standing up' : 'Heian Wrath: he grabs the enemy and punches his face, lifts him over his head, punches his stomach and throws him away'); } }      // (the name on the BLUE button: TRAMPLE during a forward dash and just after it (v1.238), THROW while he walks forward (v1.241), SWIPE while he is crouched (v1.242), see heBlueKind)
 const HE_HJ = { po: 160, fl: 760, ld: 160, lc: 250, sp: 250, jh: 38, cjh: 50 };      // (his jump, game ms and px: the push-off on the floor, the flight, the landing; the crouch landing and the spring from a crouch take 250 ms; the jump rises 38 px, from a crouch 50 px)
 function hjPic(g, e) {      // the picture of his jump e ms after it began: the spring from a crouch, the push-off (3 pictures), the flight (9), the landing (3) or the crouch landing (5)
   const J = g.hj, F = J.po + J.fl, pick = (a, i) => a[Math.max(0, Math.min(a.length - 1, i))];
@@ -20042,7 +20111,7 @@ function heCatch(k, now, tip) {      // the block caught a melee blow (called by
   stopMs = Math.max(stopMs, heCt.Tn * sc + 3); return true;
 }
 function heCtStep(now) {      // every frame of his scene while a catch plays: the pictures, the arm and the enemy (held by the hand: he follows it, up and forward) as they are u ms into it; at the end the game's clock goes on and the engine lets go on the 7th picture
-  if (cuDash) { if (cuDash !== heDshObj) { heDshObj = cuDash; heDshUsed = false; } heDshAt = now; heDshDir = cuDash.len > 0 ? 1 : -1; } if (cuAtkAt >= 0 && (cuAtkK === 6 || cuAtkK === 8)) { heDshDir = 0; heDshUsed = true; } heWrStep(now); heTrStep(now); heThStep(now); heSwStep(now); if (!stickDown) heCrLock = false;      // (v1.237 the dash punch's window, see heDp: the punch itself uses it up; v1.238 the Wrath's every-frame step)
+  if (cuDash) { if (cuDash !== heDshObj) { heDshObj = cuDash; heDshUsed = false; } heDshAt = now; heDshDir = cuDash.len > 0 ? 1 : -1; } if (cuAtkAt >= 0 && (cuAtkK === 6 || cuAtkK === 8)) { heDshDir = 0; heDshUsed = true; } heWrStep(now); heTrStep(now); heThStep(now); heSwStep(now); heSpStep(now); if (!stickDown) heCrLock = false;      // (v1.237 the dash punch's window, see heDp: the punch itself uses it up; v1.238 the Wrath's every-frame step)
   const C = heCt; if (!C) return; const d = C.d;
   if (!heMe() || !vs || vs.ph !== 'fight' || !d || d.ko >= 0 || d.cap || !heBusy()) { if (!C.rel) stopMs = 0; else heKeep = now; heCt = null; return; }      // (anything else ended it: the round, a K.O., a hit that got through; heKeep: when the catch ended by itself, so that the guard comes back at once, see custom.js)
   if (C.rel) return;      // (let go: the last pictures are game time)
@@ -20120,9 +20189,10 @@ function heHit(mv, id, tips, body) {      // one IMPACT of a blow (as Ryu's hit)
     const sw0 = tipsOf('sw'), evS = [heHit({ d: HE_SW.dm.sweep, f: HE_SW.g, kn: 0.01, w: 1, h: 20, rx: 7, sy: 8, q: 1 }, 0, sw0, bodyC), cb(HE_SW.g, heSwStart, 1, 0), cb(HE_SW.grab, now => { if (heSw) heSw.held = true; snd('cloth'); }, 1, 0), cb(HE_SW.chop, now => heSwHit('chop', now), 1, 0), cb(HE_SW.kick, now => heSwHit('kick', now), 1, 0)];      // (v1.242 the Swipe: the sweep is the one impact (a block does not stop it), everything after it runs only if it hit)
     const dsFr = (kind, dy) => [0, 1].map(ph => { const c = suSlashCv(kind, ph); c.dy = dy; return c; }), dsShot = (f, id, vk) => ({ f, k: 'o', d: HE_DS.d, sp: HE_DS.sp, ms: HE_DS.ms, x0: HE_DS.x0, fx: [['k', 0.6, 0, 0, -1], ['r', 1, 0, 0, -1], ['y', 38, 0, 0, -1], ['h', 30, 0, 1, id], ['w', 1, 0, 1, id]], c: 0, src: -1, id, vk }), dsSnd = f => cb(f, () => snd('swing', 2));      // (v1.243 the slashes of DISMANTLE are shots: each leaves on its picture of its row; vk says which pictures it flies as)
     const evDs = [[dsShot(6, 0, 12), dsSnd(6)], [dsShot(6, 0, 13), dsSnd(6)], [dsShot(6, 0, 14), dsSnd(6)], [dsShot(6, 0, 15), dsSnd(6)], [dsShot(6, 0, 16), dsShot(7, 1, 17), dsShot(8, 2, 18), dsShot(9, 3, 19), dsSnd(6), dsSnd(8)]];
-    const evAll = ev.concat([[cb(HE_CT.f, heThrow)], [cb(HE_CT.f, heThrow)], evJ, evD, evW, evT, evTh, evTu, evS], evDs);      // (the catch is the fourth entry of the lists, outside his chain: rdy is 0 - 2)
+    const evSp = [heHit(gb, 0, th0, body), cb(HE_SP.g, heSpGrab, 1, 0), cb(HE_SP.rel, heSpRel, 1, 0)], evSk = [heHit(HE_MV[2], 0, tipsOf('a2'), body), cb(1, () => snd('swing', 3)), cb(HE_MV[2].f, heSpKickHit, 1, 0)];      // (v1.277 the AIR SPIN: the grab is the one impact of the first, a block does not stop it, the throw runs only if it hit; the kick is the chain's kick from the air)
+    const evAll = ev.concat([[cb(HE_CT.f, heThrow)], [cb(HE_CT.f, heThrow)], evJ, evD, evW, evT, evTh, evTu, evS], evDs, [evSp, evSk]);      // (the catch is the fourth entry of the lists, outside his chain: rdy is 0 - 2)
     const vfxA = evAll.map(() => []), vxsA = evAll.map(() => []); [[2, -20], [1, -20], [0, 4], [0, 10], [1, -22], [2, -16], [0, 2], [0, 10]].forEach(([kd, dy], q) => { const fr = dsFr(kd, dy); vfxA[12 + q] = fr; vxsA[12 + q] = fr.map(c => cuSpan(suAlpha(c), r => r - 2)); });      // (the pictures each slash flies as and the rows they cover: the upper arms' diagonals high, the lower arms' crescents low)
-    CU_GAME[6] = { name: 'HEIAN SUKUNA', frames: set.frames, walk: set.walk, wbk: set.wbk, jump: set.jump, cj: set.cj, jc: set.jc, hu: set.hu, ko: aset.ko, bl: aset.bl, bw: aset.bw, bwb: aset.bwb, cbl: aset.cbl, crb: aset.crb, cbw: aset.cbw, df: aset.df, db: aset.db, cr: set.cr, ci: set.ci, cwk: set.cwk, crMs: 56, hj: HE_HJ, bodyC, atk: HE_MV.map(m => aset[m.r]).concat([aset.ct, aset.cct, aset.cp, aset.dp, aset.wr, aset.tr, aset.th, aset.tu, aset.sw, aset.ds1, aset.ds2, aset.ds3, aset.ds4, aset.ds5]), an: HE_MV.map(m => m.n).concat(['CATCH', 'CATCH', 'LOW JABS', 'DASH PUNCH', 'HEIAN WRATH', 'HEIAN TRAMPLE', 'HEIAN THROW', 'HEIAN THROW', 'LOW HEIAN SWIPE', 'UPPER SLASH', 'UPPER SLASH', 'LOW SLASH', 'LOW SLASH', 'FOUR SLASHES']), rdy: HE_MV.map((m, k) => k), cl: [], ev: evAll, set: HE_MV.map(m => ({ v: m.v, m: m.m, c: 0, d: 0, e: 1, lt: m.lt })).concat([{ v: HE_CT.v, m: 0, c: 0, d: 0 }, { v: HE_CT.v, m: 0, c: 0, d: 0 }, { v: HE_JAB.v, m: HE_JAB.m, c: 0, d: 0, e: 1, lt: HE_JAB.lt }, { v: HE_DPN.v, m: HE_DPN.m, c: 0, d: 0, e: 1, lt: HE_DPN.lt }, { v: HE_WR.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TR.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TH.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TH.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_SW.v, m: 10, c: 0, d: 0, e: 1, lt: .16 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }]), al: { 8: HE_TRAL }, vfx: vfxA, vxs: vxsA, tipAll: evAll.map(l => cuMaxRows(l.map(e => e.tip))), body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: HE_WF, eh: HE_EH, vic, he: true, st: { ...cuStats(null), fw: 56, bk: 40, cw: 50, dfw: 70, dbk: 70, dtm: 600 } };      // (everything he cannot do is an empty list, which customScene reads as "not there"; crMs: how long a picture of the crouch lasts; bodyC: his body rows crouched, for the enemy's blows; cw: crouched he walks at half the speed) (v1.240 dtm: the dash takes 0.6 s, was 0.22 s, for the same 7 m: the user asked for it slower, he chose 0.6 s)
+    CU_GAME[6] = { name: 'HEIAN SUKUNA', frames: set.frames, walk: set.walk, wbk: set.wbk, jump: set.jump, cj: set.cj, jc: set.jc, hu: set.hu, ko: aset.ko, bl: aset.bl, bw: aset.bw, bwb: aset.bwb, cbl: aset.cbl, crb: aset.crb, cbw: aset.cbw, df: aset.df, db: aset.db, cr: set.cr, ci: set.ci, cwk: set.cwk, crMs: 56, hj: HE_HJ, bodyC, atk: HE_MV.map(m => aset[m.r]).concat([aset.ct, aset.cct, aset.cp, aset.dp, aset.wr, aset.tr, aset.th, aset.tu, aset.sw, aset.ds1, aset.ds2, aset.ds3, aset.ds4, aset.ds5, aset.th, aset.a2]), an: HE_MV.map(m => m.n).concat(['CATCH', 'CATCH', 'LOW JABS', 'DASH PUNCH', 'HEIAN WRATH', 'HEIAN TRAMPLE', 'HEIAN THROW', 'HEIAN THROW', 'LOW HEIAN SWIPE', 'UPPER SLASH', 'UPPER SLASH', 'LOW SLASH', 'LOW SLASH', 'FOUR SLASHES', 'HEIAN SPIN', 'AIR KICK']), rdy: HE_MV.map((m, k) => k), cl: [], ev: evAll, set: HE_MV.map(m => ({ v: m.v, m: m.m, c: 0, d: 0, e: 1, lt: m.lt })).concat([{ v: HE_CT.v, m: 0, c: 0, d: 0 }, { v: HE_CT.v, m: 0, c: 0, d: 0 }, { v: HE_JAB.v, m: HE_JAB.m, c: 0, d: 0, e: 1, lt: HE_JAB.lt }, { v: HE_DPN.v, m: HE_DPN.m, c: 0, d: 0, e: 1, lt: HE_DPN.lt }, { v: HE_WR.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TR.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TH.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_TH.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_SW.v, m: 10, c: 0, d: 0, e: 1, lt: .16 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_DS.v, m: 0, c: 0, d: 0, e: 1, lt: .5 }, { v: HE_SP.v, m: HE_SP.m, c: 0, d: 0, e: 1, lt: HE_SP.lt }, { v: HE_MV[2].v, m: 0, c: 0, d: 0, e: 1, lt: .5 }]), al: { 8: HE_TRAL }, vfx: vfxA, vxs: vxsA, tipAll: evAll.map(l => cuMaxRows(l.map(e => e.tip))), body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: HE_WF, eh: HE_EH, vic, he: true, st: { ...cuStats(null), fw: 56, bk: 40, cw: 50, dfw: 70, dbk: 70, dtm: 600 } };      // (everything he cannot do is an empty list, which customScene reads as "not there"; crMs: how long a picture of the crouch lasts; bodyC: his body rows crouched, for the enemy's blows; cw: crouched he walks at half the speed) (v1.240 dtm: the dash takes 0.6 s, was 0.22 s, for the same 7 m: the user asked for it slower, he chose 0.6 s)
   };
   const a = new Image(); a.onload = () => { imM = a; go(); }; a.src = HE_PNG;
   const b = new Image(); b.onload = () => { imA = b; go(); }; b.src = HE_ATK;
@@ -20303,7 +20373,7 @@ const MV_CD = {
   k_toon: 5000, k_stomp: 8000, k_kick: 4000, k_lift: 3000, k_hang: 3000,      // (the Cat)
   f_pierce: 4000,      // (Freddy: the water and the ground slam have their own)
   s_air: 1500, s_storm: 7000, s_leg: 3000, s_dismantle: 8000, s_dashslash: 5000, s_cleave: 2000, s_lift: 4000, s_dive: 4000, s_dcleave: 5000, s_flame: 4000,      // (Sukuna)
-  h_wrath: 10000, h_tramp: 8000, h_throw: 4000, h_swipe: 5000,      // (v1.238 Heian Sukuna: HEIAN WRATH, the longest cooldown there is, and HEIAN TRAMPLE, his BLUE after a forward dash; v1.241 HEIAN THROW, his BLUE walking forward: 4 s)
+  h_wrath: 10000, h_tramp: 8000, h_throw: 4000, h_swipe: 5000, h_spin: 6000,      // (v1.238 Heian Sukuna: HEIAN WRATH, the longest cooldown there is, and HEIAN TRAMPLE, his BLUE after a forward dash; v1.241 HEIAN THROW, his BLUE walking forward: 4 s)
   dash: 1000, mode: 2000      // (every fighter's DASH, the MODE switch)
 };
 const mvc = { p: {}, f: {}, ui: {} };      // when each move is ready again, you / the enemy; ui = what the buttons show now
@@ -28070,6 +28140,15 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.277",
+  "t": "HEIAN SUKUNA'S AIR SPIN",
+  "n": [
+   "NEW: Heian Sukuna's HEIAN SPIN. Jump, then press BLUE in the air (the button says HEIAN SPIN while he jumps) with DISMANTLE off, which is his normal melee mode, and the enemy on the floor within about 4 m in front of him: he drops onto him, grabs him and rises with him in his four hands, then spins round once (a full 360 turn in 0.7 seconds) with the enemy going round him, and throws him away for 10 damage in all. It costs 20% energy and has a 6 second cooldown. If nobody is in reach the button says TOO FAR or NO TARGET and costs nothing.",
+   "NEW: press DASH while he holds the enemy (after the grab, before the throw) and he lets go of the spin and kicks him back for 12 damage instead, the same kick as the third blow of his M1.",
+   "It uses his existing pictures (the throw and the kick): the turn is his picture squeezed and turned round, so no new art was drawn. The enemy cannot block while he is held."
+  ]
+ },
+ {
   "v": "1.276",
   "t": "THE SHRINE TEARS VERITY APART",
   "n": [
@@ -33000,6 +33079,44 @@ async function scHeB() {      // v1.234 HEIAN SUKUNA'S DASH, BLOCK AND CATCH: th
     blockHeld = false; scCheck(); show('title'); scCov('HEIAN BLOCK', 1, 0);
   } finally { twPick = keep; blockHeld = false; }
 }
+async function scHeSp() {      // v1.277 HEIAN SUKUNA'S AIR SPIN: BLUE in the air of his jump (DISMANTLE off) with the enemy in reach: he drops, grabs him (1), rises with him, turns round once with him in his hands (his picture is squeezed and turned round, the enemy goes round him) and throws him away (9); DASH while he holds him makes it a kick (12) instead; with nobody in reach or DISMANTLE on nothing starts and nothing is spent
+  SC.sec = 'HEIAN SPIN'; scCov('HEIAN SPIN', 0, 1); SC.plan = 200; SC.done = 0; const keep = twPick; twPick = 0;
+  try {
+    const label = 'HEIAN SUKUNA AIR SPIN'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+    try { startPractice('cu6', 'gojo'); } catch (e) { scErr(e, label + ' START'); return; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return; }
+    if (!(await scIntro())) { show('title'); return; }
+    const d = dummy, reset = x => { d.ko = -1; d.hp = d.max = 1000; d.x = wx + x; d.vx = 0; d.pull = null; d.air = null; d.airH = 0; d.heHeld = 0; TR.xHold = d.x; mvc.p = {}; };
+    const land = async () => scUntil(() => cuJumpAt < 0 && cuAtkAt < 0 && !heSp && !cuDash, 80);
+    const run = async (x, mode, dis) => {      // (jump, BLUE in the flight; mode 'kick' presses DASH in the turn; dis: DISMANTLE is on)
+      reset(x); heDis = !!dis; const o = { hp0: d.hp, ph: [], sxMax: -9, sxMin: 9, dxMin: 999, dxMax: -999, ahMax: 0, hMax: 0, ks: [], label: '', rel: false }; let blued = false;
+      const ran = await scFrames(60, i => {
+        if (i === 0) jumpReq = true;
+        if (i === 8 && !blued) { blued = true; o.label = $('lapl').innerHTML; lpReq = true; }
+        if (heSp) { if (o.ph[o.ph.length - 1] !== heSp.ph) o.ph.push(heSp.ph); o.hMax = Math.max(o.hMax, heSp.h); if (heSp.ph === 'spin') { o.sxMax = Math.max(o.sxMax, heSpSx); o.sxMin = Math.min(o.sxMin, heSpSx); o.dxMin = Math.min(o.dxMin, d.x - wx); o.dxMax = Math.max(o.dxMax, d.x - wx); if (mode === 'kick') dashReq = true; } o.ahMax = Math.max(o.ahMax, d.airH || 0); }
+        if (cuAtkK >= 17 && cuAtkAt >= 0 && o.ks[o.ks.length - 1] !== cuAtkK) o.ks.push(cuAtkK);
+      }); if (!ran) return null;
+      if (!(await land())) return null; o.hp = o.hp0 - d.hp; o.fly = Math.round(d.x - wx); o.lift = Math.round(gojoLift || 0); return o;
+    };
+    const A = await run(36, 'throw'); if (!A) { show('title'); return; }
+    scT(A.label === 'HEIAN<br>SPIN', label + ': THE BLUE BUTTON DID NOT SAY HEIAN SPIN IN THE AIR', 'LABEL ' + A.label);
+    scT(A.ph.join() === 'carry,spin,swing', label + ': THE MOVE DID NOT GO CARRY, SPIN, SWING', 'PHASES ' + A.ph.join());
+    scT(A.hp === 10, label + ': THE GRAB AND THE THROW DID NOT DEAL 1 + 9', 'DAMAGE ' + A.hp);
+    scT(A.hMax >= HE_SP.hov - 1 && A.ahMax >= HE_SP.hov - 3, label + ': HE DID NOT RISE WITH THE ENEMY IN HIS HANDS', 'HE ' + A.hMax + ', THE ENEMY ' + Math.round(A.ahMax));
+    scT(A.sxMax >= 0.95 && A.sxMin <= -0.8, label + ': HIS PICTURE DID NOT TURN ROUND ONCE', 'WIDTH ' + A.sxMin.toFixed(2) + ' TO ' + A.sxMax.toFixed(2));
+    scT(A.dxMin <= -HE_SP.gap + 3 && A.dxMax >= HE_SP.gap - 3, label + ': THE ENEMY DID NOT GO ROUND HIM', 'FROM ' + Math.round(A.dxMin) + ' TO ' + Math.round(A.dxMax));
+    scT(A.fly >= 50 && !heSp && cuJumpAt < 0, label + ': THE THROW DID NOT SEND THE ENEMY AWAY OR HE DID NOT LAND', 'FLEW ' + A.fly);
+    const B = await run(36, 'kick'); if (!B) { show('title'); return; }
+    scT(B.ks.join() === '17,18' && B.ph.indexOf('kick') >= 0, label + ': DASH IN THE TURN DID NOT BECOME THE KICK', 'BLOWS ' + B.ks.join() + ', PHASES ' + B.ph.join());
+    scT(B.hp === 13, label + ': THE GRAB AND THE KICK DID NOT DEAL 1 + 12', 'DAMAGE ' + B.hp);
+    scT(B.fly >= 50 && !heSp, label + ': THE KICK DID NOT SEND THE ENEMY BACK', 'FLEW ' + B.fly);
+    const C = await run(300, 'throw'); if (!C) { show('title'); return; }
+    scT(C.ph.length === 0 && C.hp === 0 && !(mvc.p.h_spin > 0), label + ': WITH NOBODY IN REACH SOMETHING STARTED OR SOMETHING WAS SPENT', 'PHASES ' + C.ph.join() + ', COOLDOWN ' + mvc.p.h_spin);
+    const D = await run(36, 'throw', true); heDis = false; if (!D) { show('title'); return; }
+    scT(D.ph.length === 0 && D.hp === 0, label + ': DISMANTLE ON STILL STARTED THE AIR SPIN', 'PHASES ' + D.ph.join());
+    scCheck(); show('title'); scCov('HEIAN SPIN', 1, 0);
+  } finally { twPick = keep; heDis = false; }
+}
 async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a burn, a scald): while one runs on a fighter every other one that would start is ignored, it deals the same amount at every tick until it is over and when it has faded the next blow starts it again; on the enemy and on you, with Sukuna's slashes (they used to add up), his fire arrow and the bleeding of lost limbs
   SC.sec = 'TICKS'; scCov('TICKS', 0, 2); SC.plan = 2 * 220; SC.done = 0; const keep = twPick; twPick = 0;
   try {
@@ -33038,7 +33155,7 @@ async function scTicks() {      // v1.201 ONE TICK EFFECT AT A TIME (a bleed, a 
   } finally { twPick = keep; }
 }
 
-const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
+const SC_SEC = [['DATA', 3, async () => { SC.sec = 'DATA'; scData(); await scFrames(1); }], ['MENUS', 15, scMenus], ['FIGHTERS', 30, scFighters], ['MOVES', 40, scMoves], ['ADMIN', 16, scAdmin], ['CANVAS', 6, scCanvas], ['CLASH', 6, scClash], ['ACHIEVEMENTS', 12, scAch], ['CH 5 FIGHT', 14, scK5], ['CUTSCENES', 40, scCuts], ['STORY', 45, scStory], ['SKYSCRAPER', 14, scTower], ['CITY', 10, scCity], ['ROOF', 8, scRoof], ['TICKS', 6, scTicks], ['M1 COOLDOWN', 8, scM1], ['MOVE COOLDOWNS', 10, scMv], ['HEIAN CHAIN', 6, scHe], ['HEIAN BLOCK', 8, scHeB], ['HEIAN SPIN', 10, scHeSp], ['MORE FIGHTS', 0, scMore]];      // [name, seconds it may take at most (the last one takes what is left of the minute)]
 const scEl = document.createElement('section'); scEl.id = 'scan'; scEl.className = 'screen';
 scEl.innerHTML = '<h2>SCANNING THE GAME</h2><div id="scBar"><i id="scFill"></i></div><small id="scTxt"></small><small id="scLive"></small><small>YOUR SAVES ARE SAFE: THEY WERE COPIED FIRST AND ARE PUT BACK WHEN THE SCAN IS OVER.</small><button id="scCancel">CANCEL</button>';
 document.body.appendChild(scEl);
