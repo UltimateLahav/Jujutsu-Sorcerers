@@ -425,17 +425,17 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.df.length === 6 && g.db.length === 0 && new Set(g.df.map(c => c.toDataURL())).size === 6 && g.st.fw === 168 && g.st.bk === 114 && g.st.dfw === 150 && g.st.dtm === 250, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && ['dom', 'ce', 'fat', 'lap', 'sns', 'dash'].every(i => vis(i) === 'hidden'), label + ': THE STICK, THE BLOCK AND THE ATTACK BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && ['dom', 'ce', 'fat', 'lap', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK AND DASH BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === 'NOT AS ENEMY' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
   let did = 0; const x0 = wx;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
-  if (!(await walkFrames('KeyD', 40))) return false; const fwd = wx - x0; scT(fwd > 20, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + fwd);
-  const x1 = wx; if (!(await walkFrames('KeyA', 40))) return false; const bck = x1 - wx; scT(bck > 14, label + ': HE DID NOT WALK BACK', 'MOVED ' + bck);
-  scT(fwd / bck > 1.3 && fwd / bck < 1.7, label + ': HIS WALKING SPEEDS ARE NOT 56 FORWARD AND 38 BACK (A RATIO OF ABOUT 1.5)', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + bck.toFixed(1));
+  if (!(await walkFrames('KeyD', 10))) return false; const fwd = wx - x0; scT(fwd > 20, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + fwd);
+  const x1 = wx; if (!(await walkFrames('KeyA', 10))) return false; const bck = x1 - wx; scT(bck > 14, label + ': HE DID NOT WALK BACK', 'MOVED ' + bck);
+  scT(fwd / bck > 1.3 && fwd / bck < 1.7, label + ': HIS RUNNING SPEEDS ARE NOT 168 FORWARD AND 114 BACK (A RATIO OF ABOUT 1.5)', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + bck.toFixed(1));
   scT(did === 0, label + ': HE JUMPED, CROUCHED, BLOCKED, DASHED OR ATTACKED WHILE WALKING', 'FRAMES ' + did);
   // v1.285 HIS BLOCK IS THE GAME'S OWN BLOCK (hold the BLOCK button; no cooldown; slow walk; a blow nothing blocks lands) with his own pictures (a hand with yellow lightning): a blow without the button hurts him; with it held the blows from the front do 0 damage and show the burst; releasing drops it at once and it can go up again at once
   const front = () => { d.x = wx + 40; d.vx = 0; TR.xHold = d.x; }, clear = async () => { hurtAt = -1; return await scFrames(25); };
@@ -446,7 +446,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   gojoHit(0, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 1, label + ': THE FIRST BLOW WITH THE BLOCK UP WAS NOT BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
   scT(flBlPic(g, flHitAt + 10, 0, 0) === g.flb[0] && flBlPic(g, flHitAt + 80, 0, 0) === g.flb[2] && flBlPic(g, flHitAt + 270, 0, 0) === g.flb[7] && flBlPic(g, flHitAt + 300, 0, 0) === g.frames[0], label + ': HE DID NOT REACT TO THE BLOW (THE ARM COMES FORWARD AND GOES BACK TO THE IDLE)', '');
   if (!(await scFrames(30))) return false; front(); gojoHit(1, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 2 && blkAt >= 0, label + ': THE SECOND BLOW WITH THE BLOCK UP WAS NOT BLOCKED (NO TIME LIMIT, NO COOLDOWN)', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
-  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(40); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.15 * fwd && mv < 0.5 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT A THIRD OF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
+  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(10); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.15 * fwd && mv < 0.5 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT A THIRD OF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
   front(); hurtAt = -1; gojoHit(42, pnow()); scT(hurtAt >= 0, label + ': A BLOW NOTHING BLOCKS DID NOT LAND ON HIS BLOCK', 'HURT ' + hurtAt);
   blockHeld = false; if (!(await clear())) return false; scT(blkAt < 0, label + ': HIS BLOCK STAYED UP WITHOUT THE BUTTON', 'BLKAT ' + blkAt);
   front(); hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt >= 0, label + ': A BLOW AFTER LETTING GO OF THE BLOCK DID NOT HURT', 'HURT ' + hurtAt);
@@ -469,8 +469,18 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
     atkReq = true; if (!(await scFrames(3))) return false; scT(cuAtkAt < 0, label + ': THE M1 STARTED AGAIN RIGHT AFTER THE FIFTH BLOW (IT SHOULD REST FOR A SECOND)', 'AT ' + cuAtkAt);
     d.x = wx + 30; d.vx = 0; if (!(await scFrames(45))) return false; ks.length = 0; was = -1; atkReq = true; if (!(await scFrames(3, () => { if (cuAtkAt >= 0 && cuAtkAt !== was) { ks.push(cuAtkK); was = cuAtkAt; } }))) return false;
     scT(ks.join() === '0', label + ': AFTER THE REST THE M1 DID NOT START AT THE RIGHT HOOK AGAIN', 'BLOWS ' + ks.join()); if (!(await scFrames(10))) return false; d.x = wx + 200; d.vx = 0; TR.xHold = d.x; }
+  // v1.288 THE DASH (the DASH button, key K): 150 px forward in 0.25 s with lightning rods behind him; then the game's dash cooldown (1 s) and it works again
+  { if (!(await clear())) return false; d.x = wx + 600; d.vx = 0; TR.xHold = d.x; const w0 = wx; let dashed = false, rods = 0; scKey('KeyK', true);
+    const ranD = await scFrames(10, () => { if (cuDash) dashed = true; rods = Math.max(rods, flRods.length); }); scKey('KeyK', false); if (!ranD) return false;
+    scT(dashed && wx - w0 >= 130 && wx - w0 <= 175, label + ': THE DASH DID NOT TAKE HIM ABOUT 150 PX FORWARD', 'MOVED ' + (wx - w0).toFixed(1));
+    scT(rods >= 6, label + ': NO LIGHTNING RODS APPEARED BEHIND HIM IN THE DASH', 'RODS ' + rods);
+    const w1 = wx; scKey('KeyK', true); const ranC = await scFrames(4, () => { if (cuDash) dashed = 'again'; }); scKey('KeyK', false); if (!ranC) return false;
+    scT(dashed !== 'again' && Math.abs(wx - w1) < 2, label + ': HE DASHED AGAIN IN THE COOLDOWN', 'MOVED ' + (wx - w1).toFixed(1));
+    if (!(await scFrames(30))) return false; const w2 = wx; scKey('KeyK', true); const ranA = await scFrames(8); scKey('KeyK', false); if (!ranA) return false;
+    scT(wx - w2 >= 130, label + ': THE DASH DID NOT WORK AGAIN AFTER THE COOLDOWN', 'MOVED ' + (wx - w2).toFixed(1));
+    d.x = wx + 200; d.vx = 0; TR.xHold = d.x; if (!(await scFrames(8))) return false; }
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
-  const keys = ['Space', 'KeyS', 'KeyC', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but B and J, the block and the attack key: tested above and below)
+  const keys = ['Space', 'KeyS', 'KeyC', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but B, J and K, the block, attack and dash keys: tested above and below)
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);

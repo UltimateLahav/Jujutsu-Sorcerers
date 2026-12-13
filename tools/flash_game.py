@@ -199,21 +199,21 @@ def idle(i):      # a ready bounce: the knees dip twice in the loop, the fists f
     n = (12 + 5 * math.sin(T * ph + 0.5), 122 + 7 * math.sin(T * 2 * ph + 1.0)); f = (4 + 4 * math.sin(T * ph + 2.5), 150 + 6 * math.sin(T * 2 * ph + 2.0))
     rock = 0.7 * math.sin(T * ph)
     return frame(by, 0, (39.2 + rock, 55, 0), (29.2 - rock, 55, 0), n, f)
-def walk(i, N=10, S=14.0):
+def walk(i, N=10, S=21.0):
     ph = i / N; cx = 34.2; T = 2 * math.pi
     def foot(p):                                  # (ankle x, ankle y, pitch) of a foot at phase p (0 - 1): 0 - 0.5 planted (moves back), 0.5 - 1 swinging
         p %= 1.0
         if p < 0.5: return (cx + 3 + S / 2 - S * (p / 0.5), 55, 0)
-        u = (p - 0.5) / 0.5; lift = 4.6 * math.sin(math.pi * u) ** 0.85
+        u = (p - 0.5) / 0.5; lift = 8.5 * math.sin(math.pi * u) ** 0.85
         return (cx + 3 - S / 2 + S * smooth(u), 55 - lift, round((0.5 - u) * 4))
     n, f = foot(ph), foot(ph + 0.5)
     step = math.cos(T * 2 * ph)                                           # +1 = both feet on the floor (the heel strike), -1 = one foot under him
-    by = round(1 + step)                                                  # the whole body dips 2 px at the heel strike and rises over the planted foot
-    hy = -1 if by == 2 else 0                                             # the head stays up a little when the body dips (it is steadier than the chest)
-    lean = 2.4 + 1.2 * math.cos(T * 2 * ph - 0.7)                         # the chest leans forward, a little more at the push-off
-    tx = round(0.9 * math.cos(T * 2 * ph - 0.9))                          # the body surges forward and back a pixel with each step
+    by = round(3.5 + 1.5 * step)                                          # (v1.288 a RUN, 3 x the speed: the whole body dips 5 px at the heel strike and rises 2 px over the planted foot)
+    hy = -1 if by == 5 else 0                                             # the head stays up a little when the body dips (it is steadier than the chest)
+    lean = 4.6 + 1.4 * math.cos(T * 2 * ph - 0.7)                         # the chest leans well forward, a little more at the push-off
+    tx = round(1.2 * math.cos(T * 2 * ph - 0.9))                          # the body surges forward and back a pixel with each step
     sw = math.sin(T * ph)                                                 # arm swing: the near arm goes opposite to the near leg; the elbow bends more when the arm is forward
-    na = (-sw * 30 + 4, -sw * 30 + 4 + 58 + 28 * max(0, -sw)); fa = (sw * 30 + 4, sw * 30 + 4 + 58 + 28 * max(0, sw))
+    na = (-sw * 52 + 2, -sw * 52 + 2 + 84 + 12 * max(0, -sw)); fa = (sw * 52 + 2, sw * 52 + 2 + 84 + 12 * max(0, sw))      # (the arms pump: the elbows bent, 52 degrees each way)
     return frame(by, hy, n, f, na, fa, lean, tx)
 
 BL_N = 8       # the BLOCK REACTION (v1.286): his idle stance, and when a blow is blocked the bottom (near) arm comes forward flat to take it, yellow action lines on that arm (0 - 1 on its way, 2 - 3 the blow lands: a flash of lightning, 4 - 5 held, 6 - 7 back)
@@ -223,11 +223,11 @@ def line(g, x0, y0, x1, y1, col, over=False):
     for k in range(n + 1):
         x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
         if 0 <= x < W and 0 <= y < H and (over or g[y][x] in (None, OUT)): g[y][x] = col
-def bolt(g, x0, y0, ang, ln, flip):
+def bolt(g, x0, y0, ang, ln, flip, spread=44):
     """a jagged yellow lightning line from (x0, y0) going out at ang degrees (0 = right, -90 = up): it zig-zags +- 44 degrees, a bright core and a darker edge"""
     pts = [(x0, y0)]; x, y = x0, y0; steps = max(2, round(ln / 4)); st = ln / steps
     for k in range(steps):
-        a = math.radians(ang + (44 if (k + flip) % 2 == 0 else -44)); x += math.cos(a) * st; y += math.sin(a) * st; pts.append((x, y))
+        a = math.radians(ang + (spread if (k + flip) % 2 == 0 else -spread)); x += math.cos(a) * st; y += math.sin(a) * st; pts.append((x, y))
     for (ax, ay), (bx, by) in zip(pts, pts[1:]): line(g, round(ax), round(ay) + 1, round(bx), round(by) + 1, YEL_D)      # (the darker edge, one pixel under the line)
     for (ax, ay), (bx, by) in zip(pts, pts[1:]): line(g, round(ax), round(ay), round(bx), round(by), YEL)
     for (px, py) in pts[1::2]:
@@ -298,6 +298,21 @@ def upper(i):
     if i == 2: bolt(g, hx + 2, hy - 2, -60, 7, 0); bolt(g, hx + 3, hy, -10, 7, 1)
     return g
 
+# ---------------- v1.288 THE DASH: a sprint far forward, arms swept back, yellow lightning rods behind him
+DS_N = 6
+def dash(i):
+    """six pictures spread over the dash: the start (crouched, both feet down) and a flying stride that changes legs every picture; yellow rods trail behind"""
+    lean = (4.0, 7.0, 7.4, 7.0, 7.4, 7.0)[i]; by = (4, 4, 3, 4, 3, 4)[i]; tx = (0, 2, 3, 2, 3, 2)[i]
+    legs = (((40.0, 55, 0), (27.0, 55, 2)), ((49.0, 47.0, 0), (19.0, 53.5, 3)), ((36.0, 50.5, 0), (31.0, 51.5, 2)), ((21.0, 53.0, 3), (47.0, 46.0, 0)), ((49.0, 47.0, 0), (19.0, 53.5, 3)), ((21.0, 53.0, 3), (47.0, 46.0, 0)))[i]
+    na, fa = (((-30, -5), (-62, -38)), ((-48, -20), (-70, -52)), ((-55, -30), (-66, -45)), ((-70, -50), (-52, -28)), ((-62, -38), (-70, -52)), ((-70, -50), (-58, -34)))[i]
+    g = frame(by, 0, legs[0], legs[1], na, fa, lean, tx)
+    if i > 0:      # (yellow lightning rods behind him: two zig-zag bolts and three straight rods, a different set every picture)
+        for k, y in enumerate((17, 28, 41)):
+            y += ((i * 5 + k * 7) % 7) - 3; bolt(g, 21 - (i + k) % 3 * 2, y, 180, 15 + (i * 3 + k) % 4, (i + k) % 2, 20)
+        for k, y in enumerate((22, 35)):
+            y += ((i * 3 + k * 5) % 5) - 2; x1 = 19 - (i + k) % 2 * 3; line(g, x1 - 10 - (i + k) % 3, y, x1, y, YEL_L if k else YEL); line(g, x1 - 8, y + 1, x1 - 2, y + 1, YEL_D)
+    return g
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -307,7 +322,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
