@@ -425,11 +425,11 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 8 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && ['atk', 'dom', 'ce', 'fat', 'lap', 'sns', 'dash'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK BUTTON SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && ['dom', 'ce', 'fat', 'lap', 'sns', 'dash'].every(i => vis(i) === 'hidden'), label + ': THE STICK, THE BLOCK AND THE ATTACK BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === 'NOT AS ENEMY' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
   let did = 0; const x0 = wx;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
@@ -453,8 +453,24 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await clear())) return false; blockHeld = true; if (!(await scUntil(() => guardUp(pnow()), 80))) return false; blockHeld = false; front(); hurtAt = -1;
   if (!(await scFrames(2))) return false; blockHeld = true; if (!(await scUntil(() => guardUp(pnow()), 80))) return false; front(); hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt < 0, label + ': HIS BLOCK DID NOT GO UP AGAIN AT ONCE (THERE IS A COOLDOWN)', 'HURT ' + hurtAt);
   blockHeld = false; if (!(await clear())) return false; d.x = wx + 200; TR.xHold = d.x; hurtAt = -1;
+  // v1.287 THE M1 (a tap per blow): the RIGHT HOOK, the LEFT HOOK, the KICK, the BARRAGE (20 punches in 0.5 s, the enemy pinned) and the UPPERCUT (the enemy flies back); 15 HP in all; then the M1 rests for a second; after the rest it starts again at the right hook
+  { if (!(await clear())) return false; d.hp = d.max = 1000; d.x = wx + 28; d.vx = 0; d.stunUntil = 0; TR.xHold = d.x; hits.n = 0; hits.until = 0;
+    const ks = [], hp0 = d.hp; let np = 0, was = -1, h3 = 0, h20 = -1, up0 = 0, minX = 1e9, maxX = -1e9, prevN = 0;
+    const ranP = await scFrames(160, i => {
+      if (cuAtkAt >= 0 && cuAtkAt !== was) { ks.push(cuAtkK); if (cuAtkK === 3) h3 = prevN; if (cuAtkK === 4) { h20 = prevN - h3; up0 = d.x - wx; } }
+      was = cuAtkAt; if (cuAtkK === 3 && cuAtkAt >= 0) { minX = Math.min(minX, d.x); maxX = Math.max(maxX, d.x); }
+      if (cuAtkAt < 0 && np < 5 && i > 1) { atkReq = true; np++; } prevN = hits.n; });
+    if (!ranP) return false;
+    scT(ks.join() === '0,1,2,3,4', label + ': THE M1 DID NOT THROW HIS FIVE BLOWS IN ORDER (RIGHT HOOK, LEFT HOOK, KICK, BARRAGE, UPPERCUT)', 'BLOWS ' + ks.join());
+    scT(hp0 - d.hp === 15, label + ': THE WHOLE M1 DID NOT TAKE 15 HP', 'TOOK ' + (hp0 - d.hp));
+    scT(h20 === 20, label + ': THE BARRAGE DID NOT LAND 20 PUNCHES', 'PUNCHES ' + h20);
+    scT(maxX - minX <= 2, label + ': THE BARRAGE DID NOT HOLD THE ENEMY IN PLACE', 'MOVED ' + (maxX - minX));
+    scT(d.x - wx - up0 >= 30, label + ': THE UPPERCUT DID NOT SEND THE ENEMY BACK', 'PUSHED ' + (d.x - wx - up0).toFixed(1));
+    atkReq = true; if (!(await scFrames(3))) return false; scT(cuAtkAt < 0, label + ': THE M1 STARTED AGAIN RIGHT AFTER THE FIFTH BLOW (IT SHOULD REST FOR A SECOND)', 'AT ' + cuAtkAt);
+    d.x = wx + 30; d.vx = 0; if (!(await scFrames(45))) return false; ks.length = 0; was = -1; atkReq = true; if (!(await scFrames(3, () => { if (cuAtkAt >= 0 && cuAtkAt !== was) { ks.push(cuAtkK); was = cuAtkAt; } }))) return false;
+    scT(ks.join() === '0', label + ': AFTER THE REST THE M1 DID NOT START AT THE RIGHT HOOK AGAIN', 'BLOWS ' + ks.join()); if (!(await scFrames(10))) return false; d.x = wx + 200; d.vx = 0; TR.xHold = d.x; }
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
-  const keys = ['Space', 'KeyS', 'KeyC', 'KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but B, the block key: tested above)
+  const keys = ['Space', 'KeyS', 'KeyC', 'KeyK', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but B and J, the block and the attack key: tested above and below)
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);

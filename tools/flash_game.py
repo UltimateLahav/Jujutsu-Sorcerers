@@ -154,8 +154,21 @@ def arm(sx, sy, a1, a2, near, wrist=True, palm=False):
     if near: sep(m)
     return m
 
+def kleg(hx, hy, ax, ay):
+    """the near leg in a kick: the boot is drawn along the shin (the sole forward), not hanging down"""
+    kx, ky = ik(hx, hy, ax, ay); thigh = cap(hx, hy, 3.4, kx, ky, 2.5); shin = cap(kx, ky, 2.5, ax, ay, 1.9); lg = thigh | shin
+    paint(lg, 'red', back=2)
+    n = math.hypot(ax - kx, ay - ky) or 1; ux, uy = (ax - kx) / n, (ay - ky) / n
+    boot = cap(ax - ux * 4.8, ay - uy * 4.8, 2.3, ax + ux * 3.4, ay + uy * 3.4, 2.6); paint(boot, 'gold', back=2)
+    for (x, y) in boot:
+        t = (x + .5 - ax) * ux + (y + .5 - ay) * uy
+        if t > 4.0: grid[y][x] = G[3]      # (the sole)
+        elif -2.2 < t < -1.2: grid[y][x] = G[1]      # (the lit cuff)
+    sep(boot | lg)
+    return boot, lg
+
 # ---------------- one picture
-def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=False):
+def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=False, kick=False):
     """by: the body's height offset (+ = down); hy: the head's extra offset; legs = (ankle x, ankle y, foot pitch); arms = (upper, forearm angle);
     lean: how far the top of the body is bent forward (px); tx: the whole upper body slides forward or back (px). The feet stay where the ground is: only the hips move."""
     global grid
@@ -165,7 +178,8 @@ def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=Fal
     arm(sx - 2.4, sy, far_arm[0], far_arm[1], False, wrist=False, palm=palm)
     leg(31.8 + tx, 33 + by, far_leg[0], far_leg[1], far_leg[2], False)
     blit(shear(TORSO, lean), tx, by)
-    leg(34 + tx, 33 + by, near_leg[0], near_leg[1], near_leg[2], True)
+    if kick: kleg(34 + tx, 33 + by, near_leg[0], near_leg[1])
+    else: leg(34 + tx, 33 + by, near_leg[0], near_leg[1], near_leg[2], True)
     arm(sx, sy, near_arm[0], near_arm[1], True, palm=palm)
     blit(HEAD, hx, by + hy); sep(shift(HMASK, hx, by + hy))
     boots = set()
@@ -240,6 +254,50 @@ def block(i):
         for k, a in enumerate((-95, -45, 5, 55, 100)): bolt(g, hx + 2, hy, a + ((i * 17 + k * 29) % 21) - 10, 9 + (i + k) % 3, (i + k) % 2)
     return g
 
+# ---------------- v1.287 THE M1: RIGHT HOOK, LEFT HOOK, KICK, BARRAGE (20 punches), UPPERCUT
+RH_N, LH_N, KI_N, BA_N, UP_N = 5, 5, 6, 4, 6
+def trail(g, x1, y, L, col=YEL, gap=0):      # (a yellow speed line behind the fist, in the empty air only)
+    line(g, x1 - L - gap, y, x1 - gap, y, col)
+STAND = ((39.6, 55, 0), (28.8, 55, 0)); GUARD = ((14, 124), (6, 150))
+def hook(i, far):
+    """five pictures: wind-up, swing, IMPACT (the fist at the head), follow-through, back; far = the left hook (the far arm)"""
+    ar = ((-30, 60), (52, 100), (92, 128), (98, 134), (40, 112))[i]; lean = (-0.5, 1.5, 3.2, 3.6, 1.6)[i]; tx = (-1, 0, 2, 2, 0)[i]; by = (0, 0, 1, 1, 0)[i]
+    nl, fl = STAND; nl = (nl[0] + (0, 0.6, 1.8, 1.8, 0.6)[i], 55, 0); fl = (fl[0] - (0, 0.4, 1.0, 1.0, 0.4)[i], 55, 2 if i in (2, 3) else 0)
+    na, fa = (GUARD[0], ar) if far else (ar, GUARD[1])
+    g = frame(by, 0, nl, fl, na, fa, lean, tx)
+    sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31 - (2.4 if far else 0), 15.5 + by
+    hx, hy, ex, ey = hand_point(sx, sy, *ar); hx, hy = round(hx), round(hy)
+    if i in (1, 2, 3):
+        for k, dy in enumerate((-3, 0, 3)): trail(g, hx - 3, hy + dy, (9, 12, 7)[i - 1] - 2 * (k % 2), YEL if k % 2 == 0 else YEL_L, k % 2)
+    return g
+def kick(i):
+    """six pictures: chamber, strike, IMPACT (the leg straight out at the waist), hold, pull back, set down"""
+    ank = ((38.5, 46.5), (52.0, 36.0), (56.0, 34.0), (55.0, 34.5), (45.0, 42.0), (40.0, 50.0))[i]; lean = (-0.6, -1.8, -2.4, -2.4, -1.2, -0.3)[i]
+    g = frame(0, 0, (ank[0], ank[1], 0), (28.2, 55, 0), (14, 124), (6, 150), lean, 0, kick=i < 5) if i < 5 else frame(0, 0, (39.6, 55, 0), (28.8, 55, 0), (14, 124), (6, 150), lean, 0)
+    if i in (1, 2):
+        for k, dy in enumerate((-4, 0, 4)): trail(g, round(ank[0]) - 5, round(ank[1]) + dy, (8, 11)[i - 1], YEL if k % 2 == 0 else YEL_L)
+    return g
+def barrage(i):
+    """four pictures that are shown five times in turn (20 punches in 0.5 s): right fist out, left fist out, right (a bit higher), left (a bit higher); yellow speed lines behind the fist and in front of the body"""
+    right = i % 2 == 0; hi = i >= 2; ar = (84 + 4 * hi, 92 + 8 * hi); by = 1 if hi else 0; lean = 3.0 + hi * 0.4
+    na, fa = (ar, (20, 128)) if right else ((22, 122), ar)
+    g = frame(by, 0, (40.4, 55, 0), (28.0, 55, 0), na, fa, lean, 1)
+    sx, sy = 33.8 + 1 + lean * (33 - 15.5) / 31 - (0 if right else 2.4), 15.5 + by
+    hx, hy, ex, ey = hand_point(sx, sy, *ar); hx, hy = round(hx), round(hy)
+    for k, dy in enumerate((-6, -4, 4, 6)): trail(g, hx - 3 + (k % 2), hy + dy, 8 + 3 * (k % 2) + 2 * hi, YEL if k % 2 == 0 else YEL_L)
+    return g
+def upper(i):
+    """six pictures: crouch and wind up, drive, IMPACT (the fist up at the chin), follow-through, settle, back"""
+    ar = ((-25, 15), (25, 70), (62, 176), (72, 170), (52, 142), (26, 116))[i]; by = (3, 2, 0, 0, 1, 0)[i]; lean = (-0.4, 1.0, 2.6, 3.0, 1.6, 0.6)[i]; tx = (-1, 0, 1, 1, 0, 0)[i]
+    nl = (39.6 + (0, 0.5, 1.8, 1.8, 0.6, 0)[i], 55, 0); fl = (28.8 - (0.5, 0.8, 1.2, 1.2, 0.6, 0)[i], 55, 3 if i in (2, 3) else 0)
+    g = frame(by, 0, nl, fl, ar, GUARD[1], lean, tx)
+    sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31, 15.5 + by
+    hx, hy, ex, ey = hand_point(sx, sy, *ar); hx, hy = round(hx), round(hy)
+    if i in (1, 2, 3):
+        for k, dx in enumerate((-3, 0, 3)): line(g, hx + dx - 2, hy + 6 + (k % 2), hx + dx - 2 - (k % 2), hy + 12 + 2 * (k % 2) + 2 * (i == 2), YEL if k % 2 == 0 else YEL_L)
+    if i == 2: bolt(g, hx + 2, hy - 2, -60, 7, 0); bolt(g, hx + 3, hy, -10, 7, 1)
+    return g
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -249,7 +307,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
