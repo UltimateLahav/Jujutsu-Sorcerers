@@ -202,15 +202,15 @@ def walk(i, N=10, S=14.0):
     na = (-sw * 30 + 4, -sw * 30 + 4 + 58 + 28 * max(0, -sw)); fa = (sw * 30 + 4, sw * 30 + 4 + 58 + 28 * max(0, sw))
     return frame(by, hy, n, f, na, fa, lean, tx)
 
-BL_N = 10       # 2 SNAP (the hand shoots up) + 6 HOLD (a loop) + 2 IMPACT (a blow was blocked: a burst of lightning)
+BL_N = 8       # the BLOCK REACTION (v1.286): his idle stance, and when a blow is blocked the bottom (near) arm comes forward flat to take it, yellow action lines on that arm (0 - 1 on its way, 2 - 3 the blow lands: a flash of lightning, 4 - 5 held, 6 - 7 back)
 YEL, YEL_L, YEL_D = '#ffe14a', '#fff9b0', '#d9a40e'
-def line(g, x0, y0, x1, y1, col):
+def line(g, x0, y0, x1, y1, col, over=False):
     n = max(abs(x1 - x0), abs(y1 - y0), 1)
     for k in range(n + 1):
         x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
-        if 0 <= x < W and 0 <= y < H and g[y][x] in (None, OUT): g[y][x] = col
+        if 0 <= x < W and 0 <= y < H and (over or g[y][x] in (None, OUT)): g[y][x] = col
 def bolt(g, x0, y0, ang, ln, flip):
-    """a jagged yellow lightning line from (x0, y0) going out at ang degrees (0 = right, -90 = up): it zig-zags +- 52 degrees, a bright core and a darker edge"""
+    """a jagged yellow lightning line from (x0, y0) going out at ang degrees (0 = right, -90 = up): it zig-zags +- 44 degrees, a bright core and a darker edge"""
     pts = [(x0, y0)]; x, y = x0, y0; steps = max(2, round(ln / 4)); st = ln / steps
     for k in range(steps):
         a = math.radians(ang + (44 if (k + flip) % 2 == 0 else -44)); x += math.cos(a) * st; y += math.sin(a) * st; pts.append((x, y))
@@ -221,30 +221,23 @@ def bolt(g, x0, y0, ang, ln, flip):
 def hand_point(sx, sy, a1, a2):
     r1, r2 = math.radians(a1), math.radians(a2); ex, ey = sx + 7.9 * math.sin(r1), sy + 7.9 * math.cos(r1)
     return ex + 8.4 * math.sin(r2), ey + 8.4 * math.cos(r2), ex, ey
-def block(i):      # SUPER-SPEED BLOCK: his idle stance, and his hand shoots up in front of him (pictures 0 - 1: it is on its way, long yellow action lines trail behind it), stays there (2 - 7: a flat hand with yellow lightning crackling round both hands), and when a blow lands on it (8 - 9) a burst of lightning flies out of the hand
-    NEAR, FAR = (36, 106), (18, 128); lean = 1.6; imp = i >= 8; hold = i >= 2
-    if i == 0: n, f = (22, 118), (10, 140)
-    elif i == 1: n, f = (30, 110), (14, 134)
-    else:
-        j = (i - 2) % 6; n = (NEAR[0] + (1, -1, 2, -2, 0, 1)[j] - (3 if imp else 0), NEAR[1] + (0, 2, -1, 1, -2, 0)[j]); f = (FAR[0] + (-1, 1, 0, 2, -2, 1)[j], FAR[1] + (1, -1, 2, 0, -1, 1)[j])
-    by = 0 if i < 2 else (i + 1) % 2 if not imp else 1
-    g = frame(by, 0, (39.6, 55, 0), (28.8, 55, 0), n, f, lean, 0, palm=hold)
-    sx, sy = 33.8 + lean * (33 - 15.5) / 31, 15.5 + by
-    hx, hy, ex, ey = hand_point(sx, sy, *n); fhx, fhy, _, _ = hand_point(sx - 2.4, sy, *f)
-    if not hold:      # (on its way: long yellow action lines above and below the arm and a short bolt off the hand)
-        for k, dy in enumerate((-6, -4, 5, 7)):
-            x1 = round(hx) + 1 - k % 2; x0 = x1 - 13 + 2 * k - 3 * (i == 0)
-            line(g, x0, round(hy) + dy, x1, round(hy) + dy, YEL if k % 2 == 0 else YEL_L); line(g, x0 + 1, round(hy) + dy + 1, x1 - 2, round(hy) + dy + 1, YEL_D)
-        bolt(g, round(hx) + 2, round(hy), -20 + 40 * i, 7, i)
-    angs = (-62, -14, 34) if not imp else (-100, -66, -32, 2, 36, 70, 104)
-    for k, a in enumerate(angs):      # (lightning round the near hand: it flickers, a different set of lines every picture)
-        if hold: bolt(g, round(hx) + 2, round(hy), a + ((i * 17 + k * 29) % 25) - 12, (11 if not imp else 14) + (i + k) % 3, (i + k) % 2)
-    if hold:
-        for k, a in enumerate((-80, 30) if not imp else (-90, -20, 50, 120)):      # (and round the far hand, smaller)
-            bolt(g, round(fhx) + 1, round(fhy), a + ((i * 13 + k * 31) % 21) - 10, 7 + (i + k) % 2, (i + k + 1) % 2)
-    if imp:      # (the spark of the blow on the palm)
-        for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-            if 0 <= round(hx) + 2 + dx < W: g[round(hy) + dy][round(hx) + 2 + dx] = YEL_L
+RX = ((26, 112), (38, 100), (46, 92), (48, 90), (46, 92), (44, 94), (32, 106), (20, 116))      # (the bottom arm's upper arm / forearm angles in the 8 pictures: from the guard to flat forward and back)
+RL = (15, 11, 9, 9, 6, 5, 3, 0)      # (how long the yellow action lines are in each picture)
+def block(i):
+    lean = 1.6; imp = i in (2, 3); a1, a2 = RX[i]; tx = -1 if i in (2, 3, 4) else 0; by = (0, 0, 1, 1, 1, 0, 0, 0)[i]
+    n = (a1, a2); f = (6 + (i % 3), 150 - 2 * (i % 2))      # (the far arm stays up in its guard)
+    g = frame(by, 0, (39.6, 55, 0), (28.8, 55, 0), n, f, lean, tx, palm=a1 >= 38)
+    sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31, 15.5 + by
+    hx, hy, ex, ey = hand_point(sx, sy, a1, a2); hx, hy, ex, ey = round(hx), round(hy), round(ex), round(ey)
+    L = RL[i]
+    if L:      # (yellow action lines on the bottom arm: streaks above and below it that trail behind the hand, and a bright dash along the arm itself while it moves)
+        for k, dy in enumerate((-6, -4, 4, 6)):
+            x1 = hx + 1 - (k % 2) * 2; x0 = x1 - L + (3 if k in (0, 3) else 0)
+            line(g, x0, hy + dy, x1, hy + dy, YEL if k % 2 == 0 else YEL_L, over=True)
+            if k % 2: line(g, x0 + 2, hy + dy + (1 if dy > 0 else -1), x1 - 2, hy + dy + (1 if dy > 0 else -1), YEL_D, over=True)
+        if i < 4: line(g, ex + 3, hy, hx - 3, hy, YEL_L, over=True)
+    if imp:      # (the blow lands: lightning flies off the hand)
+        for k, a in enumerate((-95, -45, 5, 55, 100)): bolt(g, hx + 2, hy, a + ((i * 17 + k * 29) % 21) - 10, 9 + (i + k) % 3, (i + k) % 2)
     return g
 
 def sheet(frames):

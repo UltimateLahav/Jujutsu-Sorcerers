@@ -425,7 +425,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 10 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 10 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 10 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 0 && g.rdy.length === 0 && g.hu.length === 0 && g.bl.length === 8 && g.st.fw === 56 && g.st.bk === 38, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
@@ -442,9 +442,9 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   front(); hurtAt = -1; const b0 = flBlocked; gojoHit(0, pnow());
   scT(hurtAt >= 0 && flBlocked === b0 && blkAt < 0, label + ': A BLOW WITHOUT THE BLOCK BUTTON WAS BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
   if (!(await clear())) return false; front(); blockHeld = true; if (!(await scUntil(() => guardUp(pnow()), 80))) return false; front(); hurtAt = -1;
-  scT(blkAt >= 0 && g.bl.length === 10 && flBlPic(g, blkAt) === g.flb[0] && flBlPic(g, blkAt + 100) === g.flb[2], label + ': HIS BLOCK DID NOT GO UP WITH HIS OWN PICTURES', 'BLKAT ' + blkAt);
+  scT(blkAt >= 0 && g.bl.length === 8 && flBlPic(g, blkAt + 500, 0, 0) === g.frames[0] && g.walk.includes(flBlPic(g, blkAt + 500, 0, 1)), label + ': WITH THE BLOCK UP HE DID NOT KEEP HIS NORMAL IDLE (OR WALK)', 'BLKAT ' + blkAt);
   gojoHit(0, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 1, label + ': THE FIRST BLOW WITH THE BLOCK UP WAS NOT BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
-  scT(flBlPic(g, flHitAt + 10) === g.flb[8] && flBlPic(g, flHitAt + 80) === g.flb[9], label + ': HIS BLOCK DID NOT REACT TO THE BLOW WITH THE BURST', '');
+  scT(flBlPic(g, flHitAt + 10, 0, 0) === g.flb[0] && flBlPic(g, flHitAt + 80, 0, 0) === g.flb[2] && flBlPic(g, flHitAt + 270, 0, 0) === g.flb[7] && flBlPic(g, flHitAt + 300, 0, 0) === g.frames[0], label + ': HE DID NOT REACT TO THE BLOW (THE ARM COMES FORWARD AND GOES BACK TO THE IDLE)', '');
   if (!(await scFrames(30))) return false; front(); gojoHit(1, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 2 && blkAt >= 0, label + ': THE SECOND BLOW WITH THE BLOCK UP WAS NOT BLOCKED (NO TIME LIMIT, NO COOLDOWN)', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
   { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(40); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.15 * fwd && mv < 0.5 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT A THIRD OF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
   front(); hurtAt = -1; gojoHit(42, pnow()); scT(hurtAt >= 0, label + ': A BLOW NOTHING BLOCKS DID NOT LAND ON HIS BLOCK', 'HURT ' + hurtAt);
