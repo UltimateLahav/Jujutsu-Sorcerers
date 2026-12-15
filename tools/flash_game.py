@@ -168,7 +168,7 @@ def kleg(hx, hy, ax, ay):
     return boot, lg
 
 # ---------------- one picture
-def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=False, kick=False):
+def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=False, kick=False, ol=True):
     """by: the body's height offset (+ = down); hy: the head's extra offset; legs = (ankle x, ankle y, foot pitch); arms = (upper, forearm angle);
     lean: how far the top of the body is bent forward (px); tx: the whole upper body slides forward or back (px). The feet stay where the ground is: only the hips move."""
     global grid
@@ -186,12 +186,14 @@ def frame(by, hy, near_leg, far_leg, near_arm, far_arm, lean=0.0, tx=0, palm=Fal
     for y in range(H):
         for x in range(W):
             if grid[y][x] in set(R + DK) and y >= 48 and grid[y][x] is not None: pass
-    filled = {(x, y) for y in range(H) for x in range(W) if grid[y][x]}
+    if ol: outline(grid)
+    return grid
+def outline(g):      # (the dark 1 px edge round everything that is drawn)
+    filled = {(x, y) for y in range(H) for x in range(W) if g[y][x]}
     for (x, y) in filled:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             nx, ny = x + dx, y + dy
-            if (nx, ny) not in filled and 0 <= nx < W and 0 <= ny < H: grid[ny][nx] = OUT
-    return grid
+            if (nx, ny) not in filled and 0 <= nx < W and 0 <= ny < H: g[ny][nx] = OUT
 
 def smooth(u): return u * u * (3 - 2 * u)
 def idle(i):      # a ready bounce: the knees dip twice in the loop, the fists float on their own slower beat, his weight rocks a little from foot to foot (every one of the 16 pictures is different)
@@ -384,6 +386,50 @@ def bz_land(i):      # (the braking behind him: skidding, arms out, then the rea
     if i < 2: rods_dense(g, 9 + i, (0.6, 0.35)[i])
     return g
 
+# ---------------- v1.291 BICYCLE KICK (a backflip kick: 8 pictures), AIR FLURRY (4 pictures, 200 punches in 0.4 s), SLIDE BACK (3 pictures)
+BK_N, FU_N, SL_N = 8, 4, 3
+def rotate(g, deg, p=(34.0, 33.0), q=(32.0, 30.0)):
+    """a picture (before its outline) turned about p, with p put on q (nearest neighbour). deg > 0 is a BACKFLIP: the head goes back (to the left) and the feet come up in front of him"""
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a); out = newgrid()
+    for y in range(H):
+        for x in range(W):
+            dx, dy = x + .5 - q[0], y + .5 - q[1]; sx, sy = int(math.floor(dx * c - dy * s + p[0])), int(math.floor(dx * s + dy * c + p[1]))
+            if 0 <= sx < W and 0 <= sy < H and g[sy][sx]: out[y][x] = g[sy][sx]
+    return out
+def rot_pt(x, y, deg, p=(34.0, 33.0), q=(32.0, 30.0)):      # (where a point of the upright picture ends up after rotate)
+    a = math.radians(deg); dx, dy = x - p[0], y - p[1]
+    return q[0] + dx * math.cos(a) + dy * math.sin(a), q[1] - dx * math.sin(a) + dy * math.cos(a)
+def bk(i):
+    """the BICYCLE KICK: a backflip. load, leap (30 degrees), the legs stretch out (75), the KICK (115: the feet are up in front of him, a flash at the boot), on over the top (165), tucked (222, 295), reaching for the floor (345)"""
+    th = (0, 30, 75, 115, 165, 222, 295, 345)[i]
+    P = (((39.6, 55, 0), (28.8, 55, 0), (-40, -15), (-30, -5), 2.5, 6), ((38.0, 49.0, 0), (31.0, 50.0, 0), (55, 150), (40, 140), 1.0, 0), ((36.0, 55.2, 0), (31.5, 55.2, 0), (80, 160), (60, 150), 0.5, 0),
+         ((36.5, 55.4, 0), (31.0, 55.4, 0), (100, 150), (70, 140), 0.0, 0), ((36.5, 55.4, 0), (31.0, 55.4, 0), (60, 120), (40, 100), 0.0, 0), ((39.5, 46.0, 0), (32.0, 47.0, 0), (70, 120), (50, 110), 0.5, 0),
+         ((41.0, 44.0, 0), (33.0, 45.0, 0), (50, 100), (40, 90), 1.0, 0), ((39.6, 52.0, -2), (29.0, 53.0, 0), (30, 90), (15, 80), 1.0, 0))[i]
+    g = frame(P[5], 0, P[0], P[1], P[2], P[3], P[4], 0, ol=False)
+    if th: g = rotate(g, th)
+    if i in (2, 3, 4):      # (the yellow flash of the kick at the boot)
+        fx, fy = rot_pt(36.5, 55.4, th); bz_burst(g, round(fx) + 2, round(fy) - 1, (5, 11, 6)[i - 2])
+    outline(g)
+    return g
+def fu(i):
+    """the AIR FLURRY: hanging in the air, legs tucked, the fists going so fast that there are ghost fists and speed lines in front of him and rods behind"""
+    right = i % 2 == 0; hi = i >= 2; ar = (84 + 4 * hi, 92 + 8 * hi); lean = 4.0
+    na, fa = (ar, (22, 125)) if right else ((24, 120), ar)
+    g = frame(0, 0, (41.5, 45.5, 0), (33.5, 46.5, 0), na, fa, lean, 1)
+    sx, sy = 33.8 + 1 + lean * (33 - 15.5) / 31 - (0 if right else 2.4), 15.5; hx, hy, ex, ey = hand_point(sx, sy, *ar); hx, hy = round(hx), round(hy)
+    for k in range(4):      # (ghost fists: lighter red balls at other heights, in front)
+        gx, gy = hx + 3 + (k * 5 + i * 3) % 9, hy + (k - 2) * 4 + (i % 2) * 2
+        m = ell(gx, gy, 2.4, 2.1)
+        for (x, y) in m:      # (a light red ball with a yellow edge: a fist that was there a moment ago)
+            if 0 <= x < W and 0 <= y < H and g[y][x] in (None, OUT): g[y][x] = YEL if any((x + dx, y + dy) not in m for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) else P['red'][1]
+    for k, dy in enumerate((-9, -6, -3, 3, 6, 9)): trail(g, hx + 15 - (k % 2) * 2, hy + dy + (i % 2), 7 + (k + i) % 3 * 2, YEL if k % 2 == 0 else YEL_L)
+    rods_dense(g, 3 + i, 0.55)
+    return g
+def sl(i):
+    """SLIDING BACK after the BLITZ: he faces the way he ran but slides backward, leaning back, the feet skidding along the floor in front of him, arms out"""
+    P = ((-5.0, 4, (48.0, 55, -3), (35.0, 55, -2), (45, 70), (20, 50)), (-3.5, 3, (45.0, 55, -2), (33.0, 55, -1), (35, 60), (10, 40)), (-1.0, 1, (41.0, 55, 0), (30.0, 55, 0), GUARD[0], GUARD[1]))[i]
+    return frame(P[1], 0, P[2], P[3], P[4], P[5], P[0], 0)
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -393,7 +439,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)] + [bk(i) for i in range(BK_N)] + [fu(i) for i in range(FU_N)] + [sl(i) for i in range(SL_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
