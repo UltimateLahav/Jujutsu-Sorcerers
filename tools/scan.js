@@ -425,11 +425,11 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cwk.length === 8 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.jump, g.cr, g.ci, g.cwk, g.cj, g.jc, g.df).every(c => c.width === 64 && c.height === 64) && g.st.cw === 18 && g.st.jh === 22 && g.st.jt === 713 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.df.length === 6 && g.db.length === 0 && new Set(g.df.map(c => c.toDataURL())).size === 6 && g.st.fw === 168 && g.st.bk === 114 && g.st.dfw === 150 && g.st.dtm === 250, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cwk.length === 8 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.jump, g.cr, g.ci, g.cwk, g.cj, g.jc, g.df).every(c => c.width === 64 && c.height === 64) && g.bz && g.bz.run.length === 4 && g.bz.punch.length === 4 && g.bz.pass.length === 2 && g.bz.land.length === 3 && [].concat(g.bz.run, g.bz.punch, g.bz.pass, g.bz.land).every(c => c.width === 64 && c.height === 64) && new Set(g.bz.run.concat(g.bz.punch, g.bz.pass, g.bz.land).map(c => c.toDataURL())).size === 13 && g.st.cw === 18 && g.st.jh === 22 && g.st.jt === 713 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.df.length === 6 && g.db.length === 0 && new Set(g.df.map(c => c.toDataURL())).size === 6 && g.st.fw === 168 && g.st.bk === 114 && g.st.dfw === 150 && g.st.dtm === 250, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && ['dom', 'ce', 'fat', 'lap', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK AND DASH BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && ['dom', 'ce', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK, DASH AND BLUE (BLITZ) BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === 'NOT AS ENEMY' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
   let did = 0; const x0 = wx;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
@@ -495,8 +495,32 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
     scT(lc && stance === 'crouch', label + ': HE DID NOT LAND INTO A CROUCH', 'LANDING PICTURES ' + lc + ', STANCE ' + stance);
     if (!(await tap('KeyS', 40))) return false; scT(stance === 'stand', label + ': HE COULD NOT STAND UP AFTER THE CROUCH LANDING', 'STANCE ' + stance);
     d.x = wx + 200; d.vx = 0; TR.xHold = d.x; }
+  // v1.290 BLITZ (the BLUE button, key L): 0.4 s to the enemy, the punch at 0.4 - 0.5 s (12 HP), 0.5 - 0.6 s to behind him; nothing touches him meanwhile; a 3 s cooldown
+  { if (!(await clear())) return false; d.hp = d.max = 1000; d.x = wx + 150; d.vx = 0; d.stunUntil = 0; TR.xHold = d.x; hurtAt = -1; hits.n = 0;
+    scT($('lapl').textContent === 'BLITZ', label + ': THE BLUE BUTTON DOES NOT SAY BLITZ', $('lapl').textContent);
+    const hp0 = d.hp; let t0 = -1, tHit = -1, tEnd = -1, rodsMax = 0, behind = null, safe = true, gapAt400 = null, hitSafe = false; const es = [];
+    scKey('KeyL', true);
+    const ranB = await scFrames(30, i => { if (i === 1) scKey('KeyL', false); const now = pnow();
+      if (flB && t0 < 0) t0 = flB.t0; if (t0 >= 0 && tHit < 0 && d.hp < hp0) tHit = now - t0;
+      if (flB) { const e = now - t0; es.push(Math.round(e)); if (e > 150 && e < 350 && !hitSafe) { hitSafe = true; hurtAt = -1; gojoHit(0, now); if (hurtAt >= 0) safe = false; } if (e >= 405 && e < 500 && gapAt400 === null) gapAt400 = d.x - wx; }
+      rodsMax = Math.max(rodsMax, flRods.length); if (t0 >= 0 && !flB && tEnd < 0) { tEnd = now - t0; behind = wx - d.x; } });
+    scKey('KeyL', false); if (!ranB) return false;
+    scT(t0 >= 0, label + ': THE BLUE BUTTON DID NOT START THE BLITZ', 'T0 ' + t0);
+    scT(hp0 - d.hp === 12, label + ': THE BLITZ PUNCH DID NOT TAKE 12 HP', 'TOOK ' + (hp0 - d.hp));
+    scT(tHit >= 400 && tHit <= 500, label + ': THE PUNCH LANDED OUTSIDE 0.4 - 0.5 S OF THE MOVE', 'AT ' + tHit);
+    scT(tEnd >= 595 && tEnd <= 700, label + ': THE BLITZ DID NOT TAKE ABOUT 0.6 S', 'ENDED AT ' + tEnd);
+    scT(gapAt400 !== null && gapAt400 > 15 && gapAt400 < 38, label + ': HE WAS NOT STANDING AT THE ENEMY FOR THE PUNCH (AFTER 0.4 S)', 'GAP ' + gapAt400 + ', E ' + es.join());
+    scT(behind !== null && behind >= 20, label + ': HE DID NOT END BEHIND THE ENEMY', 'BEHIND BY ' + behind);
+    scT(safe, label + ': A BLOW OF THE ENEMY TOUCHED HIM DURING THE BLITZ', '');
+    scT(rodsMax >= 20, label + ': THE BLITZ DID NOT FILL THE AIR WITH LIGHTNING RODS', 'RODS ' + rodsMax);
+    if (!(await scFrames(12))) return false; scT(d.x - wx > 10, label + ': AFTER THE BLITZ THE FIGHT WAS NOT TURNED SO THAT HE FACES THE ENEMY AGAIN', 'GAP ' + (d.x - wx));
+    // the cooldown: a press 1 s after the start does nothing, one after 3 s starts it again
+    d.x = wx + 150; d.vx = 0; d.stunUntil = 0; TR.xHold = d.x; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!flB, label + ': THE BLITZ STARTED AGAIN IN ITS COOLDOWN', '');
+    if (!(await scFrames(60))) return false; d.x = wx + 150; d.vx = 0; d.stunUntil = 0; TR.xHold = d.x; hurtAt = -1; const hp1 = d.hp; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!!flB, label + ': THE BLITZ DID NOT WORK AGAIN AFTER THE COOLDOWN', '');
+    if (!(await scFrames(30))) return false; scT(hp1 - d.hp === 12 && !flB, label + ': THE SECOND BLITZ DID NOT HIT (OR DID NOT END)', 'TOOK ' + (hp1 - d.hp));
+    d.x = wx + 200; d.vx = 0; TR.xHold = d.x; d.stunUntil = 0; if (!(await scFrames(10))) return false; }
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
-  const keys = ['KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but the ones he has (B block, J attack, K dash, Space jump, S / C crouch): tested above and below)
+  const keys = ['KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but the ones he has (B block, J attack, K dash, L blitz, Space jump, S / C crouch): tested above and below)
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);

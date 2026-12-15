@@ -300,13 +300,22 @@ def upper(i):
 
 # ---------------- v1.288 THE DASH: a sprint far forward, arms swept back, yellow lightning rods behind him
 DS_N = 6
-def dash(i):
+def rods_dense(g, i, fade=1.0):
+    """v1.290 BLITZ: his whole back is filled with yellow lightning rods: nine zig-zag bolts (a different set every picture) and six straight rods from the top of his head to his heels"""
+    n = max(2, round(9 * fade))
+    for k in range(n):
+        y = 8 + k * 5 + ((i * 7 + k * 3) % 5) - 2; bolt(g, 22 - (i + k) % 4 * 2, y, 180, 14 + (i * 3 + k * 5) % 6, (i + k) % 2, 18)
+    for k, y in enumerate((14, 21, 30, 38, 46, 52)[:max(1, round(6 * fade))]):
+        y += ((i * 5 + k * 3) % 5) - 2; x1 = 21 - (i + k) % 3 * 2; line(g, x1 - 12 - (i + 2 * k) % 5, y, x1, y, YEL_L if k % 2 else YEL); line(g, x1 - 9, y + 1, x1 - 2, y + 1, YEL_D)
+
+def dash(i, dense=False):
     """six pictures spread over the dash: the start (crouched, both feet down) and a flying stride that changes legs every picture; yellow rods trail behind"""
     lean = (4.0, 7.0, 7.4, 7.0, 7.4, 7.0)[i]; by = (4, 4, 3, 4, 3, 4)[i]; tx = (0, 2, 3, 2, 3, 2)[i]
     legs = (((40.0, 55, 0), (27.0, 55, 2)), ((49.0, 47.0, 0), (19.0, 53.5, 3)), ((36.0, 50.5, 0), (31.0, 51.5, 2)), ((21.0, 53.0, 3), (47.0, 46.0, 0)), ((49.0, 47.0, 0), (19.0, 53.5, 3)), ((21.0, 53.0, 3), (47.0, 46.0, 0)))[i]
     na, fa = (((-30, -5), (-62, -38)), ((-48, -20), (-70, -52)), ((-55, -30), (-66, -45)), ((-70, -50), (-52, -28)), ((-62, -38), (-70, -52)), ((-70, -50), (-58, -34)))[i]
     g = frame(by, 0, legs[0], legs[1], na, fa, lean, tx)
-    if i > 0:      # (yellow lightning rods behind him: two zig-zag bolts and three straight rods, a different set every picture)
+    if i > 0 and dense: rods_dense(g, i)
+    elif i > 0:      # (yellow lightning rods behind him: two zig-zag bolts and three straight rods, a different set every picture)
         for k, y in enumerate((17, 28, 41)):
             y += ((i * 5 + k * 7) % 7) - 3; bolt(g, 21 - (i + k) % 3 * 2, y, 180, 15 + (i * 3 + k) % 4, (i + k) % 2, 20)
         for k, y in enumerate((22, 35)):
@@ -343,6 +352,38 @@ def fcj(i):      # the crouch jump spring: from the crouch the legs drive, the a
 def fjc(i):      # the landing into a crouch: from the touch-down the knees give way into the crouch idle
     return frame((3, 6, 8, CROUCH_BY, CROUCH_BY)[i], 0, (39.6, 55, 0), (28.8, 55, 0), ((24, 100), (26, 106), (28, 110), CARM[0], CARM[0])[i], ((14, 92), (12, 120), (11, 135), CARM[1], CARM[1])[i], (1.0, 2.2, 3.2, 3.8, 4.0)[i], 0)
 
+# ---------------- v1.290 BLITZ: the run-up (4 pictures, dense rods), the punch to the face (4), the zip past the enemy (2), the landing behind him (3)
+BZR_N, BZP_N, BZS_N, BZL_N = 4, 4, 2, 3
+def bz_burst(g, x, y, r):      # (the flash of the punch: eight spokes round the fist and a bright core)
+    for k in range(8):
+        a = math.radians(k * 45 + 22); L = r if k % 2 == 0 else r * 0.62
+        line(g, round(x + math.cos(a) * 2), round(y + math.sin(a) * 2), round(x + math.cos(a) * L), round(y + math.sin(a) * L), YEL_L if k % 2 == 0 else YEL, over=True)
+    for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+        if 0 <= round(x) + dx < W and 0 <= round(y) + dy < H: g[round(y) + dy][round(x) + dx] = '#ffffff' if abs(dx) + abs(dy) < 2 else YEL_L
+def bz_run(i):      # (a sprint, leaning well forward, the arms swept back, the back full of rods)
+    return dash(1 + i, dense=True)
+def bz_punch(i):
+    ar = ((98, 108), (105, 115), (106, 116), (96, 106))[i]; lean = (8.0, 8.6, 8.8, 8.2)[i]; tx = (4, 5, 5, 4)[i]; by = 3
+    g = frame(by, 0, (47.0, 54.5, 0), (17.0, 55, 3), ar, (-40, -20), lean, tx)
+    sx, sy = 33.8 + tx + lean * (33 - 15.5) / 31, 15.5 + by; hx, hy, ex, ey = hand_point(sx, sy, *ar); hx, hy = round(hx), round(hy)
+    rods_dense(g, 1 + i, 1.0)
+    if i == 1: bz_burst(g, hx + 3, hy, 9)
+    elif i == 2: bz_burst(g, hx + 3, hy, 12)
+    elif i == 3: bz_burst(g, hx + 3, hy, 6)
+    return g
+def bz_pass(i):      # (zipping past him: stretched out, streaks across the body)
+    g = frame(5, 0, ((49.0, 47.5, 0), (21.0, 53.0, 3))[i][0:3] if False else ((49.0, 47.5, 0), (21.0, 53.0, 3))[i], ((19.0, 53.5, 3), (47.0, 46.5, 0))[i], (-75, -55), (-62, -40), 9.4, 4)
+    rods_dense(g, 5 + i, 1.0)
+    for k, y in enumerate((19, 27, 35)): line(g, 14 + (i + k) % 3 * 3, y, 44 + (i * k) % 4, y, YEL_L if (k + i) % 2 else YEL, over=True)
+    return g
+def bz_land(i):      # (the braking behind him: skidding, arms out, then the ready stance)
+    by, lean = (5, 6, 4)[i], (-1.0, 0.5, 1.5)[i]
+    legs = (((46.0, 55, 0), (20.0, 55, 0)), ((43.0, 55, 0), (23.0, 55, 0)), ((39.6, 55, 0), (28.8, 55, 0)))[i]
+    arms = (((60, 100), (-30, -10)), ((40, 80), (-20, 10)), (GUARD[0], GUARD[1]))[i]
+    g = frame(by, 0, legs[0], legs[1], arms[0], arms[1], lean, 0)
+    if i < 2: rods_dense(g, 9 + i, (0.6, 0.35)[i])
+    return g
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -352,7 +393,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
