@@ -399,6 +399,16 @@ def rotate(g, deg, p=(34.0, 33.0), q=(32.0, 30.0)):
 def rot_pt(x, y, deg, p=(34.0, 33.0), q=(32.0, 30.0)):      # (where a point of the upright picture ends up after rotate)
     a = math.radians(deg); dx, dy = x - p[0], y - p[1]
     return q[0] + dx * math.cos(a) + dy * math.sin(a), q[1] - dx * math.sin(a) + dy * math.cos(a)
+def heal(g):
+    """tidy a turned picture: fill the 1 px holes the turning leaves (a hole with three filled neighbours takes their commonest colour) and drop the loose specks"""
+    out = [row[:] for row in g]
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            nb = [g[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if g[y + dy][x + dx]]
+            if g[y][x] is None:
+                if len(nb) >= 3: out[y][x] = max(set(nb), key=nb.count)
+            elif not nb: out[y][x] = None
+    return out
 def bk(i):
     """the BICYCLE KICK: a backflip. load, leap (30 degrees), the legs stretch out (75), the KICK (115: the feet are up in front of him, a flash at the boot), on over the top (165), tucked (222, 295), reaching for the floor (345)"""
     th = (0, 30, 75, 115, 165, 222, 295, 345)[i]
@@ -406,7 +416,7 @@ def bk(i):
          ((36.5, 55.4, 0), (31.0, 55.4, 0), (100, 150), (70, 140), 0.0, 0), ((36.5, 55.4, 0), (31.0, 55.4, 0), (60, 120), (40, 100), 0.0, 0), ((39.5, 46.0, 0), (32.0, 47.0, 0), (70, 120), (50, 110), 0.5, 0),
          ((41.0, 44.0, 0), (33.0, 45.0, 0), (50, 100), (40, 90), 1.0, 0), ((39.6, 52.0, -2), (29.0, 53.0, 0), (30, 90), (15, 80), 1.0, 0))[i]
     g = frame(P[5], 0, P[0], P[1], P[2], P[3], P[4], 0, ol=False)
-    if th: g = rotate(g, th)
+    if th: g = heal(rotate(g, th))
     if i in (2, 3, 4):      # (the yellow flash of the kick at the boot)
         fx, fy = rot_pt(36.5, 55.4, th); bz_burst(g, round(fx) + 2, round(fy) - 1, (5, 11, 6)[i - 2])
     outline(g)
@@ -430,6 +440,45 @@ def sl(i):
     P = ((-5.0, 4, (48.0, 55, -3), (35.0, 55, -2), (45, 70), (20, 50)), (-3.5, 3, (45.0, 55, -2), (33.0, 55, -1), (35, 60), (10, 40)), (-1.0, 1, (41.0, 55, 0), (30.0, 55, 0), GUARD[0], GUARD[1]))[i]
     return frame(P[1], 0, P[2], P[3], P[4], P[5], P[0], 0)
 
+# ---------------- v1.292 SLIDE KICK (forward + BLUE on the ground: 8 pictures) and AIR KICK (forward + BLUE in the air: 4 pictures)
+SK_N, AK_N = 8, 4
+def turned(i, th, q, near, far, na, fa, by=0, lean=0.0, kick=True):      # (an upright pose turned about his hips by th degrees, the hips put on q)
+    g = frame(by, 0, near, far, na, fa, lean, 0, kick=kick, ol=False)
+    return heal(rotate(g, th, q=q)) if th else g
+def sk(i):
+    """the SLIDE KICK: he drops (0), leans back (1), slides on his back and hip with the near leg stretched out in front, the sole forward (2), the kick lands (3, a flash at the boot), the slide slows (4), he rises (5, 6) and is ready again (7)"""
+    near = ((45.0, 49.0, 0), (38.5, 55.0, 0), (36.5, 55.4, 0), (36.5, 55.4, 0), (36.5, 55.4, 0), (39.0, 51.0, 0), (39.6, 55, 0), (39.6, 55, 0))[i]
+    far = ((30.0, 53.0, 0), (31.0, 50.0, 0), (30.5, 48.0, 0), (30.5, 48.0, 0), (31.0, 49.5, 0), (30.0, 50.0, 0), (28.8, 55, 0), (28.8, 55, 0))[i]
+    na = ((-50, -30), (-60, -45), (-62, -48), (-62, -48), (-48, -32), (20, 60), (24, 100), GUARD[0])[i]
+    fa = ((80, 120), (45, 65), (50, 72), (52, 75), (45, 62), (60, 90), (8, 140), GUARD[1])[i]
+    th = (24, 50, 68, 70, 62, 34, 10, 0)[i]; q = ((33, 40), (33, 47), (33, 52), (33, 52), (33, 51), (33, 42), (33, 34), None)[i]; by = (6, 3, 0, 0, 0, 0, 7, 3)[i]
+    if i == 7: return frame(by, 0, near, far, na, fa, 2.0, 0)
+    g = turned(i, th, q, near, far, na, fa, by=by, lean=0.0, kick=i < 5)
+    if i in (1, 2, 3, 4):      # (yellow speed lines along the floor behind him and a few rods)
+        for k, y in enumerate((44, 49, 54, 58)): trail(g, 22 - (k * 2 + i) % 5, y + (i % 2), 9 + (k * 3 + i * 2) % 7, YEL if (k + i) % 2 == 0 else YEL_L)
+        if i >= 2: bolt(g, 9, 44, 180, 11, i, 18); bolt(g, 11, 56, 180, 9, i + 1, 18)
+    if i == 3:
+        fx, fy = rot_pt(36.5, 55.4, th, q=q); bz_burst(g, round(fx) + 2, round(fy) - 1, 10)
+    outline(g)
+    return g
+def ak(i):
+    """the AIR KICK: the knee is up (0), then he shoots forward and down with the near leg straight out in front and the body leaning back (1), the boot hits (2, 3: a big flash), the yellow lines trail behind him along the way he came"""
+    near = ((38.5, 46.5, 0), (36.5, 55.4, 0), (36.5, 55.4, 0), (36.5, 55.4, 0))[i]
+    far = ((31.0, 48.0, 0), (31.5, 48.5, 0), (31.0, 50.0, 0), (31.0, 50.0, 0))[i]
+    na = (GUARD[0], (-30, -10), (-50, -30), (-52, -32))[i]; fa = (GUARD[1], (80, 100), (-30, -10), (-32, -12))[i]
+    th = (14, 48, 62, 65)[i]
+    g = turned(i, th, (33, 32), near, far, na, fa, kick=True)
+    if i >= 1:      # (speed lines trailing up and back, along the line of the dive)
+        a = math.radians(-28)
+        for k, (x0, y0) in enumerate(((14, 10), (9, 17), (19, 5), (6, 25), (22, 14))):
+            L = 10 + (k * 3 + i * 2) % 8; line(g, x0, y0, round(x0 + math.cos(a + math.pi) * 0) , y0, YEL, False)
+            line(g, x0, y0, x0 + L, y0 + round(L * 0.53), YEL if k % 2 == 0 else YEL_L)
+        bolt(g, 12, 22, 210, 12, i, 16); bolt(g, 18, 12, 215, 11, i + 1, 16)
+    if i in (2, 3):
+        fx, fy = rot_pt(36.5, 55.4, th, q=(33, 32)); bz_burst(g, round(fx) + 2, round(fy) - 1, (12, 9)[i - 2])
+    outline(g)
+    return g
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -439,7 +488,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)] + [bk(i) for i in range(BK_N)] + [fu(i) for i in range(FU_N)] + [sl(i) for i in range(SL_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)] + [bk(i) for i in range(BK_N)] + [fu(i) for i in range(FU_N)] + [sl(i) for i in range(SL_N)] + [sk(i) for i in range(SK_N)] + [ak(i) for i in range(AK_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
