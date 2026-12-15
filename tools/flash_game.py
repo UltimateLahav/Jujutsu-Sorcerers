@@ -313,6 +313,36 @@ def dash(i):
             y += ((i * 3 + k * 5) % 5) - 2; x1 = 19 - (i + k) % 2 * 3; line(g, x1 - 10 - (i + k) % 3, y, x1, y, YEL_L if k else YEL); line(g, x1 - 8, y + 1, x1 - 2, y + 1, YEL_D)
     return g
 
+# ---------------- v1.289 JUMP, CROUCH, CROUCH WALK, CROUCH JUMP (the spring) and JUMP TO CROUCH (the landing)
+JP_N, CR_N, CI_N, CW_N, CJ_N, JC_N = 12, 5, 12, 8, 5, 5
+CROUCH_BY = 9      # (how far the hips are down in a full crouch)
+CARM = ((28, 112), (10, 142))      # (the fists of the crouch guard)
+def fjump(i):
+    """twelve pictures spread over the whole jump (the game lifts him; these are his poses): the load, the push-off, the rise, the tuck at the top, the fall, the touch-down and the knees taking it"""
+    P = ((4, 1.0, (39.6, 55, 0), (28.8, 55, 0), (-20, 40), (-30, 30)), (0, 2.0, (38.0, 55, 2), (30.0, 55, 3), (55, 120), (40, 100)), (0, 2.0, (38.5, 52.5, 0), (30.5, 53.5, 1), (60, 150), (45, 130)),
+         (0, 1.6, (40.0, 49.0, 0), (32.0, 50.0, 0), (65, 160), (50, 140)), (0, 1.2, (41.0, 46.5, 0), (33.0, 47.5, 0), (60, 155), (50, 145)), (0, 0.8, (41.0, 45.0, 0), (33.0, 46.0, 0), (50, 140), (45, 135)),
+         (0, 0.8, (41.0, 45.0, 0), (33.0, 46.0, 0), (45, 130), (40, 125)), (0, 1.0, (40.0, 47.0, 0), (32.0, 48.0, 0), (40, 120), (35, 110)), (0, 1.4, (39.5, 50.5, 0), (30.0, 51.5, 0), (45, 115), (30, 100)),
+         (0, 1.6, (39.6, 53.5, -2), (29.0, 54.5, 0), (50, 100), (25, 90)), (3, 1.0, (39.6, 55, 0), (28.8, 55, 0), (25, 100), (15, 90)), (4, 0.6, (39.6, 55, 0), (28.8, 55, 0), (20, 100), (10, 95)))[i]
+    return frame(P[0], 0, P[2], P[3], P[4], P[5], P[1], 0)
+def fcr(i):      # standing -> crouch (5 pictures; the same backwards stands him up)
+    return frame((2, 4, 6, 8, CROUCH_BY)[i], 0, (39.6, 55, 0), (28.8, 55, 0), (20 + 2 * i, 118 - 2 * i), (6, 146 - i), (0.6, 1.4, 2.4, 3.4, 4.0)[i], 0)
+def fci(i):      # the crouch idle: a loop of 12, he breathes (the hips rise and fall a pixel) and the fists float
+    T = 2 * math.pi; ph = i / CI_N; by = CROUCH_BY + round(math.sin(T * ph)); sw = math.sin(T * ph + 0.6)
+    return frame(by, 0, (39.6 + 0.4 * math.sin(T * ph), 55, 0), (28.8, 55, 0), (CARM[0][0] + 3 * sw, CARM[0][1] + 4 * sw), (CARM[1][0] + 2 * sw, CARM[1][1] + 4 * math.sin(T * ph + 1.6)), 4.0 + 0.3 * sw, 0)
+def fcw(i, N=CW_N, S=8.6):      # the crouch walk: low, a short stride, the hips hardly bob
+    ph = i / N; cx = 34.2; T = 2 * math.pi
+    def foot(p):
+        p %= 1.0
+        if p < 0.5: return (cx + 3 + S / 2 - S * (p / 0.5), 55, 0)
+        u = (p - 0.5) / 0.5; return (cx + 3 - S / 2 + S * smooth(u), 55 - 3.2 * math.sin(math.pi * u) ** 0.85, 0)
+    n, f = foot(ph), foot(ph + 0.5); by = CROUCH_BY + round(0.8 * math.cos(T * 2 * ph)); sw = math.sin(T * ph)
+    return frame(by, 0, n, f, (CARM[0][0] - 6 * sw, CARM[0][1] - 4 * sw), (CARM[1][0] + 6 * sw, CARM[1][1] + 4 * sw), 4.0, 0)
+def fcj(i):      # the crouch jump spring: from the crouch the legs drive, the arms swing up and he is stretched out
+    ar = (((10, 100), (4, 130)), ((40, 130), (20, 135)), ((60, 155), (40, 150)), ((65, 165), (50, 155)), ((60, 155), (45, 145)))[i]
+    return frame((8, 5, 2, 0, 0)[i], 0, ((39.6, 55, 0), (39.6, 55, 1), (38.5, 55, 3), (38.0, 54.5, 3), (38.5, 52.5, 0))[i], ((28.8, 55, 0), (29.5, 55, 1), (30.0, 55, 3), (30.0, 54.5, 3), (30.5, 53.5, 1))[i], ar[0], ar[1], (3.5, 2.5, 1.5, 1.0, 1.0)[i], 0)
+def fjc(i):      # the landing into a crouch: from the touch-down the knees give way into the crouch idle
+    return frame((3, 6, 8, CROUCH_BY, CROUCH_BY)[i], 0, (39.6, 55, 0), (28.8, 55, 0), ((24, 100), (26, 106), (28, 110), CARM[0], CARM[0])[i], ((14, 92), (12, 120), (11, 135), CARM[1], CARM[1])[i], (1.0, 2.2, 3.2, 3.8, 4.0)[i], 0)
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -322,7 +352,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:

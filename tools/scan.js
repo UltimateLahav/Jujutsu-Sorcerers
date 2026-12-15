@@ -425,7 +425,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   if (!(await scIntro())) { show('title'); return false; }
   const g = CU_GAME[8], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   const all = g ? [].concat(g.frames, g.walk) : [], low = c => { const a = c.getContext('2d').getImageData(0, 0, 64, 64).data; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (a[(y * 64 + x) * 4 + 3] > 0) return y; return -1; };
-  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.cr.length === 0 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.df.length === 6 && g.db.length === 0 && new Set(g.df.map(c => c.toDataURL())).size === 6 && g.st.fw === 168 && g.st.bk === 114 && g.st.dfw === 150 && g.st.dtm === 250, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
+  scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.flb && g.flb.length === 8 && g.fl === true && [].concat(g.flb).every(c => c.width === 64 && c.height === 64 && low(c) === 62) && new Set(g.flb.map(c => c.toDataURL())).size === 8 && all.every(c => c.width === 64 && c.height === 64) && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cwk.length === 8 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.jump, g.cr, g.ci, g.cwk, g.cj, g.jc, g.df).every(c => c.width === 64 && c.height === 64) && g.st.cw === 18 && g.st.jh === 22 && g.st.jt === 713 && g.atk.length === 5 && g.atk[3].length === 20 && g.ev[3].length === 20 && g.rdy.length === 5 && g.an.join() === 'RIGHT HOOK,LEFT HOOK,KICK,BARRAGE,UPPERCUT' && 1000 / g.set[3].v * g.atk[3].length === 500 && g.hu.length === 0 && g.bl.length === 8 && g.df.length === 6 && g.db.length === 0 && new Set(g.df.map(c => c.toDataURL())).size === 6 && g.st.fw === 168 && g.st.bk === 114 && g.st.dfw === 150 && g.st.dtm === 250, label + ': HIS PICTURES OR HIS NUMBERS ARE WRONG', '');
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
@@ -479,8 +479,24 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
     if (!(await scFrames(30))) return false; const w2 = wx; scKey('KeyK', true); const ranA = await scFrames(8); scKey('KeyK', false); if (!ranA) return false;
     scT(wx - w2 >= 130, label + ': THE DASH DID NOT WORK AGAIN AFTER THE COOLDOWN', 'MOVED ' + (wx - w2).toFixed(1));
     d.x = wx + 200; d.vx = 0; TR.xHold = d.x; if (!(await scFrames(8))) return false; }
+  // v1.289 JUMP, CROUCH, CROUCH WALK, CROUCH JUMP and JUMP TO CROUCH
+  { if (!(await clear())) return false; d.x = wx + 900; d.vx = 0; TR.xHold = d.x;
+    const jump = async cb => { let high = 0, landed = false; const ran = await scFrames(40, i => { if (i === 0) jumpReq = true; if (cb) cb(i); if (gojoLift > high) high = gojoLift; if (i > 6 && cuJumpAt < 0) landed = true; }); return { ran, high, landed }; };
+    const tap = async (key, n) => { scKey(key, true); const ok = await scFrames(2); scKey(key, false); return ok && await scFrames(n); };
+    const J = await jump(); if (!J.ran) return false; scT(J.high >= 10 && J.high <= 30 && J.landed && stance === 'stand', label + ': THE JUMP WAS NOT A JUMP (22 PX HIGH)', 'HIGH ' + J.high + ', LANDED ' + J.landed + ', STANCE ' + stance);
+    if (!(await tap('KeyS', 30))) return false; scT(stance === 'crouch', label + ': S DID NOT CROUCH HIM', 'STANCE ' + stance);
+    const wc = wx; scKey('KeyD', true); const rc = await scFrames(20, () => { if (stance !== 'crouch') did++; }); scKey('KeyD', false); if (!rc) return false;
+    scT(wx - wc > 3 && wx - wc < 0.5 * fwd * 2 && stance === 'crouch', label + ': HE DID NOT CREEP SLOWLY FORWARD WHILE CROUCHED', 'MOVED ' + (wx - wc).toFixed(1) + ' (RUN: ' + (fwd * 2).toFixed(1) + '), STANCE ' + stance);
+    if (!(await tap('KeyS', 30))) return false; scT(stance === 'stand', label + ': A SECOND TAP DID NOT STAND HIM UP', 'STANCE ' + stance);
+    if (!(await tap('KeyS', 30))) return false; scT(stance === 'crouch', label + ': COULD NOT CROUCH FOR THE CROUCH JUMP', 'STANCE ' + stance);
+    let spring = false; const CJ = await jump(() => { if (cuJumpC && cuJumpAt >= 0) spring = true; }); if (!CJ.ran) return false;
+    scT(spring && CJ.high >= 10 && CJ.landed && stance === 'stand', label + ': THE CROUCH JUMP DID NOT SPRING UP', 'SPRING ' + spring + ', HIGH ' + CJ.high + ', LANDED ' + CJ.landed + ', STANCE ' + stance);
+    let lc = false; const lc0 = gbLcAt; const JC = await jump(i => { if (i === 8) scKey('KeyS', true); if (i === 9) scKey('KeyS', false); if (cuJumpAt < 0 && i > 10 && stance === 'crouch' && gbLcAt !== lc0) lc = true; }); if (!JC.ran) return false;
+    scT(lc && stance === 'crouch', label + ': HE DID NOT LAND INTO A CROUCH', 'LANDING PICTURES ' + lc + ', STANCE ' + stance);
+    if (!(await tap('KeyS', 40))) return false; scT(stance === 'stand', label + ': HE COULD NOT STAND UP AFTER THE CROUCH LANDING', 'STANCE ' + stance);
+    d.x = wx + 200; d.vx = 0; TR.xHold = d.x; }
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
-  const keys = ['Space', 'KeyS', 'KeyC', 'KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but B, J and K, the block, attack and dash keys: tested above and below)
+  const keys = ['KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but the ones he has (B block, J attack, K dash, Space jump, S / C crouch): tested above and below)
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);
