@@ -479,6 +479,42 @@ def ak(i):
     outline(g)
     return g
 
+# ---------------- v1.293 HURT: five reactions of 6 - 8 pictures (the game picks one of ten at random, a heavy blow always the knock-down) and the K.O.
+HU_N = {'hu': 6, 'hb': 6, 'hs': 6, 'hf': 8, 'hl': 6}; KO_N = 6
+def hpic(kind, i):
+    """HEAD SNAP (hu: the head and chest jerk back, the arms fly), DOUBLED OVER (hb: a gut punch), STAGGER (hs: he is pushed back a step), KNOCKED DOWN (hf: he falls on his back, lies, and gets up), LEGS BUCKLE (hl)"""
+    GU = (GUARD[0], GUARD[1])
+    if kind == 'hu':
+        lean = (-2.5, -6.5, -7.0, -5.0, -2.5, -0.5)[i]; tx = (-1, -2, -2, -1, 0, 0)[i]; by = (0, 1, 1, 1, 0, 0)[i]
+        na = ((30, 100), (-35, -10), (-45, -20), (-25, 0), (5, 60), GU[0])[i]; fa = ((10, 130), (-20, 40), (-30, 20), (-10, 60), (4, 130), GU[1])[i]
+        g = frame(by, 0, ((39.6, 55, 0), (38.5, 55, 0), (37.5, 55, 0), (38.5, 55, 0), (39.6, 55, 0), (39.6, 55, 0))[i], ((28.8, 55, 0), (27.5, 55, 0), (26.5, 55, 0), (27.8, 55, 0), (28.8, 55, 0), (28.8, 55, 0))[i], na, fa, lean, tx)
+        if i == 0: bz_burst(g, 44, 9, 5)
+        return g
+    if kind == 'hb':
+        lean = (4.0, 8.0, 10.0, 10.0, 6.0, 2.0)[i]; tx = (-1, -2, -2, -2, -1, 0)[i]; by = (1, 4, 6, 6, 3, 0)[i]
+        na = ((25, 110), (30, 120), (32, 125), (32, 125), (28, 115), GU[0])[i]; fa = ((15, 100), (20, 110), (22, 115), (22, 115), (18, 105), GU[1])[i]
+        return frame(by, 0, ((39.6, 55, 0), (38.5, 55, 0), (38.0, 55, 0), (38.0, 55, 0), (38.8, 55, 0), (39.6, 55, 0))[i], ((28.8, 55, 0), (29.5, 55, 0), (30.0, 55, 0), (30.0, 55, 0), (29.2, 55, 0), (28.8, 55, 0))[i], na, fa, lean, tx)
+    if kind == 'hs':
+        lean = (-3.0, -5.0, -4.0, -3.0, -1.0, 0.0)[i]; tx = (-1, -3, -4, -4, -2, 0)[i]
+        nl = ((39.6, 55, 0), (35.0, 52.5, 0), (29.0, 55, 0), (27.0, 55, 0), (30.0, 55, 0), (39.6, 55, 0))[i]; fl = ((28.8, 55, 0), (27.0, 55, 0), (23.0, 55, 0), (22.0, 55, 0), (26.0, 55, 0), (28.8, 55, 0))[i]
+        na = ((50, 110), (70, 120), (65, 115), (55, 110), (30, 115), GU[0])[i]; fa = ((20, 100), (-20, 40), (-10, 50), (0, 70), (10, 120), GU[1])[i]
+        return frame(0, 0, nl, fl, na, fa, lean, tx)
+    if kind == 'hl':
+        lean = (-1.0, 0.0, 1.0, 2.0, 1.0, 0.0)[i]; by = (2, 5, 8, 9, 5, 1)[i]
+        return frame(by, 0, ((41.0, 55, 0), (42.0, 55, 0), (42.5, 55, 0), (42.5, 55, 0), (41.0, 55, 0), (39.6, 55, 0))[i], ((27.5, 55, 0), (26.5, 55, 0), (26.0, 55, 0), (26.0, 55, 0), (27.5, 55, 0), (28.8, 55, 0))[i],
+                     ((40, 80), (35, 75), (30, 70), (30, 70), (25, 90), GU[0])[i], ((20, 60), (15, 55), (10, 50), (10, 50), (10, 80), GU[1])[i], lean, -1 if i in (1, 2, 3) else 0)
+    # knocked down: 0 the blow, 1 - 3 falling back, 4 lying, 5 lying (a bounce), 6 sitting up, 7 on his feet
+    th = (0, 25, 55, 80, 93, 91, 40, 0)[i]; q = (None, (36, 33), (35, 40), (34, 50), (36, 56), (36, 55), (36, 46), None)[i]      # (his head must stay right of column 3: the sheet drops the 3 columns on the left)
+    na = ((30, 100), (-35, -10), (-60, -35), (-70, -50), (-80, -60), (-70, -50), (30, 70), GUARD[0])[i]; fa = ((10, 130), (-20, 40), (-40, 0), (-60, -20), (-70, -40), (-60, -30), (50, 90), GUARD[1])[i]
+    near = ((39.6, 55, 0), (38.0, 55, 0), (37.0, 55, 0), (36.5, 55.2, 0), (36.5, 55.2, 0), (36.5, 55.2, 0), (38.5, 50, 0), (39.6, 55, 0))[i]; far = ((28.8, 55, 0), (30.0, 54, 0), (31.0, 52, 0), (32.0, 52, 0), (33.0, 52, 0), (33.0, 52, 0), (31.0, 48, 0), (28.8, 55, 0))[i]
+    if th == 0: return frame(0 if i == 0 else 6, 0, near, far, na, fa, (-5.0 if i == 0 else 2.0), -1 if i == 0 else 0)
+    g = turned(i, th, q, near, far, na, fa, kick=False); outline(g)
+    return g
+def ko(i):      # (the K.O.: the falling pictures of the knock-down, then he lies there)
+    g = hpic('hf', (1, 2, 3, 4, 5, 4)[i])
+    return g
+HU_ORDER = ('hu', 'hb', 'hs', 'hf', 'hl')
+
 def sheet(frames):
     im = Image.new('RGBA', (W * len(frames), H), (0, 0, 0, 0))
     for k, g in enumerate(frames):
@@ -488,7 +524,7 @@ def sheet(frames):
                 if c and 0 <= x - 3 and y + 1 < H: im.putpixel((k * W + x - 3, y + 1), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (int(c[7:9], 16) if len(c) == 9 else 255,))      # (3 columns to the left: his middle on column 32; one row down: his soles on row 62)
     return im
 if __name__ == '__main__':
-    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)] + [bk(i) for i in range(BK_N)] + [fu(i) for i in range(FU_N)] + [sl(i) for i in range(SL_N)] + [sk(i) for i in range(SK_N)] + [ak(i) for i in range(AK_N)]
+    fr = [idle(i) for i in range(16)] + [walk(i) for i in range(10)] + [block(i) for i in range(BL_N)] + [hook(i, False) for i in range(RH_N)] + [hook(i, True) for i in range(LH_N)] + [kick(i) for i in range(KI_N)] + [barrage(i) for i in range(BA_N)] + [upper(i) for i in range(UP_N)] + [dash(i) for i in range(DS_N)] + [fjump(i) for i in range(JP_N)] + [fcr(i) for i in range(CR_N)] + [fci(i) for i in range(CI_N)] + [fcw(i) for i in range(CW_N)] + [fcj(i) for i in range(CJ_N)] + [fjc(i) for i in range(JC_N)] + [bz_run(i) for i in range(BZR_N)] + [bz_punch(i) for i in range(BZP_N)] + [bz_pass(i) for i in range(BZS_N)] + [bz_land(i) for i in range(BZL_N)] + [bk(i) for i in range(BK_N)] + [fu(i) for i in range(FU_N)] + [sl(i) for i in range(SL_N)] + [sk(i) for i in range(SK_N)] + [ak(i) for i in range(AK_N)] + [hpic(k, i) for k in HU_ORDER for i in range(HU_N[k])] + [ko(i) for i in range(KO_N)]
     im = sheet(fr); im.save(sys.argv[1] if len(sys.argv) > 1 else 'flash_sheet.png')
     pv = sys.argv[2] if len(sys.argv) > 2 else None
     if pv:
