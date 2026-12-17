@@ -429,7 +429,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && ['dom', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK, DASH AND BLUE (BLITZ) BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && vis('dom') === 'visible' && ['fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK, DASH, BLUE (BLITZ), MODE AND ULTIMATE BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === '' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
   let did = 0; const x0 = wx;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
@@ -645,8 +645,24 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
     if (!(await scUntil(() => cuJumpAt < 0, 40))) return false; if (!(await scFrames(50))) return false; d.x = wx + 500; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; TR.xHold = d.x; const hp2 = d.hp; jumpReq = true; await scFrames(3); scKey('KeyL', true); await scFrames(2); scKey('KeyL', false);
     scT(!!flB && flB.kind === 'airkick', label + ': THE AIR KICK DID NOT WORK AGAIN AFTER THE COOLDOWN', ''); if (!(await scFrames(14))) return false; scT(d.hp === hp2 && !flB && cuJumpAt < 0 && gojoLift === 0, label + ': AN AIR KICK AT AN ENEMY OUT OF REACH WENT WRONG (NO DAMAGE, THEN LAND)', 'TOOK ' + (hp2 - d.hp) + ', LIFT ' + gojoLift);
     d.x = wx + 200; d.vx = 0; TR.xHold = d.x; d.down = 0; if (!(await scFrames(10))) return false; }
+  // v1.295 THE ULTIMATE (the DOMAIN button, key V): a 3.5 s cutscene, exactly 60 HP in six blows (17 hits), the enemy is thrown away and up and falls at the end with no fall damage, nothing touches him, 30 s wait; an enemy who dies in it is a K.O.
+  { d.ko = -1; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; TR.xHold = d.x; domReadyAt = 0; hits.n = 0; hits.dmg = 0; hits.until = 0; hurtAt = -1; if (!(await scFrames(30))) return false;
+    const hpU = d.hp, x0u = d.x, t0u = pnow(); let maxH = 0, farL = 0, farR = 0, bad = '', endAir = null, endFz = null;
+    scKey('KeyV', true); await scFrames(2); scKey('KeyV', false); scT(!!flB && flB.kind === 'ult' && domReadyAt - pnow() > 25000, label + ': THE ULTIMATE DID NOT START (OR HAD NO 30 S WAIT)', 'FLB ' + (flB && flB.kind) + ', WAIT ' + (domReadyAt - pnow()));
+    if (!(await scFrames(20))) return false; hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt < 0, label + ': THE ENEMY HURT HIM IN THE ULTIMATE', '');
+    if (!(await scFrames(70, () => { if (!flB) { if (endAir === null) { endAir = !!(d.air && d.air.hover); endFz = d.flFrozen; } return; } maxH = Math.max(maxH, d.airH || 0); farL = Math.min(farL, d.x - x0u); farR = Math.max(farR, d.x - x0u); if (!d.flFrozen) bad = 'NOT HELD'; if (!(Math.abs(wx) < 1e5)) bad = 'CAMERA ' + wx; }))) return false;
+    scT(!flB && pnow() - t0u >= 3300 && pnow() - t0u < 6000, label + ': THE ULTIMATE DID NOT END', 'FLB ' + (flB && flB.kind) + ', TOOK ' + (pnow() - t0u));
+    scT(hpU - d.hp === 60 && hits.n >= 17, label + ': THE ULTIMATE DID NOT TAKE EXACTLY 60 HP IN 17 OR MORE HITS', 'TOOK ' + (hpU - d.hp) + ', HITS ' + hits.n);
+    scT(maxH >= 45 && farR - farL >= 150 && bad === '', label + ': THE ENEMY WAS NOT THROWN AWAY AND UP AND HELD', 'HEIGHT ' + maxH + ', LEFT ' + farL + ', RIGHT ' + farR + ' ' + bad);
+    scT(endAir === true && endFz === false, label + ': THE ENEMY WAS NOT LET GO IN THE AIR AT THE END', 'AIR ' + endAir + ', FROZEN ' + endFz);
+    if (!(await scUntil(() => !d.air, 80))) return false; scT(hpU - d.hp === 60, label + ': THE ENEMY TOOK FALL DAMAGE AFTER THE ULTIMATE', 'TOOK ' + (hpU - d.hp));
+    scKey('KeyV', true); await scFrames(2); scKey('KeyV', false); scT(!flB, label + ': THE ULTIMATE STARTED AGAIN DURING ITS WAIT', '');
+    d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; TR.xHold = d.x; domReadyAt = 0; d.hp = 30; if (!(await scFrames(3))) return false;
+    scKey('KeyV', true); await scFrames(2); scKey('KeyV', false); if (!(await scUntil(() => d.ko >= 0 || !flB, 90))) return false; await scFrames(6);
+    scT(d.ko >= 0 && !flB && d.hp <= 0 && Math.abs(wx) < 1e5 && !d.flFrozen, label + ': AN ENEMY WHO DIES IN THE ULTIMATE WAS NOT KNOCKED OUT PROPERLY', 'KO ' + d.ko + ', HP ' + d.hp + ', FLB ' + (flB && flB.kind) + ', WX ' + wx);
+    d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; d.air = null; d.down = 0; d.stunUntil = 0; TR.xHold = d.x; domReadyAt = 0; if (!(await scFrames(20))) return false; }
   // every other button does nothing: the stick up, down, attack, dash, block, the powers
-  const keys = ['KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but the ones he has (B block, J attack, K dash, L blitz, Space jump, S / C crouch): tested above and below)
+  const keys = ['KeyE', 'KeyQ', 'KeyH']; let kp = null; did = 0;      // (every key but the ones he has (B block, J attack, K dash, L blitz, Space jump, S / C crouch): tested above and below)
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);
