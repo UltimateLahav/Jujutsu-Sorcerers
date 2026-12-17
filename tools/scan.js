@@ -381,7 +381,7 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
   const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 3 && g.atk.every(a => a.length === 6) && g.rdy.join() === '0,1,2' && g.an.join() === 'RIGHT HOOK,LEFT JAB,BACKFIST' && g.ev.every(l => l.length === 1 && l[0].d > 0) && g.bl.length === 6 && g.df.length === 8 && g.db.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE HAS A WALK BACK OR A CROUCH WALK)', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && ['dom', 'ce', 'fat', 'lap', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK AND DASH SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && ['dom', 'ce', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK, DASH AND BLUE SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   const x0 = wx; let did = 0;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
@@ -438,7 +438,25 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
     // the DASH: a leap forward, up in the air and back down, 60 px or so
     hurtAt = -1; d.x = wx + 300; TR.xHold = d.x; if (!(await scFrames(20))) return false; const wd = wx; let hd = 0, dashed = false; if (!(await scFrames(30, i => { if (i === 0) dashReq = true; if (cuDash) dashed = true; hd = Math.max(hd, gojoLift); }))) return false;
     scT(dashed && wx - wd > 40 && hd >= 8 && gojoLift === 0, label + ': THE DASH WAS NOT A LEAP FORWARD', 'DASHED ' + dashed + ', MOVED ' + (wx - wd) + ', HIGH ' + hd + ', NOW ' + gojoLift); }
-  const keys = ['KeyL', 'KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;
+  // v1.301 THE SPECIAL (BLUE): RIP BLAST (neutral, 8 + 14), KICK + UPPERCUT (back, 8 + 12), CHARGE (forward, 7 + 7 + 20): each one costs the enemy exactly that, nothing touches him meanwhile, they have cooldowns, and the button names the move
+  { const lab = () => $('lapl').textContent;
+    const sp = async (dirKey, kind, want, name) => {
+      d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.air = null; d.stunUntil = 0; d.down = 0; TR.xHold = d.x; mvc.p = {}; hurtAt = -1; hurtEnd = -1e9; vs.hp = PHP; gbS = null; gbD = null; blkAt = blkEnd = -1; stance = 'stand'; if (!(await scFrames(20))) return false;
+      if (dirKey) scKey(dirKey, true); if (!(await scFrames(4))) return false; const lb = lab(); scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); if (dirKey) scKey(dirKey, false);
+      const k0 = gbS && gbS.kind, t0 = pnow(); let safe = true, high = 0, endAt = 0, bad = ''; const hpS = vs.hp;
+      const ran = await scFrames(80, () => { if (gbSOn()) { gojoHit(0, pnow()); if (vs.hp !== hpS) safe = false; high = Math.max(high, gojoLift); if (!(Math.abs(wx) < 1e5)) bad = 'WX ' + wx; } else if (!endAt) endAt = pnow(); }); if (!ran) return false;
+      const lost = 1000 - d.hp; scT(k0 === kind && lost === want && safe && endAt > 0 && endAt - t0 < 2200 && bad === '', label + ': THE SPECIAL ' + name + ' DID NOT WORK (KIND, ' + want + ' DAMAGE, UNTOUCHABLE, OVER IN UNDER 2.2 S)', 'KIND ' + k0 + ', LOST ' + lost + ', SAFE ' + safe + ', ENDED ' + (endAt ? Math.round(endAt - t0) : 'NEVER') + ' ' + bad);
+      return { lb, high, lost };
+    };
+    let R = await sp(null, 'gbrip', 22, 'RIP BLAST'); if (!R) return false; scT(R.lb === 'RIPBLAST', label + ': THE BLUE BUTTON DID NOT SAY RIP BLAST', R.lb);
+    R = await sp('KeyA', 'gbkick', 20, 'KICK + UPPERCUT'); if (!R) return false; scT(R.lb === 'KICKUPPER' && R.high >= 5, label + ': THE BLUE BUTTON DID NOT SAY KICK UPPER WITH THE STICK BACK, OR THE UPPERCUT HAD NO HOP', R.lb + ' HIGH ' + R.high);
+    R = await sp('KeyD', 'gbcharge', 34, 'CHARGE'); if (!R) return false; scT(R.lb === 'CHARGE', label + ': THE BLUE BUTTON DID NOT SAY CHARGE WITH THE STICK FORWARD', R.lb);
+    // the cooldown: right after a special the same one does not start (and WAIT), and with the enemy too far away nothing starts
+    gbS = null; mvc.p = {}; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.air = null; d.stunUntil = 0; TR.xHold = d.x; if (!(await scFrames(20))) return false; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); if (!(await scUntil(() => !gbS, 80))) return false;
+    scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!gbS, label + ': A SPECIAL STARTED AGAIN IN ITS COOLDOWN', 'S ' + (gbS && gbS.kind));
+    mvc.p = {}; d.x = wx + 300; d.vx = 0; TR.xHold = d.x; if (!(await scFrames(10))) return false; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!gbS, label + ': A SPECIAL STARTED WITH THE ENEMY FAR AWAY', 'S ' + (gbS && gbS.kind));
+    d.hp = d.max = 1000; d.x = wx + 70; TR.xHold = d.x; mvc.p = {}; if (!(await scFrames(20))) return false; }
+  const keys = ['KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED WITH A BUTTON HE DOES NOT HAVE', 'FRAMES ' + did);

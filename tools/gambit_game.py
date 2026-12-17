@@ -209,11 +209,32 @@ FALL = [turned(FALL0, 0, 0, 0), turned(FALL0, 18, 3, 0), turned(FALL0, 42, 11, -
         turned(FALL0, 91, 29, -8), turned(FALL0, 90, 29, -8),                                                    # the fall, the bounce, lying
         turned(FALL0, 70, 22, -4), turned(FALL0, 42, 11, -1), turned(FALL0, 15, 4, 0), moving(CR_DOWN[2], 0, 5)]   # he sits up and gets to his feet (the last: standing up from a crouch)
 KO = [moving(HURT_A[1], 0, 5), turned(FALL0, 22, 4, 0), turned(FALL0, 50, 13, -6), turned(FALL0, 78, 24, -8), turned(FALL0, 91, 29, -8), turned(FALL0, 88, 28, -8), turned(FALL0, 90, 29, -8)]      # he is knocked out: back, over, flat; the last picture stays
-NEW = len(BLOCK) + len(HURT_A) + len(HURT_B) + len(FALL) + len(KO)      # 6 + 5 + 6 + 11 + 7 = 35 pictures after the 83 of the strip
+# ---- v1.301 THE SPECIAL (BLUE): a high KICK and an UPPERCUT (the back special), and the RIP (the neutral special: he tears a scrap off his coat)
+def kick_pose(A, ang, lean, hd=1, T=(41, 23), fe=(33, 22), fh=(37, 20)):
+    """a kick picture: the back leg stands (ankle 58 - hd), the front ankle A is where the kicking foot is (turned `ang`), the fists stay up."""
+    P = punch(T, None, fe, fh, hd=hd, lean=lean, bx=(26, 37), sw=-3.5, coat=1.5)
+    P['front'] = dict(A=A, ang=ang); P['back'] = dict(A=(26.5, 58 - hd), ang=0); return P
+
+
+KICK = [kick_pose((40, 44), 25, -2), kick_pose((45, 34), 15, -4), kick_pose((49, 23), 0, -6), kick_pose((51, 17), -20, -8),            # 0 the knee comes up, 1, 2 the leg extends, 3 IMPACT: the foot at the face
+        kick_pose((51, 18), -20, -8), kick_pose((44, 38), 15, -2)]                                                                           # 4 it stays, 5 back
+UPPER = [punch((37, 35), (36, 29), (33, 24), (36, 21), hd=3, lean=-1, bx=(25, 36), sw=-2),                                              # 0 he coils: the fist low at the hip
+         punch((37, 38), (36, 31), (33, 24), (36, 21), hd=5, lean=-3, bx=(24, 36), sw=-1.5),                                              # 1 the deepest crouch, the fist low behind him
+         punch((42, 30), (38, 27), (33, 24), (36, 21), hd=3, lean=0, bx=(26, 38), sw=-3),                                                 # 2 rising
+         punch((47, 11), (42, 20), (33, 23), (35, 20), hd=1, lean=4, bx=(27, 40), sw=-4),                                                 # 3 IMPACT: the fist up under the chin, the legs straight
+         punch((47, 8), (41, 18), (33, 23), (35, 20), hd=0, lean=5, bx=(27, 40), sw=-4.5),                                                # 4 it carries on up
+         punch((42, 24), (38.5, 23.5), (33, 24), (36, 21), hd=1, lean=2, bx=(27, 38), sw=-3)]                                             # 5 back to the guard
+RIP = [punch((41, 22), (38, 23), (31, 27), (34, 33), hd=2, lean=0, bx=(26, 37), sw=-1.5),                                                 # 0 the far hand goes to the hem of his coat
+       punch((41, 22), (38, 23), (32, 28), (36, 36), hd=2, lean=0, bx=(26, 37), sw=-1),                                                   # 1 it pinches a corner
+       punch((41, 22), (38, 23), (35, 29), (41, 35), hd=2, lean=1, bx=(26, 37), sw=-4.5),                                                 # 2 it pulls: the coat is torn
+       punch((41, 22), (38, 23), (36, 26), (42, 28), hd=2, lean=1, bx=(26, 37), sw=-2.5),                                                 # 3 the scrap in his fingers
+       punch((41, 22), (38, 23), (37, 23), (44, 23), hd=2, lean=2, bx=(26, 37), sw=-2)]                                                   # 4 he holds it up at the height of the enemy's face
+
+NEW = len(BLOCK) + len(HURT_A) + len(HURT_B) + len(FALL) + len(KO) + len(KICK) + len(UPPER) + len(RIP)      # 35 + 6 + 6 + 5 = 52 pictures after the 83 of the strip
 
 
 def new_frames():
-    return ([moving(p, i, 6) for i, p in enumerate(BLOCK)] + [moving(p, i, 5) for i, p in enumerate(HURT_A)] + [moving(p, i, 5) for i, p in enumerate(HURT_B)] + FALL + KO)
+    return ([moving(p, i, 6) for i, p in enumerate(BLOCK)] + [moving(p, i, 5) for i, p in enumerate(HURT_A)] + [moving(p, i, 5) for i, p in enumerate(HURT_B)] + FALL + KO + [moving(p, i, 6) for i, p in enumerate(KICK)] + [moving(p, i, 6) for i, p in enumerate(UPPER)] + [moving(p, i, 5) for i, p in enumerate(RIP)])
 
 
 def sheet(frames, cols, k, path):
