@@ -8,6 +8,7 @@
 // v1.300 The user: "Make 10 different dodge animations and remove from any character a text from about that says what happened". No question round. TEN DODGES (GB_DK), one at random each time, never the same twice in a row: HOP BACK (the jump pictures), BACKFLIP and FRONT FLIP (the tucked jump picture turned all the way round while he hops: gbTurn), DUCK (the crouch pictures down, the crouch idle, up), LIMBO LEAN (his idle picture bent back about his feet), LEAP OVER (the dash pictures, forward, not into the enemy), SKID BACK (the walk pictures backwards, fast, leaning back), PIROUETTE (turned about his own height: gbSpin), BLINK (he fades out, is 46 px back and fades in, a purple burst at both places) and BACK ROLL (the crouch picture turned twice... once, low on the floor). All are made from his existing pictures at run time (no new art); nothing touches him in any of them. The words "DODGE!" and "NO DODGE" are not said any more, and the game's say() now drops the words that tell what happened to a blow (MISS, MISSED, WHIFF, BLOCKED, DODGE!, NO DODGE, PARRY!, GUARD BREAK, IMMUNE) for every fighter (a build patch).
 // v1.301 The user: "now add to his special that he will punch the enemy in the face and then rips his clothes just a tiny piece and then he explodes it on the enemy face, if he walks backwards then gambit will kick the enemy's face and then uppercut them, and if he walks forward then he'll charge forward and then he will punch and kick the enemy as he powers his hand up with purple energy and then punches hard". No question round. The BLUE button (the special) is back for him, like Flash's: the move depends on the stick (flBzDir): RIP BLAST (neutral: he steps in, a jab to the face 8, tears a scrap off the hem of his coat, holds it up glowing, presses it on the face and it EXPLODES 14), KICK + UPPERCUT (walking back: a high kick to the face 8, then an uppercut that throws the enemy up 12), CHARGE (walking forward: he runs in with purple copies behind him, a punch 7, a kick 7, then his hand is charged with purple energy for half a second and a hard punch 20 that throws him back and up). Each is a script (gbS, gbSStep: the picture and where he stands, like Flash's moves): nothing touches him, the buttons are dead, the enemy is held between the blows (pinned + stunned) and cannot block them; they have cooldowns (3 s, 3 s, 4.5 s: MV_CD keys gbrip, gbkick, gbcharge). The effects (the scrap, the glow of the hand, the explosions) are drawn in front of the sprites by gbFront. 17 new pictures (118 - 134 of the strip): the KICK (6), the UPPERCUT (6) and the RIP (5).
 // v1.302 The user (asked, he answered): "Add a new mode called "Cards" which then when used will replace a joystick with all the other moves including block and dash but the mode will still appear, so what the joystick does is control the user's hand which if i put down then I put my hands down but also under the health bar a 10 cards which are poker cards that have a purple aura so how the joystick works is it controls gambit's arm the back layer arm so if i point down for 2 seconds then I will charge up my cards and when I lift the hand out of behind the character then the user will grab 3 cards and if he winds up then he can throw one or if the user clicks on the cards under the health bar then they get a red outline making the cards i chose appear and when i throw or pull the joystick back and then i will swerve it forward then I will throw the cards". CARDS MODE (the MODE button, a free switch): the right-hand buttons (ATTACK, BLOCK, DASH, BLUE ...) are replaced by a second joystick (#ajoy) that moves his far arm, the left stick still walks, jumps and crouches (keys on a desktop: I up, K down, J back, L forward). The pictures are the ones WITHOUT the far arm (65 more pictures, 135 - 199 of the strip, swapped in for the mode) and the arm is drawn by code behind his body wherever the stick puts it (gbArmDraw; where his shoulder is comes from the picture: GB_SH). Stick DOWN (or let go) = the hand rests behind the coat; held there for 2 s it CHARGES: all 10 cards under the health bar are filled and become charged (purple, 10 damage instead of 6). Lifting the hand out of the rest zone with an empty hand GRABS 3 cards (the ones tapped red under the health bar first, else at random). With cards in the hand: pull the stick BACK (wind-up) and swerve it FORWARD within 0.7 s = one card is thrown, its height by the way the stick points as it comes forward; 0.4 s between throws. A card hits for 6 (10 charged), a small purple pop; the enemy can block it. The 10 cards are drawn by gbHud under the health bar (a tap on one with a card in it gives it a red outline: up to 3).
+// v1.303 The user (asked, he answered): "Make the cards aim for the user and also give the user control over the cards so if he threw a card then he moves his hand let's say back then he controls the card and can move it where he wants but the speed never changes, also the card can hit the user, add also if i am in the air and I throw a card then I can grab it to fly around a bit". He chose: the card leaves the hand AIMED AT THE ENEMY; then the arm stick STEERS the LAST card (it turns toward the way the stick points, 8 rad/s, always 300 px/s, 3 s of flight; it starts to obey when the stick has come back to the middle or moved on from where the throw left it; no new card can be thrown while one is steered); a card that reaches him after 0.3 s HURTS HIM like it hurts the enemy (6, 10 charged); a card thrown IN THE AIR that touches him (or any card that touches him while he is in the air) is CAUGHT: he rides it (kind 'gbride' of the scripts: nothing touches him, he is on the card at its speed, steered by the arm stick, 3 s, up to 36 px high), and when the ride ends or the card touches the floor he FALLS (kind 'gbfall'). A ground card that reaches him hurts him.
 // His pictures: 83 of 64 x 64 in one strip: 16 IDLE (a loop of 1.3 s at 12 a second: a breath, the card floats and its edge glows, the sparkles twinkle, the red eye flares and blinks once, the hem of the coat sways), 10 WALK (a loop of 0.6 s at wf a second), 12 JUMP, 5 CROUCH (down), 12 CROUCH IDLE, 5 CROUCH JUMP (the spring), 5 JUMP TO CROUCH (the landing), 3 x 6 PUNCH (right hook, left jab, backfist). His middle is column 32 and his soles are on row 62, like everyone's.
 const GB_WHO = 'cu7', GB_N = 16, GB_WK = 10, GB_JP = 12, GB_CR = 5, GB_CI = 12, GB_CJ = 5, GB_JC = 5, GB_LC = 250, GB_PU = 6, GB_BL = 6, GB_HA = 5, GB_HB = 6, GB_HF = 11, GB_KO = 7, GB_KK = 6, GB_UP = 6, GB_RP = 5, GB_SH = { frames: [0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0], walk: [1, 1, 0, 0, 0, 1, 1, 0, 0, 0], jump: [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], cr: [2, 5, 8, 11, 10], ci: [10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 10, 10], cj: [10, 7, -1, 0, 0], jc: [4, 8, 12, 11, 10] }, GB_HUR = ['a', 'b', 'a', 'b', 'f', 'a', 'b', 'f', 'a', 'b'], GB_PNG = '/*__GB_PNG__*/';
 const GB_SHM = new Map();
@@ -98,7 +99,7 @@ function gbSStep(g, now) {      // customScene (the `sp` of the picture): where 
   const S = gbS; if (!S) return null;
   if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { gbS = null; return null; }
   const d = dummy, e = now - S.t0; S.e = e; if (S.pin !== null) { d.x = S.pin; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 150); }
-  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
+  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
   if (!pic) { gbS = null; return null; } return pic;
 }
 function gbWay(S, e, d, ease) {      // the way in: he moves to his place in front of the enemy in S.A ms; true when he is there (and the enemy is held where he stands)
@@ -146,6 +147,7 @@ function gbChargeStep(g, S, e, d, now) {      // he runs in (purple copies behin
 function gbDisc(X, Y, r, col, a) { if (a <= 0 || r < 1) return; ctx.globalAlpha = a; ctx.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); ctx.fillRect(X - w, Y + y, w * 2, 1); } }
 function gbFront(now, cx) {      // in front of the sprites: the scrap he tore off, the glow of his hand, and the explosions
   if (gbCardsOn()) gbCardsFront(now, cx);
+  if (gbSOn() && gbS.kind === 'gbride') gbRideDraw(now, cx);
   const a0 = ctx.globalAlpha, S = gbSOn() ? gbS : null, ly = gojoLift || 0, hx0 = cx - 32, hy0 = gy - 61 - ly;
   if (S && S.kind === 'gbrip' && S.R0 !== undefined) {      // the scrap: from the hem to the hand, in the fingers, and from the hand to the face
     const e = S.e, T0 = S.R0 + 170, f = u => Math.max(0, Math.min(1, u)); let X = null, Y = 0, gl = 0.5;
@@ -198,10 +200,46 @@ function gbGrab(now) {      // the hand comes out of the rest zone empty: it tak
 function gbCharge(now) {      // 2 s with the hand down: ten cards, all of them charged
   const C = gbCd; C.slots = Array(GB_CARDS).fill(2); C.hand = C.hand.map(() => true); C.flashAt = now; gbRings.push({ t0: now, x: wx, big: true }); snd('cecrackle'); shakeAmp = 1; shakeUntil = now + 120;
 }
-function gbThrow(now, yAvg) {      // a card leaves the hand: straight ahead, up or down by the way the stick pointed as it came forward
-  const C = gbCd, q = C.hand.shift(), phi = Math.max(-1, Math.min(1, yAvg)) * 0.5;
-  C.cards.push({ x: wx + (C.hx - Math.round(VW / 2)), y: C.hy, vx: Math.cos(phi) * 300, vy: Math.sin(phi) * 300, chg: q, t0: now, rot: phi });
-  C.nextAt = now + 400; C.wind = 0; snd('swing', 1);
+function gbThrow(now, yAvg) {      // a card leaves the hand AIMED AT THE ENEMY (without an enemy in front: the way the stick flicked); from now on the arm stick steers it (the last card thrown)
+  const C = gbCd, q = C.hand.shift(), d = dummy, cx = Math.round(VW / 2), x0 = wx + (C.hx - cx); let psi = Math.max(-1, Math.min(1, yAvg)) * 0.5;
+  if (d && d.ko < 0 && d.x - x0 > 6) psi = Math.atan2(gy - 38 - (d.airH || 0) - C.hy, d.x - x0);
+  const c = { x: x0, y: C.hy, psi, chg: q, t0: now, air: cuJumpAt >= 0 && (gojoLift || 0) > 3, armed: false, rx: gbArmX(), ry: gbArmY() };
+  C.cards.push(c); C.ctl = c; C.nextAt = now + 400; C.wind = 0; snd('swing', 1);
+}
+function gbSteer(o, dt, ax, ay) {      // a card (or the card he rides) turns toward the way the stick points: 8 rad/s, its speed never changes; it obeys after the stick has come back to the middle or moved on from where it was at the throw
+  const m = Math.hypot(ax, ay);
+  if (!o.armed) { if (m < 0.35 || Math.hypot(ax - o.rx, ay - o.ry) > 0.35) o.armed = true; return; }
+  if (m < 0.35) return;
+  let df = Math.atan2(ay, ax) - o.psi; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI;
+  const st = 8 * dt; o.psi += Math.max(-st, Math.min(st, df));
+}
+const gbCtlAlive = () => !!gbCd.ctl && gbCd.cards.includes(gbCd.ctl);      // (a card he steers is in the air: no new card until it is gone)
+function gbSelfHit(now, c) {      // a card hits him: 6 (10 charged), like an enemy's blow: his hurt reaction
+  if (!vs || vs.ph !== 'fight' || dom) return; const dm = c.chg ? 10 : 6; hurtK = (Math.random() * 10) | 0; hurtAt = now; cuAtkAt = -1; blkAt = blkEnd = -1; vsHurt(dm, now); say('' + dm, wx, '#ff9a5a', 8, now); snd('hurt', hurtK);
+  gbFx.push({ t0: now, ms: 380, x: c.x, y: Math.round(c.y), big: false, small: true }); shakeAmp = 2; shakeUntil = now + 120;
+}
+function gbCardSelf(now, c) {      // the card reaches him (after 0.3 s): in the air (or thrown in the air) he catches it and rides it, on the ground it hurts him; true when the card is gone
+  if (gbSOn() || gbDOn() || !vs || vs.ph !== 'fight' || (now - c.t0) < 300) return false;
+  const lift = gojoLift || 0; if (Math.abs(c.x - wx) > 9 || c.y < gy - lift - 60 || c.y > gy - lift) return false;
+  if (c.air || cuJumpAt >= 0 || lift > 3) { gbRideStart(now, c); return true; }
+  if (hurtAt >= 0 && now - hurtAt < 500) return false; gbSelfHit(now, c); return true;
+}
+function gbRideStart(now, c) {      // he catches the card: he is on it, at its speed, steered by the arm stick
+  cuJumpAt = -1; cuJumpC = cuLC = false; stance = 'stand'; blkAt = blkEnd = -1; gbCd.ctl = null;
+  gbS = { kind: 'gbride', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: Math.max(0, Math.min(36, Math.round(gy - c.y))), sx: wx, x: c.x, y: Math.min(gy - 2, Math.max(gy - 36, c.y)), psi: c.psi, chg: c.chg, armed: true, rx: 0, ry: 0, last: now, h: 0 };
+  gbRings.push({ t0: now, x: wx, big: true }); snd('dash', 1); snd('cecrackle');
+}
+function gbRideStep(g, S, e, d, now) {      // riding the card: 300 px/s whatever happens, 3 s, the card touching the floor ends it
+  const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000)); S.last = now; gbSteer(S, dt, gbArmX(), gbArmY());
+  S.x += Math.cos(S.psi) * 300 * dt; S.y = Math.max(gy - 36, S.y + Math.sin(S.psi) * 300 * dt); wx = S.x; S.lift = Math.max(0, Math.round(gy - S.y)); S.pin = null;
+  if (now - (S.gl || 0) > 55) { S.gl = now; gbGh.push({ x: wx, lift: S.lift, pic: g.ci[2], t: now }); }
+  if (e > 3000 || S.y >= gy - 3) { S.kind = 'gbfall'; S.h = S.lift; S.vy = 0; S.fvx = Math.cos(S.psi) * 120; S.last = now; gbFx.push({ t0: now, ms: 380, x: wx, y: Math.round(S.y), big: false, small: true }); }
+  return g.ci[2];
+}
+function gbFallStep(g, S, e, d, now) {      // after the ride: he falls (a little forward) and lands
+  const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000)); S.last = now; S.vy += 520 * dt; S.h = Math.max(0, S.h - S.vy * dt); S.fvx *= 0.96; wx += S.fvx * dt; S.lift = Math.round(S.h);
+  if (S.h <= 0) { gbRings.push({ t0: now, x: wx, big: false }); snd('land', 1); return null; }
+  return g.jump[Math.min(11, 8 + Math.floor(S.vy / 120))];
 }
 function gbCardHit(now, c) {      // a card reaches the enemy: 6 (10 charged), a small purple pop; true when it is gone
   const d = dummy, ah = d.airH || 0; if (Math.abs(d.x - c.x) > 10 || c.y < gy - 62 - ah || c.y > gy - ah + 2) return false;
@@ -226,10 +264,10 @@ function gbCdStep(now, cx, src) {      // every frame of the mode (gbAura): the 
   if (rest) C.wind = 0;
   if (!rest && C.wasRest && C.hand.length === 0) gbGrab(now);
   C.wasRest = rest;
-  if (C.hand.length && !rest && vs.ph === 'fight') { if (ax < -0.45) C.wind = now; else if (C.wind && now - C.wind > 700) C.wind = 0; else if (C.wind && ax > 0.25) { if (now >= C.nextAt) gbThrow(now, C.hist.reduce((t, h) => t + h.y, 0) / C.hist.length); else C.wind = 0; } }      // (a swerve in the 0.4 s wait is lost: no throw waits for the wait to end)
+  if (C.hand.length && !rest && vs.ph === 'fight' && !gbSOn() && !gbCtlAlive()) { if (ax < -0.45) C.wind = now; else if (C.wind && now - C.wind > 700) C.wind = 0; else if (C.wind && ax > 0.25) { if (now >= C.nextAt) gbThrow(now, C.hist.reduce((t, h) => t + h.y, 0) / C.hist.length); else C.wind = 0; } }      // (a swerve in the 0.4 s wait is lost: no throw waits for the wait to end)
   C.rz = rest ? 1 : 0;
   if (!vs.ph || vs.ph !== 'fight') C.wind = 0;
-  for (const c of C.cards) { c.x += c.vx * dt; c.y += c.vy * dt; c.gone = gbCardHit(now, c) || Math.abs(c.x - wx) > 280 || c.y < -20 || c.y > gy + 10; }
+  for (const c of C.cards) { if (c === C.ctl) gbSteer(c, dt, ax, ay); c.x += Math.cos(c.psi) * 300 * dt; c.y += Math.sin(c.psi) * 300 * dt; c.gone = gbCardHit(now, c) || gbCardSelf(now, c) || now - c.t0 > 3000 || c.y < -30 || c.y > gy + 4; }
   C.cards = C.cards.filter(c => !c.gone);
   const sh = src ? GB_SHM.get(src) : undefined; C.arm = sh !== undefined; if (sh !== undefined) gbArmDraw(cx, sh);
 }
@@ -264,11 +302,14 @@ function gbCardsFront(now, cx) {      // in front of the sprites: the cards in h
     if (((now / 300) | 0) !== C.cp) { C.cp = (now / 300) | 0; gbRings.push({ t0: now, x: wx, big: false }); }
   }
   for (const c of C.cards) {
-    const X = Math.round(cx + c.x - wx), Y = Math.round(c.y), spin = Math.cos((now - c.t0) / 45);
-    gbDisc(X, Y, 6, '#7a2bff', 0.25); ctx.globalAlpha = 0.5; ctx.fillStyle = '#b06bff'; for (let k = 1; k <= 3; k++) ctx.fillRect(Math.round(X - c.vx * 0.012 * k), Math.round(Y - c.vy * 0.012 * k), 2, 1);
-    ctx.globalAlpha = 1; ctx.save(); ctx.translate(X, Y); ctx.rotate(c.rot + Math.PI / 2 * 0); ctx.scale(Math.max(0.25, Math.abs(spin)), 1); ctx.drawImage(GB_CIMG[c.chg ? 1 : 0][(c.t0 | 0) % 4], -3, -5); ctx.restore();
+    const X = Math.round(cx + c.x - wx), Y = Math.round(c.y), spin = Math.cos((now - c.t0) / 45), ca = Math.cos(c.psi), sa = Math.sin(c.psi);
+    gbDisc(X, Y, c === C.ctl ? 8 : 6, '#7a2bff', c === C.ctl ? 0.35 : 0.25); ctx.globalAlpha = 0.5; ctx.fillStyle = '#b06bff'; for (let k = 1; k <= 3; k++) ctx.fillRect(Math.round(X - ca * 3.6 * k), Math.round(Y - sa * 3.6 * k), 2, 1);
+    ctx.globalAlpha = 1; ctx.save(); ctx.translate(X, Y); ctx.rotate(c.psi); ctx.scale(Math.max(0.25, Math.abs(spin)), 1); ctx.drawImage(GB_CIMG[c.chg ? 1 : 0][(c.t0 | 0) % 4], -3, -5); ctx.restore();
   }
   ctx.globalAlpha = a0;
+}
+function gbRideDraw(now, cx) {      // the card he rides: a big one under his feet, turned the way it flies, with its aura
+  const S = gbS, X = cx, Y = Math.round(gy - S.lift + 1), a0 = ctx.globalAlpha; gbDisc(X, Y, 12, '#7a2bff', 0.3 + 0.1 * Math.sin(now / 90)); ctx.globalAlpha = 1; ctx.save(); ctx.translate(X, Y); ctx.rotate(S.psi); ctx.scale(2.2, 2.2); ctx.drawImage(GB_CIMG[S.chg ? 1 : 0][0], -3.5, -5); ctx.restore(); ctx.globalAlpha = a0;
 }
 (() => {      // the arm stick (the finger on #ajoy), the keys I K J L, and the taps on the cards under the health bar
   const el = $('ajoy'), kn = $('aknob'), cvs = $('game'); if (!el || !kn || !cvs) return; const set = (dx, dy) => { kn.style.setProperty('--kx', dx + 'px'); kn.style.setProperty('--ky', dy + 'px'); };
