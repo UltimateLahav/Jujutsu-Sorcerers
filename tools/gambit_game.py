@@ -53,6 +53,7 @@ def frame(t):
 
 
 def rgba(G):
+    if isinstance(G, Image.Image): return G      # (v1.299 a turned picture is already an image)
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); px = im.load()
     for r in range(H):
         for c in range(W):
@@ -171,7 +172,48 @@ def all_frames():
     return ([frame(t) for t in range(N)] + [moving(walk_pose(i), i) for i in range(10)] + [moving(jump_pose(i), i, 12) for i in range(12)]
             + [moving(p, i, 5) for i, p in enumerate(CR_DOWN)] + [moving(p, i, 12) for i, p in enumerate(CR_IDLE)]
             + [moving(p, i, 5) for i, p in enumerate(CR_JUMP)] + [moving(p, i, 5) for i, p in enumerate(CR_LAND)]
-            + [moving(p, i, 6) for L in PUNCHES for i, p in enumerate(L)])
+            + [moving(p, i, 6) for L in PUNCHES for i, p in enumerate(L)] + new_frames())
+
+
+# ---- v1.299 BLOCK (a fighting pose: the fists come up to the face and the knees bend), HURT (A = hit: the head snaps back; B = stagger: doubled over; F = fall and get up) and KO
+BLOCK = [punch((41, 27), (37.5, 24.5), (32, 24), (35, 21), hd=1, lean=0, bx=(27, 37), sw=-1.5),                   # 0 the guard begins
+         punch((42, 24), (38, 24), (33, 23), (36, 20), hd=2, lean=1, bx=(26, 37), sw=-1.5),                      # 1 the fists come up
+         punch((42.5, 21), (38.5, 23), (33, 21.5), (37, 19), hd=3, lean=1, bx=(25, 37.5), sw=-2),                # 2
+         punch((43, 19.5), (38.5, 22), (34, 20.5), (38, 18.5), hd=3, lean=2, bx=(25, 38), sw=-2),                # 3 the guard: both fists at the face, the knees bent
+         punch((43, 19.5), (38.5, 22), (34, 20.5), (38, 18.5), hd=4, lean=2, bx=(24.5, 38.5), sw=-2.5),          # 4 he settles a row lower
+         punch((43, 19), (38.5, 21.5), (34, 20), (38, 18), hd=3, lean=2, bx=(25, 38), sw=-2)]                    # 5 the guard (the picture that stays)
+
+HURT_A = [punch(None, None, (30, 26), (29, 29), hd=1, lean=-2, bx=(27, 37), sw=-2),                              # 0 the blow lands
+          punch((38, 25), (36, 24), (27, 23), (24, 21), hd=2, lean=-5, bx=(28, 37), sw=-3.5),                    # 1 the head snaps back, the arms fly out
+          punch((37, 24), (35.5, 23.5), (26, 22), (23, 20), hd=2, lean=-7, bx=(28, 38), sw=-4),                  # 2 furthest back
+          punch((38, 25), (36, 24), (28, 23), (25, 21), hd=2, lean=-5, bx=(28, 37), sw=-3.5),                    # 3
+          punch((40, 27), (37, 24.5), (31, 25), (30, 27), hd=1, lean=-2, bx=(27, 37), sw=-2.5)]                  # 4 he rights himself
+
+HURT_B = [punch((39, 28), (37, 25), (32, 25), (36, 25), hd=2, lean=2, bx=(26, 37), sw=-2),                        # 0 he bends at the blow
+          punch((37, 30), (36, 26), (31, 27), (35, 30), hd=3, lean=4, bx=(25, 36), sw=-3),                       # 1 both hands to his stomach
+          punch((36.5, 31), (35.5, 26.5), (31, 28), (35, 31), hd=4, lean=6, bx=(24, 35), sw=-3.5),               # 2 doubled over, sliding back
+          punch((36.5, 31), (35.5, 26.5), (31, 28), (35, 31), hd=4, lean=6, bx=(23, 34), sw=-3.5),               # 3
+          punch((37.5, 30), (36, 26), (31, 27), (35, 29), hd=3, lean=4, bx=(24, 35), sw=-3),                     # 4 he straightens up
+          punch((40, 27), (37, 24.5), (32, 25), (34, 27), hd=1, lean=1, bx=(26, 36), sw=-2)]                     # 5
+
+FALL0 = punch((36, 24), (34, 23), (27, 23), (24, 22), hd=1, lean=-6, bx=(28, 38), sw=-3)
+
+
+def turned(P, ang, dx, dy):
+    """the picture of pose P turned `ang` degrees backwards (counter-clockwise: the head goes back) about his feet, then moved dx, dy: a fall or a lie on the floor."""
+    big = Image.new('RGBA', (W * 2, H * 2), (0, 0, 0, 0)); big.paste(rgba(moving(P, 0, 5)), (W // 2, H // 2))      # (on a bigger canvas: the head swings out of the 64 x 64 picture before it is moved back in)
+    big = big.rotate(ang, resample=Image.NEAREST, center=(31 + W // 2, 58 + H // 2)); return big.crop((W // 2 - dx, H // 2 - dy, W // 2 - dx + W, H // 2 - dy + H))
+
+
+FALL = [turned(FALL0, 0, 0, 0), turned(FALL0, 18, 3, 0), turned(FALL0, 42, 11, -5), turned(FALL0, 68, 20, -6), turned(FALL0, 88, 28, -9),
+        turned(FALL0, 91, 29, -8), turned(FALL0, 90, 29, -8),                                                    # the fall, the bounce, lying
+        turned(FALL0, 70, 22, -4), turned(FALL0, 42, 11, -1), turned(FALL0, 15, 4, 0), moving(CR_DOWN[2], 0, 5)]   # he sits up and gets to his feet (the last: standing up from a crouch)
+KO = [moving(HURT_A[1], 0, 5), turned(FALL0, 22, 4, 0), turned(FALL0, 50, 13, -6), turned(FALL0, 78, 24, -8), turned(FALL0, 91, 29, -8), turned(FALL0, 88, 28, -8), turned(FALL0, 90, 29, -8)]      # he is knocked out: back, over, flat; the last picture stays
+NEW = len(BLOCK) + len(HURT_A) + len(HURT_B) + len(FALL) + len(KO)      # 6 + 5 + 6 + 11 + 7 = 35 pictures after the 83 of the strip
+
+
+def new_frames():
+    return ([moving(p, i, 6) for i, p in enumerate(BLOCK)] + [moving(p, i, 5) for i, p in enumerate(HURT_A)] + [moving(p, i, 5) for i, p in enumerate(HURT_B)] + FALL + KO)
 
 
 def sheet(frames, cols, k, path):
@@ -189,5 +231,5 @@ if __name__ == '__main__':
     sheet(F[:16], 8, 6, os.path.join(d, 'gambit_idle_x6.png')); sheet(F[16:26], 5, 5, os.path.join(d, 'gambit_walk_x5.png')); sheet(F[26:38], 6, 5, os.path.join(d, 'gambit_jump_x5.png')); sheet(F[38:65], 9, 5, os.path.join(d, 'gambit_crouch_x5.png')); sheet(F[65:], 6, 6, os.path.join(d, 'gambit_punch_x6.png'))
     diff = [(r, c) for r in range(H) for c in range(W) if rgba(F[0]).getpixel((c, r)) != rgba(g.grid).getpixel((c, r))]
     assert diff and all(16 <= r <= 33 and 36 <= c <= 54 for r, c in diff), 'picture 0 must be the approved art, only the card gone: ' + str(diff[:8])
-    assert len(F) == 83
+    assert len(F) == 83 + NEW
     print('ok', len(F), 'pictures', os.path.getsize(p), 'bytes')
