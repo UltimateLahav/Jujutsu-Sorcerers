@@ -13,6 +13,7 @@
 // v1.293 The user: "Add a flash hurt animations". So now he REACTS to a blow that hurts him (before, he stood there): the game picks one of ten reactions at random for every blow (a heavy one always the fourth, the uppercut flight the eighth) and plays them as pictures of the fighter's HURT lists (`hus`: one { f, ms } for each of the ten, like Ryu's, the reaction lasts as long as for everybody: RX_DUR): the HEAD SNAP (the head and chest jerk back, the arms fly, a spark), DOUBLED OVER (a gut punch), STAGGER (a step back), KNOCKED DOWN (he falls on his back, lies there a moment and gets up: for the heavy blows and the uppercut flight), LEGS BUCKLE; 32 pictures, 6 - 8 each, and the K.O. (6 pictures at 12 a second, the last one stays: he lies there). While he reacts the buttons do not work (the engine's rule for every fighter); his specials cannot be interrupted (nothing touches him while they play).
 const FL_HUR = ['hu', 'hb', 'hs', 'hs', 'hf', 'hu', 'hu', 'hf', 'hl', 'hl'], FL_HN = { hu: 6, hb: 6, hs: 6, hf: 8, hl: 6 }, FL_KO = 6;      // (which of the five sets each of the ten reactions shows, as for Ryu; how many pictures a set has; the pictures of the K.O.)
 // v1.294 The user: a MODE for Flash that is available only when he is about to die (around 10 % of his health), on the MODE button, once per fight, for 10 seconds: the whole screen turns grey like a 1950s TV (no glitches), the yellow lightning rods are always behind him, all his blows deal 50 % damage (cuS.dm 50) but nothing has a cooldown and the enemy cannot hurt him (gojoHit); the old specials are replaced: BLUE = a BARRAGE of 1000 punches in 1 s (15 HP in all); walking BACK + BLUE = the TORNADO (he spins round the enemy for 1 s, 20 HP, the enemy goes up and is frozen at once); walking FORWARD + BLUE = he steps back, blitzes forward and punches the enemy in the face (6 HP), the enemy flies back for 0.6 s and is frozen in the air for 1.5 s; in the air ATTACK = the SLAM (8 HP, the enemy is slammed back down, Flash drops a little but is still in the air). The TIME STOP: the enemy is frozen at once for the length of a move (flFrzStep: no movement, no AI, his air time and his reaction stand still, and nothing blocks), and then everything the move did lands on him at once (flMRelease: one big hit). 'And also add enemy AI, now make the game no questions': Flash can be the ENEMY too (see the end of this file). Without a health bar that can run out (Training with the health left on 0) the mode is available all the time, otherwise only at 10 % or less.
+// v1.297 The user: "Make the fatality a cutscene since its a fatality, and make it more cinematic". No question round. The fatality is now a CUTSCENE like the other fighters' fatalities: the pad and the HUD go (the classes `cine`, the canvas HUD is not drawn: build patch on drawVs, the damage numbers are cleared), cinema bars slide in, the scene has its OWN CLOCK (`flB.te`, script ms, advanced by flFRate: normal speed to 2.8 s, slow motion (0.3) for the grip and the twist with a heartbeat and a red pulse at the edges, nearly stopped (0.15) just before the CRACK, slow (0.25) after it), a CAMERA with a zoom (FL_F_Z keys through flZoom: a build patch applies it at the start of the world's drawing; the overlay is drawn in screen pixels with the zoom and shake taken off: wide, in on the grab, out for the dodges, in for the fast punches, slowly in on his head, a punch-in at the CRACK, out again), at the CRACK the colours drain (flMGray), a white flash, rays, hit stop and the enemy drops to the floor (the fourth reaction held), then the word FATALITY slams in (fatTitle, red, over a darkened screen), the screen fades to black and only then the enemy is knocked out (koDummy: the round ends with the usual K.O.). Nothing else changed in the moves.
 // v1.296 The user (he meant the FATALITY, not the ultimate: the ULTIMATE is the first one again, see v1.295 below): "now the ultimate will be: the flash grabs the enemy and punches his face but the enemy tries to punch back and then the flash dodges appearing behind them and then the enemy tries to kick the flash but he dodges infront of them just moving aside as the enemy gets kicked fast and the flash then starts to punch the enemy from front and back just before the enemy can react and then the flash gets behind the enemy and grabs their head as he starts to twists and then 'CRACK' the enemy neck gets broken killing them". No question round. The FATALITY (the FATALITY button, key H; 50 % energy like the others', free in Training; only when the enemy is at 20 % health or less and close: flFatState, which the game's fatState and its fatReq code call for Flash) is a 4 s cutscene with the same busy rules as his specials (flFatStep, kind 'fat'): 0.45 s charge, a blitz in front of the enemy, a GRAB and four punches in the face (3 HP each), his punch back (the enemy lunges, a white swing, Flash has vanished: a picture of him stays where he was and he is behind the enemy), the enemy turns round and kicks (the same), Flash blinks to the front and KICKS him (6 HP), eight fast punches from front and behind alternately (2 HP each, 60 ms blitzes), then behind him he grips his head and twists (the enemy trembles, the screen darkens, the enemy turns his head round) and at 3.35 s CRACK: white flash, rays, big shake, hit stop, and the enemy takes all the HP he has left (cuHit: a normal K.O.). The blows before it never take the last HP, so the neck snap is always what kills him (34 HP before). The camera is a little left of the enemy (he faces left) or right of him (he faces right: the game turns him to face the camera), at the end onto Flash. Poses are his existing pictures: the block arm (grab), the punch, the M1 kick, the right hook raised (the grip and the twist).
 // v1.295 The user: "Add an ultimate which makes him punch the enemy and then blitz the enemy multiple times throwing him away and punching him so fast, the cutscene should deal around 60 damage". No question round. The ULTIMATE is the DOMAIN button (key V; the button every built-in fighter's ultimate sits on): it costs 67 % of the energy (free in Training) and has the 30 s wait of the others (`domReadyAt`; none in the LAST RESORT mode). A 3.5 s cutscene (flUltStep, kind 'ult', the same busy rules as his other specials: nothing touches him, no buttons, physCollide and the fight's turning are off) in which the enemy is held (dBlocks false, no AI, no air physics of his own: his air pose is kept by moving the start of his flight) while Flash hits him six times, blitzing from side to side of him: a charge of 0.45 s with a burst of rods, then FL_UL_S: [hit at ms, side of the enemy he stands on (-1 left, facing right; 1 right, facing left: his picture is drawn turned over by flUDraw), damage, how far the enemy is thrown (+ right, - left), his height, how long the throw takes, kind]: punch in the face 8 (thrown 100 right), blitz across and punch 8 (170 left, over him), kick 9 (150 right), blitz and punch 9 (120 left), a rapid 12-punch combo 10 (held up and shaken), and a finishing uppercut 16 (thrown 100 right and 52 up): 8+8+9+9+10+16 = 60 HP, each one a cuHit (full damage whatever the mode: the mode's 50 % is taken back out), a white flash, a shake and a short hit stop on each. The camera follows the middle between the two of them and eases back onto Flash at the end; Flash is drawn by flUltStep into a wide picture (so that he can stand anywhere and face either way, with the game's own shake), his shadow and the copies behind him by flUBack, the screen gets a dark vignette and speed lines cross it while he blitzes (flUOver). The enemy falls at the end (a held-pose flight: no fall damage).
 const FL_WHO = 'cu8', FL_N = 16, FL_WK = 10, FL_BL = 8, FL_RX = 35, FL_DS = 6, FL_JP = 12, FL_CR = 5, FL_CI = 12, FL_CW = 8, FL_CJ = 5, FL_JC = 5, FL_BZ1 = 400, FL_BZ2 = 100, FL_BZ3 = 100, FL_BZG = 26, FL_BZB = 28, FL_BZD = 12, FL_SL_V = 450, FL_BK = 8, FL_FU = 4, FL_SL = 3, FL_BK_LOAD = 100, FL_BK_AIR = 480, FL_BK_LAND = 120, FL_BK_H = 38, FL_BK_D = 34, FL_BK_LG = 10, FL_BK_HIT = 0.3, FL_BK_DMG = 6, FL_FU_T = 400, FL_FU_N = 200, FL_FU_HP = 20, FL_FU_REACH = 46, FL_SK = 8, FL_AK = 4, FL_SK_DROP = 70, FL_SK_T = 300, FL_SK_REC = 240, FL_SK_D = 150, FL_SK_STOP = 18, FL_SK_DMG = 8, FL_AK_WIND = 70, FL_AK_V = 800, FL_AK_LIFT = 18, FL_AK_GAP = 26, FL_AK_DMG = 14, FL_AK_BACK = 40, FL_PNG = '/*__FL_PNG__*/';
@@ -210,22 +211,36 @@ function flUOver(now, cx) {      // the end of the frame: a dark vignette round 
   ctx.globalAlpha = a0;
 }
 // ---- v1.296 THE FATALITY: THE NECK SNAP
-const FL_F_CH = 450, FL_F_CRACK = 3350, FL_F_END = 4050;
+const FL_F_CH = 450, FL_F_CRACK = 3350, FL_F_TITLE = 4300, FL_F_END = 6450;      // (script time in ms: the clock of the fatality runs slower than the game's in the slow motion, see flFRate)
 const FL_F_K = [[650, -1, 200], [1300, 1, 80], [1650, -1, 80]];      // where he is: [arrives at ms, which side of the enemy (-1 = in front of him, to the left; 1 = behind him), how long the blitz to it takes]
 const FL_F_H = [[800, 3, 'p'], [900, 3, 'p'], [1000, 3, 'p'], [1100, 3, 'p'], [1750, 6, 'k']];      // the blows: [ms, HP, kind: p = punch in the face, k = the kick, r = a fast punch]
 for (let k = 0; k < 8; k++) { FL_F_H.push([1900 + 110 * k, 2, 'r']); if (k) FL_F_K.push([1900 + 110 * k, k % 2 ? 1 : -1, 60]); }
 const flFOn = () => flBzOn() && flB.kind === 'fat';
 const flCineOn = () => flBzOn() && (flB.kind === 'ult' || flB.kind === 'fat');
 const flSm = (e, a, b) => { if (e <= a) return 0; if (e >= b) return 1; const u = (e - a) / (b - a); return u * u * (3 - 2 * u); };
+const FL_F_Z = [[0, 1], [500, 1.12], [800, 1.5], [1300, 1.45], [1500, 1.2], [1900, 1.3], [2100, 1.6], [2800, 1.6], [3300, 2.5], [3350, 2.5], [3380, 3.0], [3700, 2.4], [4100, 1.4], [6450, 1.25]];      // (the camera's zoom: [script ms, factor]: wide, in on the grab, out for the dodges, in for the fast punches, slowly in on his head, a punch-in at the CRACK, then out)
+const flFRate = te => te < 2800 ? 1 : te < 2860 ? 1 - 0.7 * flSm(te, 2800, 2860) : te < 3250 ? 0.3 : te < 3350 ? 0.15 : te < 3600 ? 0.25 : te < 3900 ? 0.25 + 0.75 * flSm(te, 3600, 3900) : 1;      // (the speed of the scene's clock: slow motion for the grip and the twist, nearly stopped before the CRACK, slow after it)
+function flFZoomAt(te) { let a = FL_F_Z[0]; for (let i = 1; i < FL_F_Z.length; i++) { const b = FL_F_Z[i]; if (te < b[0]) return a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); a = b; } return a[1]; }
+let flFCine = false;      // (the pad and the HUD are hidden by the fatality: put back by flFatClean)
+function flFatClean() { if (!flFCine) return; flFCine = false; $('pad').classList.remove('cine'); $('hud').classList.remove('cine'); if (dummy) dummy.flFrozen = false; }
+function flZoom(now) {      // customScene, at the start of the world's drawing: the camera zooms in on the two of them (about a point that is moved towards the middle of the screen as it zooms, and never so far that the edge of the picture shows)
+  const B = flB; if (!flFOn()) return; const te = B.te || 0, Z = flFZoomAt(te); B.zZ = Z; B.zP = null; if (Z <= 1.001) return;
+  const cx = Math.round(VW / 2), hu = flSm(te, 2750, 3300), mx = (B.fx + B.ex) / 2, fx = cx + mx + (B.ex - mx) * hu - wx, fy = gy - 40 - 8 * hu + 28 * flSm(te, 3700, 4300), p = Math.min(1, (Z - 1) / 1.2);      // (after the CRACK the camera tilts down to the fallen enemy)
+  let px = fx + (VW / 2 - fx) * p, py = fy + (VH / 2 - 4 - fy) * p; px = Math.max(VW - Z * (VW - fx), Math.min(Z * fx, px)); py = Math.max(VH - Z * (VH - fy), Math.min(Z * fy, py));
+  ctx.translate(px, py); ctx.scale(Z, Z); ctx.translate(-fx, -fy); B.zP = [px, py, fx, fy];
+}
+const flZmap = (x, y) => { const B = flB, z = B && B.zP; return z ? [z[0] + B.zZ * (x - z[2]), z[1] + B.zZ * (y - z[3])] : [x, y]; };      // (a place of the world on the zoomed screen)
 function flFatState(now) {      // the FATALITY button (the same rules as the others': the enemy at 20 % health or less and close; the game's fatState asks this for Flash): 0 = ready; 1 = the enemy is above 20 % health; 2 = too far away; 3 = not possible right now
   if (!vs || vs.story || vs.cv || lacks('fat') || vs.ph !== 'fight' || flB || !dummy || dummy.ko >= 0 || dummy.cap || dummy.mode !== 'fighter' || now - spawnAt < 900) return 3;
   if (!(dummy.hp <= dummy.max * FAT_LOW)) return 1;
   if (Math.abs(dummy.x - wx) > FAT_RANGE) return 2;
   return hurtAt >= 0 || cuJumpAt >= 0 || cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' ? 3 : 0;
 }
-function flFatBegin(now) {      // (a patch of the game's FATALITY code: fatState said 0 and the energy was paid): the neck snap starts
-  stance = 'stand'; stickCr = false; stickDown = false; cuAtkQ = cuLpQ = 0; if (flM) { flM.frz = null; flM.later = null; }
-  flB = { kind: 'fat', t0: now, x0: wx, vs, last: now, fx: wx, fh: 0, lift: 0, flip: false, pic: null, blitz: false, hit: [], gh: [], run0: false, dead: false, ex: 0 }; say('FATALITY!', wx + 14, '#ff6a5a', 10, now); snd('dash', 0); flash(now, 160, 0.3); shakeUntil = now + 300; shakeAmp = 2;
+function flFatBegin(now) {      // (a patch of the game's FATALITY code: fatState said 0 and the energy was paid): the cutscene starts: the pad and the HUD go, the bars come in, the neck snap begins
+  cineClear(); closeSettings(); stance = 'stand'; stickCr = false; stickDown = false; cuAtkQ = cuLpQ = 0; if (flM) { flM.frz = null; flM.later = null; }
+  slowAt = -1e9; slowFin = false; stopMs = 0; const d = dummy; d.ai = 'rest'; d.pull = null; d.vx = 0; d.vact = null; d.cact = null; d.cheld = null; d.held = null;
+  $('pad').classList.add('cine'); $('hud').classList.add('cine'); flFCine = true; snd('fatalstart');
+  flB = { kind: 'fat', t0: now, x0: wx, vs, last: now, fx: wx, fh: 0, lift: 0, flip: false, pic: null, blitz: false, hit: [], gh: [], run0: false, dead: false, ex: 0, te: 0 };
 }
 const flFloor = d => Math.max(3, d.max * 0.01 + 1);      // (the least HP he keeps until the snap: 3, or a bit more than one tick of bleeding, see goreTick: GT.bleed is 0.3 % of his full health every half second)
 function flFHit(now, h) {      // a blow lands: the real damage (the mode's 50 % taken back out) but never the last 3 HP (the neck snap kills), the enemy cannot block it
@@ -235,10 +250,9 @@ function flFHit(now, h) {      // a blow lands: the real damage (the mode's 50 %
   if (hit) { const k = h[2]; spark(d.x - 4, gy - 44, k === 'r' ? 6 : 14, ['#fff9b0', '#ffe14a', '#ffffff'], k !== 'r', flB.flip ? 1 : -1); if (k !== 'r') { shakeAmp = 3; shakeUntil = now + 160; hitStop(k === 'k' ? 45 : 25); } }
   return hit;
 }
-function flFKill(now) {      // CRACK: the last HP and all that is left: the neck is broken, the enemy is knocked out
-  const d = dummy; d.flFrozen = true; const hit = cuHit(Math.max(1, d.hp) * 100 / cuS.dm, now, { sy: 50 }, undefined, 1e9, -1e9); d.flFrozen = false;
-  flash(now, 260, 0.85); shakeAmp = 7; shakeUntil = now + 450; hitStop(110); spark(d.x - 2, gy - 50, 40, ['#ffffff', '#fff9b0', '#ffe14a'], true, flB.flip ? 1 : -1); say('CRACK!', d.x, '#ffffff', 14, now); snd('concboom'); snd('land', 2);
-  return hit;
+function flFKill(now) {      // CRACK: the neck is broken: a white flash, rays, a hit stop, the enemy drops to the floor and stays there (the K.O. itself comes at the end of the scene)
+  const d = dummy, B = flB; B.crackNow = now; d.air = null; d.airH = 0; d.rx = 4; d.rxAt = now; d.down = now + 1e7;
+  shakeAmp = 7; shakeUntil = now + 450; hitStop(110); spark(d.x - 2, gy - 50, 40, ['#ffffff', '#fff9b0', '#ffe14a'], true, B.flip ? 1 : -1); snd('concboom'); snd('land', 2);
 }
 function flFeo(e) {      // where the enemy is (px from where he stood): pulled in by the grab, lunges with his punch, turns and lunges with his kick, is kicked forward
   return -5 * flSm(e, 650, 720) - 8 * flSm(e, 1180, 1250) + 8 * flSm(e, 1250, 1400) + 10 * flSm(e, 1520, 1600) - 10 * flSm(e, 1600, 1720) + 8 * flSm(e, 1750, 1830);
@@ -252,31 +266,38 @@ function flFPose(e, rl, g, P) {      // his picture: the charge, the blitz, the 
   if (rl.run) return P.run[Math.floor(e / 40) % 4];
   if (e >= 1655 && e < 1855) return g.atk[2][Math.min(g.atk[2].length - 1, Math.floor((e - 1655) / 33))];
   for (let i = FL_F_H.length - 1; i >= 0; i--) { const h = FL_F_H[i], t = e - h[0]; if (h[2] !== 'k' && t >= 0 && t < 140) return P.punch[Math.min(P.punch.length - 1, Math.floor(t / 25))]; }
+  if (e >= 3900) return g.frames[Math.floor(e / 83) % g.frames.length];
   if (e >= FL_F_CRACK) return g.atk[0][3];
   if (e >= 2850) return g.atk[0][Math.floor(e / 70) % 2 ? 2 : 3];
   if (e >= 650 && e < 1240) return g.bl[1];
   return g.frames[Math.floor(e / 83) % g.frames.length];
 }
-function flFatStep(g, P, e, d, now, dt) {      // the cutscene (see the header of this file): returns a wide picture with Flash drawn in it where he really is, so the game draws him with its shake; null = over
-  const B = flB, H = FL_F_H;
+function flFatStep(g, P, e0, d, now, dt) {      // the cutscene (see the header of this file): returns a wide picture with Flash drawn in it where he really is, so the game draws him with its shake; null = over
+  const B = flB, H = FL_F_H; B.te += dt * flFRate(B.te); const e = B.te; popups.length = 0;      // (no damage numbers: it is a film)
   if (B.ex0 === undefined) { B.ex0 = d.x; B.r0 = wx - d.x; }
   let ex = d.x;
   if (!B.dead) {      // the enemy: held, moved by the script, hit by every blow
     ex = B.ex0 + flFeo(e);
     for (let i = 0; i < H.length; i++) if (!B.hit[i] && e >= H[i][0]) { B.hit[i] = true; d.x = ex; flFHit(now, H[i]); }
-    if (d.ko >= 0) { wx = B.fx; flB = null; return null; }
+    if (d.ko >= 0) { wx = B.fx; flFatClean(); flB = null; return null; }
     const jit = e >= 1900 && e < 2750 ? (Math.floor(e / 50) % 2 ? 1 : -1) : e >= 2850 && e < 3250 ? (Math.floor(e / 40) % 2 ? 1 : -1) : 0;
     d.x = ex + jit; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 200); d.flFrozen = true; d.air = null; d.airH = 0;      // (bleeding must not kill him before the snap: he is kept above a floor, more than a tick of blood)
     if (d.hp < flFloor(d)) d.hp = flFloor(d);
+    if (e >= 2800 && !B.s1) { B.s1 = true; snd('slowin'); }
+    if (e >= 2860 && e < FL_F_CRACK && now - (B.hb || 0) > 420) { B.hb = now; snd('land', 0.7); }      // (a heartbeat while he twists)
     if (e >= FL_F_CRACK) { flFKill(now); B.dead = true; }
+  } else {      // the enemy lies where he fell: the fall plays, then he is held on the floor; the K.O. comes at the end
+    d.vx = 0; d.stunUntil = now + 500; d.flFrozen = true; d.down = now + 1e7; d.rx = 4; const hold = RX_DUR[4] * 0.62; if (now - B.crackNow > hold) d.rxAt = now - hold;
+    if (e >= 3600 && !B.s2) { B.s2 = true; snd('slowout'); }
+    if (e >= FL_F_TITLE && !B.titleNow) { B.titleNow = now; snd('finisher'); }
   }
   B.ex = d.x;
   const rl = flFrel(e, B.r0), fx = B.dead ? B.fx : ex + rl.r, face = e < 1400 ? -1 : e < 1900 ? 1 : e < 3100 ? -1 : 1;
   B.flip = rl.run ? rl.left : rl.r > 0; const pic = flFPose(e, rl, g, P);
   if (rl.run && !B.run0 && B.pic) { B.gh.push({ x: B.fx, pic: B.pic, flip: B.flip, t: now }); snd('dash', 1); } B.run0 = rl.run;
   B.fx = fx; B.pic = pic; B.blitz = rl.run;
-  wx += ((B.dead ? fx : ex + 12 * face) - wx) * Math.min(1, dt / (B.dead ? 130 : 100));      // (the camera: a little left of the enemy, or a little right when he turns to look behind him: so he faces left, or right)
-  if (e >= FL_F_END) { wx = B.fx; flB = null; return null; }
+  wx += ((ex + 12 * face) - wx) * Math.min(1, dt / 100);      // (the camera: a little left of the enemy, or a little right when he turns to look behind him: so he faces left, or right)
+  if (e >= FL_F_END) { wx = B.fx; d.flFrozen = false; flFatClean(); const left = Math.max(0, d.hp); hits.n++; hits.dmg = Math.round(hits.dmg + left); d.hp = 0; blackUntil = now + 300; flB = null; koDummy(now); return null; }      // (the screen is black now: the K.O.)
   const cv = document.createElement('canvas'); cv.width = 2 * VW; cv.height = 64; cv.ox = VW - 32; const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false;
   c2.translate(VW + Math.round(fx - wx), 0); if (B.flip) c2.scale(-1, 1); c2.drawImage(pic, -32, 0);
   return cv;
@@ -288,7 +309,7 @@ function flFArc(x, y, dir, u, h) {      // the enemy's swing (u 0 - 1): a white 
 }
 function flFBack(now, cx) {      // behind him (flTrail): his own shadow where he really is, copies of him behind him while he blitzes, the picture he left behind when he vanished, and the enemy's swings
   const B = flB; if (!(flFOn() && B.pic)) return;
-  const x = cx + Math.round(B.fx - wx), y = gy - 61, e = now - B.t0, a0 = ctx.globalAlpha;
+  const x = cx + Math.round(B.fx - wx), y = gy - 61, e = B.te || 0, a0 = ctx.globalAlpha;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(x - 9, gy + 3, 18, 2); ctx.fillRect(x - 6, gy + 2, 12, 1); ctx.fillRect(x - 6, gy + 5, 12, 1);
   B.gh = B.gh.filter(o => now - o.t < 260);
   for (const o of B.gh) { ctx.globalAlpha = 0.5 * (1 - (now - o.t) / 260); ctx.save(); ctx.translate(cx + Math.round(o.x - wx), 0); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(o.pic, -32, y); ctx.restore(); }
@@ -298,12 +319,22 @@ function flFBack(now, cx) {      // behind him (flTrail): his own shadow where h
   if (e >= 1180 && e < 1300) flFArc(ex - 8, gy - 42, -1, (e - 1180) / 120, 0.6);
   if (e >= 1520 && e < 1700) flFArc(ex + 8, gy - 16, 1, (e - 1520) / 180, 1);
 }
-function flFOver(now, cx) {      // the end of the frame: a dark vignette (darker towards the neck snap), yellow speed lines while he charges and blitzes, and the rays of the CRACK
-  const B = flB; if (!flFOn()) return; const e = now - B.t0, a0 = ctx.globalAlpha, fade = Math.max(0, Math.min(1, e / 250, (FL_F_END - e) / 250)), dk = 0.55 + 0.3 * flSm(e, 2850, 3350);
-  const gr = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VW * 0.65); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (dk * fade).toFixed(2) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
-  if (B.blitz || e < FL_F_CH) { ctx.globalAlpha = 0.75; for (let i = 0; i < 16; i++) { const h = Math.imul(i * 7919 + ((now / 50) | 0) * 104729, 2246822519) >>> 0, y = h % VH, len = 40 + (h >> 8) % 120, x0 = (h >> 16) % VW; ctx.fillStyle = i % 3 ? '#ffe14a' : '#fff9b0'; ctx.fillRect(B.flip ? x0 : VW - x0 - len, y, len, 1); } }
-  if (e >= FL_F_CRACK && e < FL_F_CRACK + 320) { const u = (e - FL_F_CRACK) / 320, hx = cx + Math.round(B.ex - wx), hy = gy - 52; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 1 - u; for (let i = 0; i < 12; i++) { const h = Math.imul(i * 40503 + 7, 2654435761) >>> 0, an = i * Math.PI / 6 + (h % 100) / 400, len = 10 + u * (26 + h % 24); for (let s = 4; s < len; s += 2) ctx.fillRect(Math.round(hx + Math.cos(an) * s + ((s >> 2) % 2)), Math.round(hy + Math.sin(an) * s), 1, 1); } }
-  ctx.globalAlpha = a0;
+function flFOver(now, cx) {      // the end of the frame, in screen pixels (the zoom and the shake taken off): after the CRACK the colours go, a dark vignette that gets darker towards the neck snap with a red heartbeat, yellow speed lines while he charges and blitzes, the white flash and the rays of the CRACK, the cinema bars, the word FATALITY and the fade to black
+  const B = flB; if (!flFOn()) return; const e = B.te || 0, r = now - B.t0, a0 = ctx.globalAlpha;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (B.dead) flMGray();
+  const dk = 0.5 + 0.3 * flSm(e, 2850, 3350), gr = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.3, VW / 2, VH / 2, VW * 0.65); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (dk * Math.min(1, r / 300)).toFixed(2) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  if (e >= 2860 && e < FL_F_CRACK) { const pu = Math.pow(Math.max(0, Math.sin(now / 130)), 4) * 0.35 * flSm(e, 2860, 3200), g2 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.25, VW / 2, VH / 2, VW * 0.6); g2.addColorStop(0, 'rgba(120,0,10,0)'); g2.addColorStop(1, 'rgba(120,0,10,' + pu.toFixed(2) + ')'); ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH); }
+  if (B.blitz || e < FL_F_CH) { ctx.globalAlpha = 0.75; for (let i = 0; i < 16; i++) { const h = Math.imul(i * 7919 + ((now / 50) | 0) * 104729, 2246822519) >>> 0, y = h % VH, len = 40 + (h >> 8) % 120, x0 = (h >> 16) % VW; ctx.fillStyle = i % 3 ? '#ffe14a' : '#fff9b0'; ctx.fillRect(B.flip ? x0 : VW - x0 - len, y, len, 1); } ctx.globalAlpha = 1; }
+  if (B.crackNow) {
+    const u = (now - B.crackNow) / 500, [hx, hy] = flZmap(cx + Math.round(B.ex - wx), gy - 52);
+    if (u < 1) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 1 - u; for (let i = 0; i < 14; i++) { const h = Math.imul(i * 40503 + 7, 2654435761) >>> 0, an = i * Math.PI / 7 + (h % 100) / 400, len = 12 + u * (40 + h % 30); for (let s = 5; s < len; s += 2) ctx.fillRect(Math.round(hx + Math.cos(an) * s + ((s >> 2) % 2)), Math.round(hy + Math.sin(an) * s), 1, 1); } ctx.globalAlpha = 1; }
+    if (u < 0.6) { ctx.globalAlpha = Math.pow(1 - u / 0.6, 2) * 0.95; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  }
+  const bh = Math.round(VH * 0.14 * flSm(r, 0, 450)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh);      // (the cinema bars)
+  if (B.titleNow) { const k = (now - B.titleNow) / 1000; ctx.fillStyle = 'rgba(0,0,0,' + (0.55 * Math.min(1, k / 0.3)).toFixed(2) + ')'; ctx.fillRect(0, bh, VW, VH - 2 * bh); fatTitle(k, 1); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh); }
+  if (e > FL_F_END - 320) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, (e - (FL_F_END - 320)) / 300).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  ctx.restore(); ctx.globalAlpha = a0;
 }
 function flPost(now, cx) {      // the end of the frame (a patch of customScene): the grey of the mode, then what keeps its colour, then the vignettes and lines of the ultimate and the fatality
   if (flMOn()) flMGrayAll(now, cx); flUOver(now, cx); flFOver(now, cx);
@@ -325,6 +356,7 @@ function flFrzStep(now, dt) {      // every frame of the mode: the enemy is froz
   d.flFrozen = true; d.stunUntil = Math.max(d.stunUntil || 0, now + 200); d.vx = 0; d.x = f.pin; if (d.air) d.air.at += dt; if (d.rxAt) d.rxAt += dt;
 }
 function flMStep(now) {      // every frame (flTrail): the timer, the freeze, no cooldowns, the grey page of the pad, the MODE button
+  if (flFCine && !flFOn()) flFatClean();
   if (flM && (flM.vs !== vs || vs.ph !== 'fight' || now >= flM.until)) flMEnd(now);
   const on = flMOn(); document.body.classList.toggle('flm', on); if (!on && CU_GAME[8].st.dm !== 100) CU_GAME[8].st.dm = 100;
   if (on) { const dt = now - flM.last; flM.last = now; for (const k in mvc.p) delete mvc.p[k]; domReadyAt = 0; flFrzStep(now, dt); } else if (dummy && dummy.flFrozen && !flCineOn()) dummy.flFrozen = false;
@@ -398,7 +430,7 @@ function flMGhosts(now, cx) {      // before the grey: three copies of him run r
 function flMGrayAll(now, cx) { flMGhosts(now, cx); flMGray(); flMOver(now, cx); }
 function flBzStep(g, now) {      // customScene (the `sp` of the picture): where he is and which picture, in game time since the press
   if (!flB) return null;
-  if (flB.vs !== vs || vs.ph !== 'fight' || !dummy || (dummy.ko >= 0 && !(flB.kind === 'fat' && flB.dead))) { if (flB.kind === 'ult' || flB.kind === 'fat') { wx = flB.fx; if (dummy) dummy.flFrozen = false; } flB = null; return null; }
+  if (flB.vs !== vs || vs.ph !== 'fight' || !dummy || (dummy.ko >= 0 && !(flB.kind === 'fat' && flB.dead))) { if (flB.kind === 'ult' || flB.kind === 'fat') { wx = flB.fx; if (dummy) dummy.flFrozen = false; } if (flB.kind === 'fat') flFatClean(); flB = null; return null; }
   const e = now - flB.t0, dt = now - flB.last; flB.last = now;
   if (flB.kind === 'ult') return flUltStep(g, g.bz, e, dummy, now, dt);
   if (flB.kind === 'fat') return flFatStep(g, g.bz, e, dummy, now, dt);
