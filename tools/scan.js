@@ -429,8 +429,8 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   scT(all.every(c => low(c) === 62), label + ': A PICTURE OF HIS DOES NOT STAND ON ROW 62', all.map(low).join());
   scT(new Set(g.frames.map(c => c.toDataURL())).size === 16 && new Set(g.walk.map(c => c.toDataURL())).size === 10, label + ': HIS IDLE OR WALK PICTURES ARE NOT DIFFERENT FROM EACH OTHER', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && ['dom', 'ce', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK, DASH AND BLUE (BLITZ) BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
-  scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === 'NOT AS ENEMY' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
+  scT(vs.me === 'cu8' && NAMES.cu8 === 'FLASH' && document.body.classList.contains('fl') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('blk') === 'visible' && vis('atk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && ['dom', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK AND THE BLOCK, ATTACK, DASH AND BLUE (BLITZ) BUTTONS SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(SEL.cu8 && FS_ORDER.includes('cu8') && fsWhy('train', 0, 'cu8') === '' && fsWhy('train', 1, 'cu8') === '' && fsWhy('battle', 0, 'cu8') === 'TRAINING ONLY' && fsWhy('wifi', 0, 'cu8') === 'NOT ONLINE', label + ': THE FIGHTER SCREEN DOES NOT SAY WHERE HE CAN BE PICKED', '');
   let did = 0; const x0 = wx;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 10))) return false; const fwd = wx - x0; scT(fwd > 20, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + fwd);
@@ -571,12 +571,44 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
     if (!(await scFrames(10))) return false; hurtAt = -1; front(); gojoHit(42, pnow()); scT(hurtAt >= 0 && hurtK === 4 && g.hus[4].f === g.hus[7].f, label + ': A HEAVY BLOW DID NOT KNOCK HIM DOWN (THE FOURTH REACTION)', 'K ' + hurtK);
     scT(await scUntil(() => hurtAt < 0, 40), label + ': HIS KNOCK-DOWN NEVER ENDED', 'HURT ' + hurtAt); if (!(await scFrames(10))) return false;
     atkReq = true; if (!(await scFrames(2))) return false; scT(cuAtkAt >= 0, label + ': HE COULD NOT ATTACK AFTER THE REACTION WAS OVER', 'AT ' + cuAtkAt); if (!(await scFrames(20))) return false; d.x = wx + 200; d.vx = 0; TR.xHold = d.x; hurtAt = -1; }
+  // v1.294 THE LAST RESORT MODE (the MODE button, key E): only at 10 % health or less (or with unlimited health in Training), once per fight, 10 s, grey screen, half damage, no cooldowns, untouchable; BLUE = BARRAGE (15 HP, 1000 hits), back = TORNADO (20 HP), forward = BACK BLITZ (6 HP, the enemy frozen in the air later), ATTACK in the air = SLAM (8 HP)
+  { if (!(await scFrames(60))) return false; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; TR.xHold = d.x; hurtAt = -1; hits.n = 0; hits.until = 0; TR.php = 1; vs.hp = PHP; vs.sh = PHP;
+    const tap = async (key, n) => { scKey(key, true); const ok = await scFrames(2); scKey(key, false); return ok && await scFrames(n || 1); };
+    if (!(await tap('KeyE', 2))) return false; scT(!flMOn() && !vs.flmUsed, label + ': THE MODE STARTED WITH FULL HEALTH', '');
+    vs.hp = PHP * 0.09; if (!(await tap('KeyE', 3))) return false;
+    scT(flMOn() && CU_GAME[8].st.dm === 50 && document.body.classList.contains('flm') && /LIMIT/.test($('cel').textContent), label + ': THE MODE DID NOT START AT 9 % HEALTH', 'ON ' + flMOn() + ', DM ' + CU_GAME[8].st.dm);
+    const t0m = flM ? flM.t0 : 0; const sat = () => { const im = ctx.getImageData(0, 0, VW, VH).data; let c = 0; for (let i = 0; i < im.length; i += 4) if (Math.max(im[i], im[i + 1], im[i + 2]) - Math.min(im[i], im[i + 1], im[i + 2]) > 24) c++; return c * 100 / (im.length / 4); };
+    if (!(await scFrames(3))) return false; const sp = sat(); scT(sp < 8, label + ': THE SCREEN IS NOT GREY IN THE MODE', 'COLOURED PIXELS ' + sp.toFixed(1) + ' %');
+    hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt < 0, label + ': THE ENEMY HURT HIM IN THE MODE', '');
+    // the BARRAGE
+    d.hp = d.max = 1000; d.x = wx + 40; d.vx = 0; d.stunUntil = 0; hits.n = 0; hits.until = 0; const hpB = d.hp, xB = d.x; let frz = true, tB0 = -1, tB1 = -1; scKey('KeyL', true);
+    if (!(await scFrames(22, i => { if (i === 1) scKey('KeyL', false); if (flB && tB0 < 0) tB0 = flB.t0; if (flB && flB.t1 !== undefined && !d.flFrozen) frz = false; if (flB && flB.t1 !== undefined && Math.abs(d.x - xB) > 2) frz = false; if (tB0 >= 0 && !flB && tB1 < 0) tB1 = pnow() - tB0; }))) return false; scKey('KeyL', false);
+    scT(hpB - d.hp === 15 && hits.n === 1000, label + ': THE BARRAGE DID NOT TAKE 15 HP IN 1000 HITS', 'TOOK ' + (hpB - d.hp) + ', HITS ' + hits.n);
+    scT(frz && tB1 >= 950 && tB1 <= 1300, label + ': THE ENEMY WAS NOT FROZEN FOR THE BARRAGE (OR IT DID NOT TAKE ABOUT 1 S)', 'FROZEN ' + frz + ', TOOK ' + tB1);
+    // no cooldown: again at once
+    d.x = wx + 40; d.vx = 0; d.stunUntil = 0; d.air = null; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!!flB && flB.kind === 'mbar', label + ': THE BARRAGE HAD A COOLDOWN IN THE MODE', ''); if (!(await scUntil(() => !flB, 40))) return false;
+    // the TORNADO
+    if (!(await scFrames(8))) return false; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; const hpT = d.hp; let up = false, tfz = false; scKey('KeyA', true); await scFrames(1); scKey('KeyL', true); await scFrames(1); scKey('KeyL', false); scKey('KeyA', false);
+    if (!(await scFrames(20, () => { if (flB && flB.kind === 'mtor' && d.air && d.airH > 5) up = true; if (flB && flB.kind === 'mtor' && d.flFrozen) tfz = true; }))) return false;
+    scT(hpT - d.hp === 20 && up && tfz, label + ': THE TORNADO DID NOT LIFT AND FREEZE THE ENEMY AND TAKE 20 HP', 'TOOK ' + (hpT - d.hp) + ', UP ' + up + ', FROZEN ' + tfz);
+    // the BACK BLITZ
+    if (!(await scUntil(() => !flB && !d.air, 60))) return false; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; const hpF = d.hp; let fzAir = false; scKey('KeyD', true); await scFrames(1); scKey('KeyL', true); await scFrames(1); scKey('KeyL', false); scKey('KeyD', false);
+    if (!(await scFrames(30, () => { if (flM && flM.frz && d.air && d.flFrozen) fzAir = true; }))) return false;
+    scT(hpF - d.hp === 6 && fzAir, label + ': THE BACK BLITZ DID NOT TAKE 6 HP AND FREEZE THE ENEMY IN THE AIR', 'TOOK ' + (hpF - d.hp) + ', FROZEN IN THE AIR ' + fzAir);
+    // the SLAM (in the air, ATTACK): any enemy is slammed down, he stays in the air
+    if (!(await scUntil(() => !d.flFrozen && !d.air, 60))) return false; d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; const hpS = d.hp; jumpReq = true; if (!(await scFrames(3))) return false; scT(cuJumpAt >= 0, label + ': THE JUMP DID NOT START (SLAM TEST)', '');
+    atkReq = true; let slammed = false; if (!(await scFrames(8, () => { if (d.down > pnow()) slammed = true; }))) return false;
+    scT(hpS - d.hp === 8 && slammed && cuJumpAt >= 0, label + ': THE SLAM DID NOT TAKE 8 HP, PUT THE ENEMY ON THE FLOOR AND LEAVE HIM IN THE AIR', 'TOOK ' + (hpS - d.hp) + ', DOWN ' + slammed + ', JUMP ' + cuJumpAt);
+    // after 10 s it is over, and it cannot be used twice
+    if (!(await scUntil(() => !flMOn(), 200))) return false; scT(CU_GAME[8].st.dm === 100 && !document.body.classList.contains('flm') && pnow() - t0m >= 9800 && pnow() - t0m <= 11000, label + ': THE MODE DID NOT END AFTER ABOUT 10 S', 'TOOK ' + (pnow() - t0m));
+    if (!(await scUntil(() => !flB && cuJumpAt < 0, 60))) return false; vs.hp = PHP * 0.05; if (!(await tap('KeyE', 3))) return false; scT(!flMOn() && vs.flmUsed, label + ': THE MODE COULD BE USED TWICE IN ONE FIGHT', '');
+    TR.php = 0; vs.hp = PHP; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; d.air = null; d.down = 0; d.stunUntil = 0; TR.xHold = d.x; if (!(await scFrames(10))) return false; }
   // v1.292 THE SLIDE KICK (walking forward + BLUE): he slides along the floor and sweeps the enemy off his feet (8 HP); 3 s cooldown; an enemy too far away is missed
   { if (!(await scFrames(60))) return false; d.hp = d.max = 1000; d.x = wx + 90; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; TR.xHold = d.x; hurtAt = -1; hits.n = 0; hits.until = 0;
     const hp0 = d.hp, w0 = wx; let t0 = -1, tHit = -1, tEnd = -1, safe = true, hitSafe = false, down = false, slid = 0; scKey('KeyD', true); await scFrames(1);
     scT($('lapl').innerHTML === 'SLIDE<br>KICK', label + ': HOLDING FORWARD THE BLUE BUTTON DOES NOT SAY SLIDE KICK', $('lapl').innerHTML);
     scKey('KeyL', true); const wp = wx;
-    const ranS = await scFrames(16, i => { if (i === 1) { scKey('KeyL', false); scKey('KeyD', false); } const now = pnow(); if (flB && t0 < 0) t0 = flB.t0; if (t0 >= 0 && tHit < 0 && d.hp < hp0) tHit = now - t0; if (d.down > now) down = true; slid = Math.max(slid, wx - wp);
+    const ranS = await scFrames(16, i => { if (i === 1) { scKey('KeyL', false); scKey('KeyD', false); } const now = pnow();  if (flB && t0 < 0) t0 = flB.t0; if (t0 >= 0 && tHit < 0 && d.hp < hp0) tHit = now - t0; if (d.down > now) down = true; slid = Math.max(slid, wx - wp);
       if (flB && !hitSafe && now - t0 > 100) { hitSafe = true; hurtAt = -1; gojoHit(0, now); if (hurtAt >= 0) safe = false; } if (t0 >= 0 && !flB && tEnd < 0) tEnd = now - t0; });
     scKey('KeyL', false); scKey('KeyD', false); if (!ranS) return false;
     scT(t0 >= 0, label + ': WALKING FORWARD AND PRESSING BLUE DID NOT START THE SLIDE KICK', 'T0 ' + t0);
@@ -620,6 +652,19 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE (JUMP, CROUCH, ATTACK, DASH, BLOCK)', 'FRAMES ' + did);
   show('title'); return ran2;
 }
+async function scFlFoe() {      // v1.294 FLASH AS THE ENEMY (Training): his blows hurt you, his BLITZ is a hit and run (you are hurt, he is back where he started), his SLIDE KICK hurts you
+  const label = 'FLASH AS THE ENEMY'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 });
+  try { startPractice('gojo', 'cu8'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  scT(vs.foe === 'cu8' && fsWhy('train', 1, 'cu8') === '' && TRF.includes('cu8') && !!CU_GAME[8].bz, label + ': FLASH CANNOT BE PICKED AS THE ENEMY', '');
+  const d = dummy; d.mode = 'fighter'; if (!(await scUntil(() => pnow() - d.born > 1700, 80))) return false;
+  const hit = async (kind, gapx, frames) => { d.ai = 'rest'; d.aiAt = pnow(); d.restFor = 5000; d.fa = null; d.x = wx + gapx; d.vx = 0; d.stunUntil = 0; vs.hp = PHP; hurtAt = -1; hurtEnd = -1e9; const x0 = d.x; cuenStart(0, pnow(), kind); const ran = await scFrames(frames, () => { vs.hp = Math.min(vs.hp, PHP); }); return { ran, x0, hp: vs.hp, fa: d.fa }; };
+  let R = await hit('cu', 20, 14); for (let tr = 0; tr < 3 && R.ran && R.hp >= PHP; tr++) { await scFrames(20); R = await hit('cu', 20, 14); } if (!R.ran) return false;      // (the first try may find him between two of his own states: three tries) scT(R.hp < PHP, label + ': HIS RIGHT HOOK DID NOT HURT YOU', 'HEALTH ' + R.hp);
+  R = await hit('flblitz', 150, 24); if (!R.ran) return false; scT(R.hp < PHP && !R.fa && Math.abs(d.x - R.x0) <= 12, label + ': HIS BLITZ DID NOT HURT YOU AND END WHERE HE STARTED', 'HEALTH ' + R.hp + ', AT ' + (d.x - R.x0).toFixed(1) + ', ACTION ' + (R.fa && R.fa.type));
+  R = await hit('flslide', 100, 16); if (!R.ran) return false; scT(R.hp < PHP && !R.fa, label + ': HIS SLIDE KICK DID NOT HURT YOU', 'HEALTH ' + R.hp + ', ACTION ' + (R.fa && R.fa.type));
+  d.ai = 'think'; d.fa = null; d.restFor = 0; vs.hp = PHP; show('title'); return true;
+}
 async function scFighters() {
   SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -632,6 +677,8 @@ async function scFighters() {
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;
+  if (!(await scFlFoe())) return;
+  if (!(await scSeg('FLASH AS THE ENEMY IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('yuji', 'cu8'); }, 100, 83))) return;      // (v1.294 the enemy Flash fights on his own)
   if (!(await scShr())) return;
   if (!(await scSeg('IRON MAN AS THE ENEMY IN FREE PLAY', () => { SET.gore = 1; Object.assign(TR, { beh: 1, ehp: 0, php: 0, pce: 0 }); startPractice('gojo', 'cu5'); }, 100, 78))) return;      // (v1.208 the enemy Iron Man fights back: his chain, his bolts, his uppercut, his UNIBEAM)
   scCov('FIGHTERS', 1, 0);

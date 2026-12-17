@@ -12,6 +12,7 @@
 // v1.292 The user: "Now add if I walk forward then I will slide kick the enemy, no questions just make it, also add if I jump and use special then I'll kick the enemy hard and fast, make it very high quality so take your time and no questions asked okay? No planning and no asking for my permission to do shit okay? Just make it". Done without a question round (my choices): BLUE now also depends on the stick. On the ground: FORWARD = the SLIDE KICK (he drops and slides on his hip along the floor at up to 800 px/s, slowing down, with the near leg stretched out sole first: it lands on the enemy's legs when they are 34 px away, 8 HP and he is swept off his feet like by a SWEEP; he stops 18 px short of the enemy or after 150 px; 70 ms drop + up to 300 ms slide + 240 ms to get up; 3 s cooldown), BACK = the BICYCLE KICK, nothing = the BLITZ. In the air: FORWARD = the AIR KICK (kick him hard and fast: a 70 ms wind-up, then he shoots at the enemy at 800 px/s in 0.1 - 0.26 s with the body leaning back and the leg straight out, the boot hits his chest: 14 HP, knock-back 95, a 16 px launch, a 0.45 s stun, a big flash, a hard shake and a 65 ms hit stop; then he flips off him 40 px back and lands; a kick at nobody makes him fall; 4 s cooldown), BACK = the AIR FLURRY, and with the stick in the middle it is the AIR KICK when the enemy is farther than the punches reach (46 px) and the AIR FLURRY when he is close (so a plain jump + special always does the move that fits). The name on the button says which one it is right now. The pictures of the kicks are the upright poses turned about his hips (tools/flash_game.py `turned`, `heal` closes the holes that turning leaves).
 // v1.293 The user: "Add a flash hurt animations". So now he REACTS to a blow that hurts him (before, he stood there): the game picks one of ten reactions at random for every blow (a heavy one always the fourth, the uppercut flight the eighth) and plays them as pictures of the fighter's HURT lists (`hus`: one { f, ms } for each of the ten, like Ryu's, the reaction lasts as long as for everybody: RX_DUR): the HEAD SNAP (the head and chest jerk back, the arms fly, a spark), DOUBLED OVER (a gut punch), STAGGER (a step back), KNOCKED DOWN (he falls on his back, lies there a moment and gets up: for the heavy blows and the uppercut flight), LEGS BUCKLE; 32 pictures, 6 - 8 each, and the K.O. (6 pictures at 12 a second, the last one stays: he lies there). While he reacts the buttons do not work (the engine's rule for every fighter); his specials cannot be interrupted (nothing touches him while they play).
 const FL_HUR = ['hu', 'hb', 'hs', 'hs', 'hf', 'hu', 'hu', 'hf', 'hl', 'hl'], FL_HN = { hu: 6, hb: 6, hs: 6, hf: 8, hl: 6 }, FL_KO = 6;      // (which of the five sets each of the ten reactions shows, as for Ryu; how many pictures a set has; the pictures of the K.O.)
+// v1.294 The user: a MODE for Flash that is available only when he is about to die (around 10 % of his health), on the MODE button, once per fight, for 10 seconds: the whole screen turns grey like a 1950s TV (no glitches), the yellow lightning rods are always behind him, all his blows deal 50 % damage (cuS.dm 50) but nothing has a cooldown and the enemy cannot hurt him (gojoHit); the old specials are replaced: BLUE = a BARRAGE of 1000 punches in 1 s (15 HP in all); walking BACK + BLUE = the TORNADO (he spins round the enemy for 1 s, 20 HP, the enemy goes up and is frozen at once); walking FORWARD + BLUE = he steps back, blitzes forward and punches the enemy in the face (6 HP), the enemy flies back for 0.6 s and is frozen in the air for 1.5 s; in the air ATTACK = the SLAM (8 HP, the enemy is slammed back down, Flash drops a little but is still in the air). The TIME STOP: the enemy is frozen at once for the length of a move (flFrzStep: no movement, no AI, his air time and his reaction stand still, and nothing blocks), and then everything the move did lands on him at once (flMRelease: one big hit). 'And also add enemy AI, now make the game no questions': Flash can be the ENEMY too (see the end of this file). Without a health bar that can run out (Training with the health left on 0) the mode is available all the time, otherwise only at 10 % or less.
 const FL_WHO = 'cu8', FL_N = 16, FL_WK = 10, FL_BL = 8, FL_RX = 35, FL_DS = 6, FL_JP = 12, FL_CR = 5, FL_CI = 12, FL_CW = 8, FL_CJ = 5, FL_JC = 5, FL_BZ1 = 400, FL_BZ2 = 100, FL_BZ3 = 100, FL_BZG = 26, FL_BZB = 28, FL_BZD = 12, FL_SL_V = 450, FL_BK = 8, FL_FU = 4, FL_SL = 3, FL_BK_LOAD = 100, FL_BK_AIR = 480, FL_BK_LAND = 120, FL_BK_H = 38, FL_BK_D = 34, FL_BK_LG = 10, FL_BK_HIT = 0.3, FL_BK_DMG = 6, FL_FU_T = 400, FL_FU_N = 200, FL_FU_HP = 20, FL_FU_REACH = 46, FL_SK = 8, FL_AK = 4, FL_SK_DROP = 70, FL_SK_T = 300, FL_SK_REC = 240, FL_SK_D = 150, FL_SK_STOP = 18, FL_SK_DMG = 8, FL_AK_WIND = 70, FL_AK_V = 800, FL_AK_LIFT = 18, FL_AK_GAP = 26, FL_AK_DMG = 14, FL_AK_BACK = 40, FL_PNG = '/*__FL_PNG__*/';
 const FL_PU = [5, 5, 6, 4, 6], FL_BAR = 20;      // (the pictures of the five blows; the barrage's 4 pictures are shown 5 times in turn: 20 punches)
 const FL_BLOWS = [      // his M1: [name, damage, knock-back, launch height, the picture it lands on (1 - n), pictures a second, the step forward in px, the hit stop (ms), the shake]
@@ -22,22 +23,24 @@ const flBzOn = () => !!flB && flB.vs === vs;
 let flDir = 0, flDirAt = -1e9;      // (the way the stick was held last and when: a key let go a few milliseconds before the game reads BLUE still counts, 100 ms)
 const flDirNow = () => (keyR || padR) && !(keyL || padL) ? 1 : (keyL || padL) && !(keyR || padR) ? -1 : 0;
 const flBzDir = () => flDirNow() || (pnow() - flDirAt < 100 ? flDir : 0);
-const flBzKind = () => {      // what BLUE would start now. On the ground: forward = SLIDE KICK, back = BICYCLE KICK, else BLITZ. In the air: forward = AIR KICK, back = AIR FLURRY, else the one that fits: the flurry when the enemy is within the reach of the punches, the kick when he is farther
+const flBzKind = () => {      // what BLUE would start now. In the LAST RESORT mode: in the air or standing the BARRAGE, back the TORNADO, forward the BACK BLITZ.
+  if (flMOn()) { const dm = flBzDir(); return cuJumpAt >= 0 ? 'mbar' : dm < 0 ? 'mtor' : dm > 0 ? 'mfwd' : 'mbar'; }
+  // (outside the mode:) On the ground: forward = SLIDE KICK, back = BICYCLE KICK, else BLITZ. In the air: forward = AIR KICK, back = AIR FLURRY, else the one that fits: the flurry when the enemy is within the reach of the punches, the kick when he is farther
   const dr = flBzDir();
   if (cuJumpAt >= 0) return dr > 0 ? 'airkick' : dr < 0 ? 'flurry' : dummy && dummy.ko < 0 && Math.abs(dummy.x - wx) > FL_FU_REACH ? 'airkick' : 'flurry';
   return dr < 0 ? 'bike' : dr > 0 ? 'slide' : 'blitz';
 };
 const flBzLift = () => flBzOn() && (flB.kind === 'bike' || flB.kind === 'airkick') ? (flB.lift || 0) : null;      // (customScene: the height of the backflip, null = not mine)
-const FL_BZ_SAY = { blitz: 'BLITZ!', bike: 'BICYCLE KICK!', flurry: 'FLURRY!', slide: 'SLIDE KICK!', airkick: 'AIR KICK!' }, FL_BZ_LAB = { blitz: 'BLITZ', bike: 'BICYCLE<br>KICK', flurry: 'AIR<br>FLURRY', slide: 'SLIDE<br>KICK', airkick: 'AIR<br>KICK' };
+const FL_BZ_SAY = { blitz: 'BLITZ!', bike: 'BICYCLE KICK!', flurry: 'FLURRY!', slide: 'SLIDE KICK!', airkick: 'AIR KICK!', mbar: 'BARRAGE!', mtor: 'TORNADO!', mfwd: 'BLITZ!', mslam: 'SLAM!' }, FL_BZ_LAB = { blitz: 'BLITZ', bike: 'BICYCLE<br>KICK', flurry: 'AIR<br>FLURRY', slide: 'SLIDE<br>KICK', airkick: 'AIR<br>KICK', mbar: 'BARRAGE', mtor: 'TORNADO', mfwd: 'BLITZ' };
 function flBzTry(now, ctl) {      // customScene: BLUE was pressed (lpr): it starts when he is free, in a fight and the cooldown of that move is over (a press in the cooldown says WAIT); the BLITZ needs the enemy in front of him
   if (!ctl || flB || !flMe() || !dummy || dummy.ko >= 0 || dummy.cap || vs.ph !== 'fight') return;
   if (stance !== 'stand' || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
   const kind = flBzKind();
   if (kind === 'blitz' && dummy.x - wx < 8) { say('NO TARGET', wx, '#9a9aa8', 8, now); return; }
-  if (!mvOk('p', kind, now)) { say('WAIT', wx, '#9a9aa8', 8, now); return; }
-  mvUse('p', kind, now); flB = { kind, t0: now, x0: wx, vs, hit: false, xf: null, last: now, lift: 0, pinned: false, pin: 0, done: 0, stop: false };
+  if (!flMOn() && !mvOk('p', kind, now)) { say('WAIT', wx, '#9a9aa8', 8, now); return; }
+  if (!flMOn()) mvUse('p', kind, now); flB = { air: cuJumpAt >= 0, kind, t0: now, x0: wx, vs, hit: false, xf: null, last: now, lift: 0, pinned: false, pin: 0, done: 0, stop: false };
   if (kind === 'airkick') { flB.h0 = gojoLift || 0; flB.lift = flB.h0; cuJumpAt = -1; cuJumpC = cuLC = false; }      // (the AIR KICK takes over the jump: the script gives the height)
-  say(FL_BZ_SAY[kind], wx + 14, '#ffd84a', 8, now); snd('dash', kind === 'bike' ? 1 : 0); if (kind === 'blitz' || kind === 'bike' || kind === 'slide') puff(wx - 5, 5);
+  say(FL_BZ_SAY[kind], wx + 14, '#ffd84a', 8, now); snd('dash', kind === 'bike' ? 1 : 0); if (kind === 'blitz' || kind === 'bike' || kind === 'slide' || kind === 'mfwd') puff(wx - 5, 5);
 }
 function flBzHit(now) {      // the BLITZ punch lands in his face: 12 HP, the enemy is stunned for 0.5 s and held where he is, a flash, sparks and a shake (no hit stop: it would stretch the 0.6 s)
   const hit = cuHit(FL_BZD, now, { stun: 0.5, knock: 0, sy: 44 }, undefined, 70);
@@ -140,25 +143,108 @@ function flAirKickStep(g, P, e, d, now) {      // the AIR KICK: 70 ms of wind-up
   }
   snd('land', 1); puff(wx, 3); flB = null; return null;
 }
+// ---- v1.294 THE LAST RESORT MODE
+const FL_M_T = 10000, FL_M_HP = 0.1;
+let flM = null;      // (the mode: { vs, t0, until, last, frz: { pin, until } = the enemy is frozen, later: when to freeze him in the air after the back blitz })
+const flMOn = () => !!flM && flM.vs === vs;
+const flMAvail = () => flMe() && !!vs && vs.ph === 'fight' && !vs.flmUsed && !flMOn() && !!dummy && dummy.ko < 0 && (vs.hp <= PHP * FL_M_HP || (!!vs.practice && TR.php === 0));
+function flMTry(now, ctl) {      // customScene: the MODE button was pressed
+  if (!flMe() || !ctl || flMOn()) return;
+  if (!flMAvail()) { say(vs.flmUsed ? 'USED UP' : 'HP TOO HIGH', wx, '#9a9aa8', 8, now); return; }
+  flM = { vs, t0: now, until: now + FL_M_T, last: now, frz: null, later: null }; vs.flmUsed = true; CU_GAME[8].st.dm = 50; say('LAST RESORT!', wx + 14, '#ffffff', 10, now); snd('dash', 0); flash(now, 200, 0.35); shakeUntil = now + 200; shakeAmp = 2;
+}
+function flMEnd(now) { flM = null; if (CU_GAME[8]) CU_GAME[8].st.dm = 100; if (dummy) dummy.flFrozen = false; }
+function flFrzStep(now, dt) {      // every frame of the mode: the enemy is frozen while flM.frz says so (he stands still, his air time and his reaction stand still too, no AI, and nothing blocks: dBlocks); the back blitz freezes him in the air 0.6 s after its punch
+  const d = dummy, L = flM && flM.later; if (L && now >= L.at && d && d.ko < 0) { flM.frz = { pin: d.x, until: now + L.ms }; flM.later = null; }
+  const f = flM && flM.frz; if (!d) return; if (!f || now >= f.until || d.ko >= 0) { if (f) flM.frz = null; d.flFrozen = false; return; }
+  d.flFrozen = true; d.stunUntil = Math.max(d.stunUntil || 0, now + 200); d.vx = 0; d.x = f.pin; if (d.air) d.air.at += dt; if (d.rxAt) d.rxAt += dt;
+}
+function flMStep(now) {      // every frame (flTrail): the timer, the freeze, no cooldowns, the grey page of the pad, the MODE button
+  if (flM && (flM.vs !== vs || vs.ph !== 'fight' || now >= flM.until)) flMEnd(now);
+  const on = flMOn(); document.body.classList.toggle('flm', on); if (!on && CU_GAME[8].st.dm !== 100) CU_GAME[8].st.dm = 100;
+  if (on) { const dt = now - flM.last; flM.last = now; for (const k in mvc.p) delete mvc.p[k]; flFrzStep(now, dt); } else if (dummy && dummy.flFrozen) dummy.flFrozen = false;
+  const b = $('ce'), l = $('cel'); if (b && l) { const av = flMAvail(), t = on ? 'LIMIT<br>' + Math.ceil((flM.until - now) / 1000) : 'LAST<br>RESORT'; if (l.innerHTML !== t) l.innerHTML = t; const op = av || on ? '' : '0.35'; if (b.style.opacity !== op) b.style.opacity = op; }
+}
+function flMGray() {      // the very end of the frame: everything drawn so far goes grey (blend mode 'saturation' with a grey: the light of every pixel stays, the colour goes), like a 1950s TV; flMOver then draws what keeps its colour
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+}
+function flMRelease(now, dmg, o, n) {      // the time stop ends: everything the move did lands on the enemy at once, one big hit (the damage given is the real one: the mode's 50 % is taken back out first); n = how many punches it counts as
+  const d = dummy; if (!d || d.ko >= 0) return false; d.flFrozen = true; if (flM) flM.frz = null;
+  const hit = cuHit(dmg * 100 / cuS.dm, now, o, undefined, 1e9, -1e9); d.flFrozen = false;
+  if (hit) { if (n > 1) hits.n += n - 1; hitStop(60); shakeAmp = 4; shakeUntil = now + 260; flash(now, 150, 0.35); spark(d.x - 4, gy - 34, 26, ['#fff9b0', '#ffe14a', '#ffffff'], true, 1); }
+  return hit;
+}
+function flMBarStep(g, P, e, d, now, dt) {      // the BARRAGE: 1000 punches in 1 s, 15 HP in all. If the enemy is farther than 44 px he first blinks in (up to 250 ms); the enemy is frozen for the whole of it, then it all lands at once. In the air he hangs where he is
+  const B = flB; if (B.ra === undefined) { B.ra = d.x - wx > 44 ? Math.min(250, (d.x - wx) * 1.6) : 0; B.xa = wx; }
+  if (B.air && cuJumpAt >= 0) cuJumpAt += dt;
+  if (e < B.ra) { wx = B.xa + (Math.max(B.xa, d.x - 30) - B.xa) * Math.pow(e / B.ra, 1.4); return B.air ? P.flurry[0] : P.run[Math.floor(e / 40) % 4]; }
+  if (B.t1 === undefined) { B.t1 = e; if (flM) flM.frz = { pin: d.x, until: 1e18 }; }
+  const r = e - B.t1; if (r < 1000) { if (Math.random() < 0.7) spark(d.x - 6 + Math.random() * 8, gy - 20 - Math.random() * 30, 2, ['#fff9b0', '#ffffff'], false, 1); if (r % 3 < 1) { shakeAmp = 1; shakeUntil = now + 60; } const k = Math.floor(r / 25); return B.air ? P.flurry[k % 4] : g.atk[3][k % g.atk[3].length]; }
+  flMRelease(now, 15, { knock: 40, launch: 14, sy: 36 }, 1000); flB = null; return null;
+}
+function flMTorStep(g, P, e, d, now, dt) {      // the TORNADO: he blinks next to the enemy, the enemy is thrown up and frozen at once (0.1 s: about 18 px), 1 s of him spinning round the enemy (the wind: flMOver), then the 20 HP and the knock-back land at once
+  const B = flB; if (!B.fz) { B.fz = true; B.pin = d.x; wx = d.x - 40; d.air = airMake(now, 0, 200, AIR_G, 'up'); B.frAt = now + 100; }
+  if (!B.fr && now >= B.frAt) { B.fr = true; if (flM) flM.frz = { pin: B.pin, until: 1e18 }; }
+  if (e >= 1000) { flMRelease(now, 20, { knock: 60, sy: 36 }, 1); flB = null; return null; }
+  return EMPTY;      // (the picture is drawn by flMOver: three copies of him run round the enemy)
+}
+function flMFwdStep(g, P, e, d, now, dt) {      // the BACK BLITZ: 0 - 200 ms he steps back 36 px, 200 - 450 he blitzes forward, 450 - 550 the punch in the face (6 HP, the enemy is thrown back and up for 0.6 s), and 0.6 s after the punch the enemy is frozen in the air for 1.5 s
+  const B = flB, E1 = 200, E2 = 450, E3 = 550;
+  if (e < E1) { const u = e / E1; wx = B.x0 - 36 * u * u * (3 - 2 * u); return g.walk[((Math.floor(e / 25) * -1) % g.walk.length + g.walk.length) % g.walk.length]; }
+  if (B.xb === undefined) B.xb = wx;
+  if (e < E2) { const u = (e - E1) / (E2 - E1); wx = B.xb + (Math.max(B.xb, d.x - FL_BZG) - B.xb) * Math.pow(u, 1.5); return P.run[Math.floor(e / 40) % 4]; }
+  if (e < E3) { wx = Math.max(B.xb, d.x - FL_BZG); const k = Math.min(P.punch.length - 1, Math.floor((e - E2) / 25)); if (!B.hit && k >= 1) { B.hit = true; if (flMRelease(now, 6, { knock: 80, launch: 30, sy: 44 }, 1) && flM) flM.later = { at: now + 600, ms: 1500 }; } return P.punch[k]; }
+  flB = null; return null;
+}
+function flMSlamStep(g, P, e, d, now, dt) {      // the SLAM (in the air, ATTACK): he blinks to the enemy in the air, punches him down (8 HP, he is put on the floor whatever he was doing, frozen or flying), and drops a little (the jump goes on 160 ms further) but is still in the air
+  const B = flB; if (cuJumpAt >= 0) cuJumpAt += dt;
+  if (e < 90) { wx = B.x0 + (Math.max(B.x0, d.x - 24) - B.x0) * (e / 90); return P.flurry[0]; }
+  if (!B.hit) { B.hit = true; if (flM) flM.frz = null; d.air = null; d.airH = 0; d.flFrozen = true; const hit = cuHit(8 * 100 / cuS.dm, now, { knock: 6, sy: 40 }, undefined, 1e9, -1e9); d.flFrozen = false; if (hit) { cuFx([['d', 1]], now, true, []); hitStop(50); shakeAmp = 3; shakeUntil = now + 200; spark(d.x - 4, gy - 20, 16, ['#fff9b0', '#ffe14a', '#ffffff'], true, 1); puff(d.x, 5); } B.t1 = e; }
+  if (e < 90 + 160) return P.flurry[1];
+  if (cuJumpAt >= 0) cuJumpAt -= 160;      // (lower in the same jump)
+  flB = null; return null;
+}
+function flSlamTry(now, ctl) {      // customScene: ATTACK was pressed in the air in the mode
+  if (!ctl || flB || !flMOn() || !dummy || dummy.ko >= 0 || cuJumpAt < 0 || stance !== 'stand' || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
+  flB = { kind: 'mslam', air: true, t0: now, x0: wx, vs, hit: false, last: now, lift: 0 }; say('SLAM!', wx + 14, '#ffd84a', 8, now); snd('dash', 1);
+}
+function flMStepKind(g, P, e, d, now, dt) { const k = flB.kind; return k === 'mbar' ? flMBarStep(g, P, e, d, now, dt) : k === 'mtor' ? flMTorStep(g, P, e, d, now, dt) : k === 'mfwd' ? flMFwdStep(g, P, e, d, now, dt) : flMSlamStep(g, P, e, d, now, dt); }
+function flRodsDraw(now, cx) {
+  const a0 = ctx.globalAlpha;
+  for (const r of flRods) {
+    const u = (now - r.t0) / 260, X = Math.round(cx + (r.x - wx)), L = Math.round(r.len * (1 - 0.3 * u)); ctx.globalAlpha = Math.max(0, 1 - u);
+    for (let i = 0; i < L; i++) { const Y = Math.round(r.y + Math.sin((i + r.sd) * 0.9) * 1.2); ctx.fillStyle = i % 5 === 0 ? '#fff9b0' : '#ffe14a'; ctx.fillRect(X - i * (r.d || 1), Y, 1, 1); if (i % 3 === 0) { ctx.fillStyle = '#d9a40e'; ctx.fillRect(X - i * (r.d || 1), Y + 1, 1, 1); } }
+  }
+  ctx.globalAlpha = a0;
+}
+function flMOver(now, cx) {      // after the grey: the yellow lightning rods behind him, and the wind of the tornado with the three copies of him running round the enemy
+  flRodsDraw(now, cx);
+  const B = flB; if (!(B && B.kind === 'mtor' && B.fz && flBzOn())) return;
+  const e = now - B.t0, X = cx + Math.round(B.pin - wx), k = Math.min(1, e / 150);
+  for (let i = 0; i < 90; i++) { const h = i / 90 * 76, th = e * 0.05 + i * 0.9 + h * 0.03, r = (5 + 0.42 * h) * k; ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fff9b0' : '#ffe14a'; ctx.fillRect(Math.round(X + Math.cos(th) * r), Math.round(gy - 10 - h + Math.sin(th) * r * 0.3), i % 4 === 0 ? 3 : 2, 1); }
+}
+function flMGhosts(now, cx) {      // before the grey: three copies of him run round the enemy (they go grey too)
+  const B = flB; if (!(B && B.kind === 'mtor' && B.fz && flBzOn())) return;
+  const e = now - B.t0, X = cx + Math.round(B.pin - wx), P = CU_GAME[8].bz;
+  for (let c = 0; c < 3; c++) { const th = e * 0.0188 + c * 2.094, px = X + Math.cos(th) * 30, py = gy - 61 + Math.sin(th) * 6, pic = P.run[(Math.floor(e / 40) + c) % 4]; ctx.save(); ctx.translate(Math.round(px), 0); if (Math.sin(th) > 0) ctx.scale(-1, 1); ctx.globalAlpha = 0.9; ctx.drawImage(pic, -32, Math.round(py), 64, 64); ctx.restore(); }
+}
+function flMGrayAll(now, cx) { flMGhosts(now, cx); flMGray(); flMOver(now, cx); }
 function flBzStep(g, now) {      // customScene (the `sp` of the picture): where he is and which picture, in game time since the press
   if (!flB) return null;
   if (flB.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { flB = null; return null; }
   const e = now - flB.t0, dt = now - flB.last; flB.last = now;
+  if (flB.kind[0] === 'm') return flMStepKind(g, g.bz, e, dummy, now, dt);
   return flB.kind === 'blitz' ? flBlitzStep(g, g.bz, e, dummy, now) : flB.kind === 'bike' ? flBikeStep(g, g.bz, e, now) : flB.kind === 'slide' ? flSlideStep(g, g.bz, e, dummy, now) : flB.kind === 'airkick' ? flAirKickStep(g, g.bz, e, dummy, now) : flFlurryStep(g, g.bz, e, now, dt);
 }
-let flRods = [];      // (the lightning rods of the dash: { t0, x (a place of the world), y, len, sd })
-function flTrail(now, cx) {      // customScene, behind him: while he dashes two yellow lightning rods are made every frame a little behind him at any height of his body; they stay where they were made, a jagged line of pixels pointing back, and fade out
+let flRods = [];      // (the lightning rods of the dash: { t0, x (a place of the world), y, len, sd, d })
+function flTrail(now, cx) {      // customScene, behind him: while he dashes two yellow lightning rods are made every frame a little behind him at any height of his body; they stay where they were made, a jagged line of pixels pointing back, and fade out (in the LAST RESORT mode three a frame, always, and they are drawn after the grey: flMOver)
   { const dn = flDirNow(); if (dn) { flDir = dn; flDirAt = now; } }
-  const lb = $('lapl'), lk = flBzKind(), lt = FL_BZ_LAB[lk]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; { const bl = $('lap'); if (bl && bl.classList.contains('lg') !== (lk === 'bike')) bl.classList.toggle('lg', lk === 'bike'); }      // (BICYCLE is 7 letters: a little smaller, see the CSS of body.fl #lap.lg)      // (the name of his BLUE button: the move it would start now)
-  const kd = flBzOn() ? flB.kind : null, sl = kd === 'bike' || (kd === 'blitz' && flB.ts !== undefined), big = kd === 'blitz' && !sl, n = big ? 4 : kd === 'flurry' || kd === 'slide' || kd === 'airkick' ? 3 : sl ? 3 : cuDash ? 2 : 0, yr = kd === 'slide' ? 18 : kd === 'airkick' ? 34 : big ? 56 : 50;      // (the rods: four a frame in the BLITZ's run, three round the flurry and in a slide, two in the dash; sliding or flying back they trail on the other side)
+  flMStep(now);
+  const lb = $('lapl'), lk = flBzKind(), lt = FL_BZ_LAB[lk]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; { const bl = $('lap'), lgn = lk === 'bike' || lk === 'mbar' || lk === 'mtor'; if (bl && bl.classList.contains('lg') !== lgn) bl.classList.toggle('lg', lgn); }      // (BICYCLE, BARRAGE and TORNADO are 7 letters: a little smaller, see the CSS of body.fl #lap.lg)
+  const kd = flBzOn() ? flB.kind : null, sl = kd === 'bike' || (kd === 'blitz' && flB.ts !== undefined), big = kd === 'blitz' && !sl, n = big ? 4 : kd === 'flurry' || kd === 'slide' || kd === 'airkick' ? 3 : sl ? 3 : cuDash ? 2 : flMOn() ? 3 : 0, yr = kd === 'slide' ? 18 : kd === 'airkick' ? 34 : big ? 56 : 50;      // (the rods: four a frame in the BLITZ's run, three round the flurry and in a slide, two in the dash; sliding or flying back they trail on the other side)
   if (flMe() && n) for (let k = 0; k < n; k++) flRods.push({ t0: now, x: wx - (sl ? -1 : 1) * (2 + Math.random() * (big ? 8 : 12)), y: gy - (gojoLift || 0) - 3 - Math.random() * yr, len: (big ? 22 : 14) + Math.random() * (big ? 40 : 24), sd: (Math.random() * 100) | 0, d: sl ? -1 : 1 });
-  flRods = flRods.filter(r => now >= r.t0 && now - r.t0 < 260); if (!flRods.length) return;
-  const a0 = ctx.globalAlpha;
-  for (const r of flRods) {
-    const u = (now - r.t0) / 260, X = Math.round(cx + (r.x - wx)), L = Math.round(r.len * (1 - 0.3 * u)); ctx.globalAlpha = 1 - u;
-    for (let i = 0; i < L; i++) { const Y = Math.round(r.y + Math.sin((i + r.sd) * 0.9) * 1.2); ctx.fillStyle = i % 5 === 0 ? '#fff9b0' : '#ffe14a'; ctx.fillRect(X - i * (r.d || 1), Y, 1, 1); if (i % 3 === 0) { ctx.fillStyle = '#d9a40e'; ctx.fillRect(X - i * (r.d || 1), Y + 1, 1, 1); } }
-  }
-  ctx.globalAlpha = a0;
+  flRods = flRods.filter(r => now >= r.t0 && now - r.t0 < 260); if (!flRods.length || flMOn()) return;
+  flRodsDraw(now, cx);
 }
 let flPin = 0, flStopBar = -1;      // (where the barrage holds the enemy; when a blocked punch ended the barrage)
 function flBarrage(i, now) {      // one of the 20 punches of the barrage: the first one freezes the enemy for 0.7 s; every punch pins him in place (a little shake left and right); every third takes 1 HP, the others are free hits (they flinch him and spark); a blocked punch ends it
@@ -184,3 +270,46 @@ NAMES[FL_WHO] = 'FLASH'; CEC[FL_WHO] = ['#3a0707', '#ff3b2b', '#ffe98a', '#ff7a3
   a.src = FL_PNG;
 })();
 
+// ================================================================ v1.294 FLASH AS THE ENEMY (Training). The user: "also add enemy AI, now make the game no questions". The brain is the shared one of the custom enemies (tools/cuen.js, cuFoe): he walks up to arm's length (2.4 x faster than the others), throws the chain of his M1 (RIGHT HOOK, LEFT HOOK, KICK), now and then the UPPERCUT, and reads your blows like the others (stun, hurt, dodge, block and your swing: updateFighterVs); his hurt, block, dodge and K.O. pictures are the ones you see when you play him. His numbers (5, 5, 5, 9) are higher than his own because a punch of his is one of three. Two special moves of his own (the build patches hook flenTry, flenAct and flenLook into cuenSpecialTry, cuenSpecialAct and cuenActLook): the BLITZ, a hit and run (0.4 s run at you, the punch in your face for 14, through you, and a slide back to where he started; grade 2 and up, every 4.5 s) and the SLIDE KICK (a low slide that sweeps you off your feet for 8; every 3.5 s). He walks through you while he blitzes (physCollide skips him).
+let flenOk = false;
+function flenReg() {      // the numbers of his blows (the tables gojoHit reads), made the first time he is the enemy
+  if (flenOk) return true; const g = CU_GAME[8]; if (!g || !g.ev || !g.ev.length) return false;
+  KICKS.cu8 = []; const D = [5, 5, 5, 0, 9];
+  g.ev.forEach((ev, k) => ev.forEach(e => { if (e.k !== 'i' || e.d === undefined || e.cb) return; const o = cuenMods(e); e.gk = cuenK++; cuenNum(e.gk, D[k], o.knock ? o.knock * 6 : Math.min(120, 9 + D[k] * 2), { nb: !!o.gb, heavy: !!o.launch }); if (k === 2) KICKS.cu8.push(e.gk); }));
+  CUEN[8] = { chain: [0, 1, 2], far: [], farCd: 0, up: 4 };
+  CUEN_X.flblitz = cuenK++; cuenNum(CUEN_X.flblitz, 14, 90, { heavy: true }); CUEN_X.flslide = cuenK++; cuenNum(CUEN_X.flslide, 8, 70, { heavy: true }); KICKS.cu8.push(CUEN_X.flslide);
+  flenOk = true; return true;
+}
+function flenTry(now, ag, G) {      // his special moves (cuenSpecialTry asks every 0.35 - 0.8 s): the BLITZ from 60 - 320 px (grade 2 and up), the SLIDE KICK from 50 - 160 px
+  const d = dummy, r = Math.random(); d.sp = d.sp || {};
+  if (vs.gi >= 1 && ag >= 60 && ag <= 320 && now >= (d.sp.blitz || 0) && r < 0.35) { d.sp.blitz = now + 4500; cuenStart(0, now, 'flblitz'); return true; }
+  if (ag >= 50 && ag <= 160 && now >= (d.sp.slide || 0) && r < 0.3) { d.sp.slide = now + 3500; cuenStart(0, now, 'flslide'); return true; }
+  return false;
+}
+function flenAct(now, dt, gap, ag, toward, G, g, a, t) {      // what he does, every frame of the move (the enemy is on your right: his x is bigger than yours)
+  const d = dummy; if (a.x0 === undefined) { a.x0 = d.x; snd('dash', 0); puff(d.x, 4); }
+  if (vs.ph !== 'fight') { cuenEnd(now); return; }
+  if (a.type === 'flblitz') {
+    const tx = Math.min(a.x0, wx + FL_BZG);
+    if (t < 400) { const u = t / 400; d.x = a.x0 + (tx - a.x0) * Math.pow(u, 1.8); }
+    else if (t < 500) { d.x = Math.min(a.x0, wx + FL_BZG); if (!a.hit && t >= 425) { a.hit = true; if (ag <= 60 && gap > -4) gojoHit(CUEN_X.flblitz, now); } }
+    else if (t < 600) { if (a.xf === undefined) { a.xf = d.x; snd('dash', 1); } const u = (t - 500) / 100; d.x = a.xf + (wx - 28 - a.xf) * (1 - (1 - u) * (1 - u)); }
+    else { if (a.xs === undefined) { a.xs = d.x; a.ts = Math.max(250, Math.min(450, Math.abs(a.xs - a.x0) / FL_SL_V * 1000)); } const u = Math.min(1, (t - 600) / a.ts); d.x = a.xs + (a.x0 - a.xs) * (1 - (1 - u) * (1 - u)); if (u >= 1) { d.x = a.x0; cuenEnd(now); } }
+  } else {
+    if (t < 70) { /* (the drop) */ }
+    else if (t < 370) { if (a.xs === undefined) a.xs = d.x; const u = (t - 70) / 300, xe = Math.max(wx + 30, a.xs - 150); d.x = a.xs + (Math.min(a.xs, xe) - a.xs) * (1 - Math.pow(1 - u, 2.2)); if (!a.hit && d.x - wx <= 34) { a.hit = true; a.hitAt = now; if (gap > -4) gojoHit(CUEN_X.flslide, now); } }
+    else if (t >= 610) cuenEnd(now);
+  }
+}
+function flenLook(a, t, g, now) {      // the picture of his move by the time (his own pictures, the same ones as when you play him)
+  const P = g.bz;
+  if (a.type === 'flblitz') {
+    if (t < 400) return { src: P.run[Math.floor(t / 40) % 4] };
+    if (t < 500) return { src: P.punch[Math.min(3, Math.floor((t - 400) / 25))] };
+    if (t < 600) { const u = (t - 500) / 100; return { src: u < 0.55 ? P.pass[Math.min(1, Math.floor(u / 0.275))] : P.land[Math.min(2, Math.floor((u - 0.55) / 0.15))] }; }
+    return { src: P.slide[Math.min(2, Math.floor((t - 600) * 3 / (a.ts || 300)))] };
+  }
+  if (t < 70) return { src: P.sk[t < 35 ? 0 : 1] };
+  if (t < 370) return { src: a.hit && now - a.hitAt < 90 ? P.sk[3] : t < 220 ? P.sk[2] : P.sk[4] };
+  return { src: P.sk[5 + Math.min(2, Math.floor((t - 370) / 80))] };
+}
