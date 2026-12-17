@@ -381,7 +381,7 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
   const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 3 && g.atk.every(a => a.length === 6) && g.rdy.join() === '0,1,2' && g.an.join() === 'RIGHT HOOK,LEFT JAB,BACKFIST' && g.ev.every(l => l.length === 1 && l[0].d > 0) && g.bl.length === 6 && g.df.length === 8 && g.db.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE HAS A WALK BACK OR A CROUCH WALK)', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && ['dom', 'ce', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK, DASH AND BLUE SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && ['dom', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK, DASH, BLUE AND MODE SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   const x0 = wx; let did = 0;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
@@ -412,6 +412,34 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
     const ranP = await scFrames(60, i => { d.x = Math.max(d.x, wx + 22); TR.xHold = d.x; if (cuAtkAt >= 0 && was < 0 && ks[ks.length - 1] !== cuAtkK + ':' + np) ks.push(cuAtkK); was = cuAtkAt; if (cuAtkAt < 0 && np < 3 && i > 1) { atkReq = true; np++; } }); if (!ranP) return false;
     scT(ks.join() === '0,1,2' && d.hp < hp0 - 20, label + ': THE M1 COMBO DID NOT HIT WITH ITS THREE PUNCHES', 'PUNCHES ' + ks.join() + ', ENEMY ' + hp0 + ' > ' + d.hp);
     scT(stance === 'stand' && cuJumpAt < 0, label + ': HE WAS NOT STANDING AFTER THE COMBO', 'STANCE ' + stance); }
+  // v1.302 CARDS MODE (the MODE button, key E): the buttons on the right give way to the arm stick, the pictures have no far arm, ten cards under the health bar; 2 s with the arm down charges them, lifting it grabs 3 (the tapped ones first), pull back and swerve forward throws one (6, 10 charged, 0.4 s between throws); E again puts everything back
+  { d.hp = d.max = 1000; d.x = wx + 70; d.vx = 0; d.air = null; d.stunUntil = 0; TR.xHold = d.x; mvc.p = {}; hurtAt = -1; vs.hp = PHP; gbS = null; gbD = null; blkAt = blkEnd = -1; stance = 'stand'; if (!(await scFrames(20))) return false;
+    const G7 = CU_GAME[7], visA = i => getComputedStyle($(i)).visibility, arm = (x, y) => { gbArm.id = 99; gbArm.x = x; gbArm.y = y; };
+    scKey('KeyE', true); await scFrames(2); scKey('KeyE', false); if (!(await scFrames(6))) return false;
+    scT(gbCardsOn() && document.body.classList.contains('gbc') && G7.frames === G7.na.frames && G7.walk === G7.na.walk && getComputedStyle($('ajoy')).display === 'block' && visA('ce') === 'visible' && ['atk', 'blk', 'dash', 'lap'].every(i => visA(i) === 'hidden') && visA('joy') === 'visible' && gbCd.slots.join('') === '1111111111', label + ': CARDS MODE DID NOT PUT THE ARM STICK IN PLACE OF THE BUTTONS', 'ON ' + gbCardsOn() + ', DISPLAY ' + getComputedStyle($('ajoy')).display + ', SLOTS ' + gbCd.slots.join(''));
+    scT(G7.na.frames.length === 16 && G7.na.walk.length === 10 && G7.na.jump.length === 12 && G7.na.cr.length === 5 && G7.na.ci.length === 12 && G7.na.cj.length === 5 && G7.na.jc.length === 5 && Object.values(G7.na).every(l => l.every(c => c.width === 64 && c.height === 64 && GB_SHM.has(c))), label + ': THE PICTURES WITHOUT THE FAR ARM ARE NOT ALL THERE', '');
+    // the left stick still walks and jumps in Cards mode; attack, dash and block do nothing
+    const w0 = wx; scKey('KeyD', true); if (!(await scFrames(20))) return false; scKey('KeyD', false); scT(wx - w0 > 8, label + ': HE DID NOT WALK IN CARDS MODE', 'MOVED ' + (wx - w0));
+    let did2 = 0; for (const kk of ['KeyF', 'KeyB']) { scKey(kk, true); if (!(await scFrames(3, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || gbS) did2++; }))) return false; scKey(kk, false); } scT(did2 === 0, label + ': A BUTTON MOVE WORKED IN CARDS MODE', 'FRAMES ' + did2);
+    // 2 s with the arm down: charge (all ten cards charged)
+    d.x = wx + 70; TR.xHold = d.x; arm(0, 1); if (!(await scFrames(20))) return false; scT(gbCd.chgP > 0.2 && gbCd.chgP < 1 && gbCd.slots.join('') === '1111111111', label + ': THE CHARGE DID NOT BUILD UP WHILE THE ARM WAS DOWN', 'P ' + gbCd.chgP); if (!(await scFrames(24))) return false;
+    scT(gbCd.slots.join('') === '2222222222' && gbCd.hand.length === 0, label + ': TWO SECONDS WITH THE ARM DOWN DID NOT CHARGE THE TEN CARDS', 'SLOTS ' + gbCd.slots.join(''));
+    // tap two cards (red outline), then lift the arm out: he grabs 3: the two tapped ones and one more
+    const rc = $('game').getBoundingClientRect(), tapC = i => $('game').dispatchEvent(new PointerEvent('pointerdown', { clientX: rc.left + (6 + i * 9 + 3) * rc.width / VW, clientY: rc.top + 52 * rc.height / VH, bubbles: true }));
+    tapC(4); tapC(7); scT(gbCd.sel.join() === '4,7', label + ': A TAP ON A CARD DID NOT GIVE IT A RED OUTLINE', 'SEL ' + gbCd.sel.join()); tapC(7); scT(gbCd.sel.join() === '4', label + ': A SECOND TAP DID NOT TAKE THE OUTLINE OFF', 'SEL ' + gbCd.sel.join()); tapC(7);
+    arm(0.9, -0.3); if (!(await scFrames(5))) return false;
+    scT(gbCd.hand.length === 3 && gbCd.hand.every(q => q === true) && gbCd.slots[4] === 0 && gbCd.slots[7] === 0 && gbCd.slots.filter(v => v).length === 7 && gbCd.sel.length === 0, label + ': LIFTING THE ARM DID NOT GRAB THREE CHARGED CARDS (THE TAPPED ONES FIRST)', 'HAND ' + gbCd.hand.length + ', SLOTS ' + gbCd.slots.join(''));
+    // wind up (the stick back), swerve forward: one card flies and hits for 10 (charged); right away again: not yet (0.4 s)
+    const hp0 = d.hp; arm(-1, 0); if (!(await scFrames(3))) return false; arm(1, -0.1); if (!(await scFrames(2))) return false; const n1 = gbCd.cards.length + (hp0 - d.hp > 0 ? 1 : 0);
+    arm(-1, 0); if (!(await scFrames(1))) return false; arm(1, -0.1); await scFrames(1); const early = gbCd.hand.length;
+    scT(n1 === 1 && gbCd.hand.length === 2 && early === 2, label + ': ONE WIND-UP AND SWERVE DID NOT THROW EXACTLY ONE CARD (OR THE 0.4 S WAIT FAILED)', 'CARDS ' + n1 + ', HAND ' + gbCd.hand.length);
+    if (!(await scFrames(30))) return false; scT(hp0 - d.hp === 10, label + ': THE CHARGED CARD DID NOT HIT FOR 10', 'TOOK ' + (hp0 - d.hp));
+    // an uncharged card does 6: a new set (mode off and on), grab, throw
+    arm(0, 0); gbArm.id = null; if (!(await scFrames(3))) return false; scKey('KeyE', true); await scFrames(2); scKey('KeyE', false); if (!(await scFrames(4))) return false;
+    scT(!gbCardsOn() && !document.body.classList.contains('gbc') && G7.frames !== G7.na.frames && ['atk', 'blk', 'dash', 'lap'].every(i => visA(i) === 'visible') && getComputedStyle($('ajoy')).display === 'none', label + ': MODE AGAIN DID NOT PUT THE BUTTONS AND THE PICTURES BACK', 'ON ' + gbCardsOn());
+    scKey('KeyE', true); await scFrames(2); scKey('KeyE', false); if (!(await scFrames(4))) return false; d.hp = d.max = 1000; d.x = wx + 70; TR.xHold = d.x; arm(0.9, -0.2); if (!(await scFrames(6))) return false; const hp1 = d.hp;
+    arm(-1, 0); if (!(await scFrames(3))) return false; arm(1, -0.1); if (!(await scFrames(40))) return false; scT(hp1 - d.hp === 6 && gbCd.hand.length === 2, label + ': AN UNCHARGED CARD DID NOT HIT FOR 6', 'TOOK ' + (hp1 - d.hp) + ', HAND ' + gbCd.hand.length);
+    gbArm.id = null; gbArm.x = gbArm.y = 0; scKey('KeyE', true); await scFrames(2); scKey('KeyE', false); if (!(await scFrames(6))) return false; scT(!gbCardsOn(), label + ': CARDS MODE WAS STILL ON', ''); d.hp = d.max = 1000; d.x = wx + 200; TR.xHold = d.x; }
   // v1.299 BLOCK = DODGE, HURT, KO, LEAP DASH
   { d.hp = d.max = 1000; d.x = wx + 120; d.vx = 0; TR.xHold = d.x; vs.hp = PHP; hurtAt = -1; const G7 = CU_GAME[7], rnd = Math.random, small = 5;
     scT(G7.bl.length === 6 && G7.hu.length === 5 && G7.ko.length === 7 && G7.df.length === 8 && G7.hus.length === 10 && [].concat(G7.bl, G7.hu, G7.ko, G7.df, ...G7.hus.map(h => h.f)).every(c => c.width === 64 && c.height === 64), label + ': THE BLOCK, HURT, KO OR DASH PICTURES ARE NOT THERE', 'BL ' + G7.bl.length + ', HU ' + G7.hu.length + ', KO ' + G7.ko.length + ', DF ' + G7.df.length);
@@ -456,7 +484,7 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
     scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!gbS, label + ': A SPECIAL STARTED AGAIN IN ITS COOLDOWN', 'S ' + (gbS && gbS.kind));
     mvc.p = {}; d.x = wx + 300; d.vx = 0; TR.xHold = d.x; if (!(await scFrames(10))) return false; scKey('KeyL', true); await scFrames(2); scKey('KeyL', false); scT(!gbS, label + ': A SPECIAL STARTED WITH THE ENEMY FAR AWAY', 'S ' + (gbS && gbS.kind));
     d.hp = d.max = 1000; d.x = wx + 70; TR.xHold = d.x; mvc.p = {}; if (!(await scFrames(20))) return false; }
-  const keys = ['KeyE', 'KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;
+  const keys = ['KeyV', 'KeyQ', 'KeyH']; let kp = null; did = 0;
   const ran2 = await scFrames(60, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0) did++; });
   if (kp) scKey(kp, false);
   scT(did === 0, label + ': HE BLOCKED, DASHED OR ATTACKED WITH A BUTTON HE DOES NOT HAVE', 'FRAMES ' + did);

@@ -7,8 +7,10 @@
 // v1.299 The user: "Add a block anim where gambit gets in a fighting pose and whatever comes his way then he tries to dodge but if a hit is over 15 damage per attack so if its higher than 15 damage per attack then only a 50% chance of dodging and 30 HP to 20HP per attack its 25% chance to dodge and above that its 0%, add a hurt animations for him and his dash'll be him jumping forward, and add a KO animation for him". No question round. BLOCK (the button is back; 6 pictures: the fists come up to the face and the knees bend, the last picture holds) is a DODGE: while the guard is held, every blow of the enemy that reaches him from the front (gojoHit, a patch of the game: gbRoll) rolls its damage (what it would take off him, gbDodgeP): up to 15 he always dodges, 16 - 19: 50 %, 20 - 30: 25 %, above 30: 0 %. A dodge is a short backward hop (the jump pictures, 34 px back, 18 px high, 0.38 s, nothing touches him, the purple aura bursts and copies of him are left behind: gbDStep, gbGh); a dodge that fails takes the blow right through the guard (no block). HURT: three sets of pictures (A: the head snaps back, 5; B: doubled over, 6; F: a fall, a lie and getting up, 11) for the ten reactions as for Flash (hus), KO: 7 pictures (back, over, flat). DASH = a LEAP forward on the jump pictures (the stick back leaps back), 16 px high (gbDashLift, a patch of the lift). The new pictures are 83 - 117 of the strip.
 // v1.300 The user: "Make 10 different dodge animations and remove from any character a text from about that says what happened". No question round. TEN DODGES (GB_DK), one at random each time, never the same twice in a row: HOP BACK (the jump pictures), BACKFLIP and FRONT FLIP (the tucked jump picture turned all the way round while he hops: gbTurn), DUCK (the crouch pictures down, the crouch idle, up), LIMBO LEAN (his idle picture bent back about his feet), LEAP OVER (the dash pictures, forward, not into the enemy), SKID BACK (the walk pictures backwards, fast, leaning back), PIROUETTE (turned about his own height: gbSpin), BLINK (he fades out, is 46 px back and fades in, a purple burst at both places) and BACK ROLL (the crouch picture turned twice... once, low on the floor). All are made from his existing pictures at run time (no new art); nothing touches him in any of them. The words "DODGE!" and "NO DODGE" are not said any more, and the game's say() now drops the words that tell what happened to a blow (MISS, MISSED, WHIFF, BLOCKED, DODGE!, NO DODGE, PARRY!, GUARD BREAK, IMMUNE) for every fighter (a build patch).
 // v1.301 The user: "now add to his special that he will punch the enemy in the face and then rips his clothes just a tiny piece and then he explodes it on the enemy face, if he walks backwards then gambit will kick the enemy's face and then uppercut them, and if he walks forward then he'll charge forward and then he will punch and kick the enemy as he powers his hand up with purple energy and then punches hard". No question round. The BLUE button (the special) is back for him, like Flash's: the move depends on the stick (flBzDir): RIP BLAST (neutral: he steps in, a jab to the face 8, tears a scrap off the hem of his coat, holds it up glowing, presses it on the face and it EXPLODES 14), KICK + UPPERCUT (walking back: a high kick to the face 8, then an uppercut that throws the enemy up 12), CHARGE (walking forward: he runs in with purple copies behind him, a punch 7, a kick 7, then his hand is charged with purple energy for half a second and a hard punch 20 that throws him back and up). Each is a script (gbS, gbSStep: the picture and where he stands, like Flash's moves): nothing touches him, the buttons are dead, the enemy is held between the blows (pinned + stunned) and cannot block them; they have cooldowns (3 s, 3 s, 4.5 s: MV_CD keys gbrip, gbkick, gbcharge). The effects (the scrap, the glow of the hand, the explosions) are drawn in front of the sprites by gbFront. 17 new pictures (118 - 134 of the strip): the KICK (6), the UPPERCUT (6) and the RIP (5).
+// v1.302 The user (asked, he answered): "Add a new mode called "Cards" which then when used will replace a joystick with all the other moves including block and dash but the mode will still appear, so what the joystick does is control the user's hand which if i put down then I put my hands down but also under the health bar a 10 cards which are poker cards that have a purple aura so how the joystick works is it controls gambit's arm the back layer arm so if i point down for 2 seconds then I will charge up my cards and when I lift the hand out of behind the character then the user will grab 3 cards and if he winds up then he can throw one or if the user clicks on the cards under the health bar then they get a red outline making the cards i chose appear and when i throw or pull the joystick back and then i will swerve it forward then I will throw the cards". CARDS MODE (the MODE button, a free switch): the right-hand buttons (ATTACK, BLOCK, DASH, BLUE ...) are replaced by a second joystick (#ajoy) that moves his far arm, the left stick still walks, jumps and crouches (keys on a desktop: I up, K down, J back, L forward). The pictures are the ones WITHOUT the far arm (65 more pictures, 135 - 199 of the strip, swapped in for the mode) and the arm is drawn by code behind his body wherever the stick puts it (gbArmDraw; where his shoulder is comes from the picture: GB_SH). Stick DOWN (or let go) = the hand rests behind the coat; held there for 2 s it CHARGES: all 10 cards under the health bar are filled and become charged (purple, 10 damage instead of 6). Lifting the hand out of the rest zone with an empty hand GRABS 3 cards (the ones tapped red under the health bar first, else at random). With cards in the hand: pull the stick BACK (wind-up) and swerve it FORWARD within 0.7 s = one card is thrown, its height by the way the stick points as it comes forward; 0.4 s between throws. A card hits for 6 (10 charged), a small purple pop; the enemy can block it. The 10 cards are drawn by gbHud under the health bar (a tap on one with a card in it gives it a red outline: up to 3).
 // His pictures: 83 of 64 x 64 in one strip: 16 IDLE (a loop of 1.3 s at 12 a second: a breath, the card floats and its edge glows, the sparkles twinkle, the red eye flares and blinks once, the hem of the coat sways), 10 WALK (a loop of 0.6 s at wf a second), 12 JUMP, 5 CROUCH (down), 12 CROUCH IDLE, 5 CROUCH JUMP (the spring), 5 JUMP TO CROUCH (the landing), 3 x 6 PUNCH (right hook, left jab, backfist). His middle is column 32 and his soles are on row 62, like everyone's.
-const GB_WHO = 'cu7', GB_N = 16, GB_WK = 10, GB_JP = 12, GB_CR = 5, GB_CI = 12, GB_CJ = 5, GB_JC = 5, GB_LC = 250, GB_PU = 6, GB_BL = 6, GB_HA = 5, GB_HB = 6, GB_HF = 11, GB_KO = 7, GB_KK = 6, GB_UP = 6, GB_RP = 5, GB_HUR = ['a', 'b', 'a', 'b', 'f', 'a', 'b', 'f', 'a', 'b'], GB_PNG = '/*__GB_PNG__*/';
+const GB_WHO = 'cu7', GB_N = 16, GB_WK = 10, GB_JP = 12, GB_CR = 5, GB_CI = 12, GB_CJ = 5, GB_JC = 5, GB_LC = 250, GB_PU = 6, GB_BL = 6, GB_HA = 5, GB_HB = 6, GB_HF = 11, GB_KO = 7, GB_KK = 6, GB_UP = 6, GB_RP = 5, GB_SH = { frames: [0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0], walk: [1, 1, 0, 0, 0, 1, 1, 0, 0, 0], jump: [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], cr: [2, 5, 8, 11, 10], ci: [10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 10, 10], cj: [10, 7, -1, 0, 0], jc: [4, 8, 12, 11, 10] }, GB_HUR = ['a', 'b', 'a', 'b', 'f', 'a', 'b', 'f', 'a', 'b'], GB_PNG = '/*__GB_PNG__*/';
+const GB_SHM = new Map();
 let gbUI = false, gbLcAt = -1e9;      // (is his HUD on: the buttons are hidden, see tick)
 NAMES[GB_WHO] = 'GAMBIT'; CEC[GB_WHO] = ['#2a0a24', '#ff5cd6', '#ffd0f4', '#ff8fe0'];      // (his name on the HUD and his energy bar: the pink of his cards)
 const GB_BLOWS = [      // his M1: [name, damage, knock-back, the picture it lands on (1 - 6), pictures a second, the step forward in px, the hit stop (ms), the shake]
@@ -16,11 +18,12 @@ const GB_BLOWS = [      // his M1: [name, damage, knock-back, the picture it lan
 (() => {
   const a = new Image(); a.onload = () => {
     const cut = (n, k0) => Array.from({ length: n }, (_, i) => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(a, (k0 + i) * 64, 0, 64, 64, 0, 0, 64, 64); return c; });
-    const frames = cut(GB_N, 0), walk = cut(GB_WK, GB_N), jump = cut(GB_JP, GB_N + GB_WK), k1 = GB_N + GB_WK + GB_JP, cr = cut(GB_CR, k1), ci = cut(GB_CI, k1 + GB_CR), cj = cut(GB_CJ, k1 + GB_CR + GB_CI), jc = cut(GB_JC, k1 + GB_CR + GB_CI + GB_CJ), k2 = k1 + GB_CR + GB_CI + GB_CJ + GB_JC, atk = GB_BLOWS.map((b, k) => cut(GB_PU, k2 + k * GB_PU)), k3 = k2 + 3 * GB_PU, bl = cut(GB_BL, k3), ha = cut(GB_HA, k3 + GB_BL), hb = cut(GB_HB, k3 + GB_BL + GB_HA), hf = cut(GB_HF, k3 + GB_BL + GB_HA + GB_HB), ko = cut(GB_KO, k3 + GB_BL + GB_HA + GB_HB + GB_HF), k4 = k3 + GB_BL + GB_HA + GB_HB + GB_HF + GB_KO, kickP = cut(GB_KK, k4), upP = cut(GB_UP, k4 + GB_KK), ripP = cut(GB_RP, k4 + GB_KK + GB_UP), hsets = { a: ha, b: hb, f: hf };
+    const frames = cut(GB_N, 0), walk = cut(GB_WK, GB_N), jump = cut(GB_JP, GB_N + GB_WK), k1 = GB_N + GB_WK + GB_JP, cr = cut(GB_CR, k1), ci = cut(GB_CI, k1 + GB_CR), cj = cut(GB_CJ, k1 + GB_CR + GB_CI), jc = cut(GB_JC, k1 + GB_CR + GB_CI + GB_CJ), k2 = k1 + GB_CR + GB_CI + GB_CJ + GB_JC, atk = GB_BLOWS.map((b, k) => cut(GB_PU, k2 + k * GB_PU)), k3 = k2 + 3 * GB_PU, bl = cut(GB_BL, k3), ha = cut(GB_HA, k3 + GB_BL), hb = cut(GB_HB, k3 + GB_BL + GB_HA), hf = cut(GB_HF, k3 + GB_BL + GB_HA + GB_HB), ko = cut(GB_KO, k3 + GB_BL + GB_HA + GB_HB + GB_HF), k4 = k3 + GB_BL + GB_HA + GB_HB + GB_HF + GB_KO, kickP = cut(GB_KK, k4), upP = cut(GB_UP, k4 + GB_KK), ripP = cut(GB_RP, k4 + GB_KK + GB_UP), k5 = k4 + GB_KK + GB_UP + GB_RP, na = { frames: cut(GB_N, k5), walk: cut(GB_WK, k5 + GB_N), jump: cut(GB_JP, k5 + GB_N + GB_WK), cr: cut(GB_CR, k5 + GB_N + GB_WK + GB_JP), ci: cut(GB_CI, k5 + GB_N + GB_WK + GB_JP + GB_CR), cj: cut(GB_CJ, k5 + GB_N + GB_WK + GB_JP + GB_CR + GB_CI), jc: cut(GB_JC, k5 + GB_N + GB_WK + GB_JP + GB_CR + GB_CI + GB_CJ) }, hsets = { a: ha, b: hb, f: hf };
     const tipOf = c => { const sp = cuSpan(suAlpha(c), r => r - 1), o = {}; for (const r in sp) o[r] = sp[r][1]; return o; };      // (how far each row of a picture reaches in front of his middle column: the reach of his fist)
     const ev = GB_BLOWS.map((b, k) => { const tips = atk[k].map(tipOf), e = { f: b.f, k: 'i', d: b.d, sp: b.d, fx: (b.kn ? [['k', b.kn, 0, 0, -1]] : []).concat([['h', b.h, 0, 1, 0], ['w', b.w, 0, 1, 0]]), c: 0, src: -1, id: 0, dy: 0 }; e.tip = cuMaxRows([tips[b.f - 1], tips[b.f]]); return [e]; });      // (the impact of each blow: the limb on its landing picture and the next, a knock-back, and if it hit a hit stop and a shake)
     const body = cuWiden(frames.map(c => cuSpan(suAlpha(c), r => r - 1))), hs = Object.values(body).map(v => v[1]).sort((x, y) => x - y);      // (the widest every row of his idle pictures gets: his body in the hitboxes of the enemy's blows, and the middle of the rows' reach for the push, like Iron Man's)
-    CU_GAME[7] = { name: 'GAMBIT', frames, walk, jump, cr, ci, cj, jc, crMs: 60, kickP, upP, ripP, hu: ha, hus: GB_HUR.map((q, k) => ({ f: hsets[q], ms: RX_DUR[k] / hsets[q].length })), ko, bl, df: [jump[0], jump[2], jump[3], jump[4], jump[5], jump[7], jump[9], jump[10]], db: [], atk, an: GB_BLOWS.map(b => b.n), rdy: [0, 1, 2], cl: [], ev, set: GB_BLOWS.map(b => ({ v: b.v, m: b.m, c: 0, d: 0 })), vfx: GB_BLOWS.map(() => []), vxs: GB_BLOWS.map(() => []), tipAll: ev.map(l => cuMaxRows(l.map(e => e.tip))), body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 17, gb: true, st: { ...cuStats(null), fw: 44, bk: 40, jh: 24, jt: 713, cw: 0, dfw: 62, dbk: 50, dtm: 340 } };      // (no wbk and no cwk, an EMPTY list there would make customScene divide by 0: customScene plays the walk backward and crouched he just stays on his crouch idle; cw 0: he cannot move crouched; crMs 60: the crouch takes 5 x 60 ms; customScene plays the walk backward when he walks back; wf 17 pictures a second: a step of his feet on the floor (15 px) lasts 0.35 s, so they go back at about the speed he walks (44 forward, 40 back px/s); jh / jt: the jump is 24 px high and lasts 0.7 s, like the others')
+    CU_GAME[7] = { name: 'GAMBIT', frames, walk, jump, cr, ci, cj, jc, crMs: 60, kickP, upP, ripP, na, hu: ha, hus: GB_HUR.map((q, k) => ({ f: hsets[q], ms: RX_DUR[k] / hsets[q].length })), ko, bl, df: [jump[0], jump[2], jump[3], jump[4], jump[5], jump[7], jump[9], jump[10]], db: [], atk, an: GB_BLOWS.map(b => b.n), rdy: [0, 1, 2], cl: [], ev, set: GB_BLOWS.map(b => ({ v: b.v, m: b.m, c: 0, d: 0 })), vfx: GB_BLOWS.map(() => []), vxs: GB_BLOWS.map(() => []), tipAll: ev.map(l => cuMaxRows(l.map(e => e.tip))), body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 17, gb: true, st: { ...cuStats(null), fw: 44, bk: 40, jh: 24, jt: 713, cw: 0, dfw: 62, dbk: 50, dtm: 340 } };      // (no wbk and no cwk, an EMPTY list there would make customScene divide by 0: customScene plays the walk backward and crouched he just stays on his crouch idle; cw 0: he cannot move crouched; crMs 60: the crouch takes 5 x 60 ms; customScene plays the walk backward when he walks back; wf 17 pictures a second: a step of his feet on the floor (15 px) lasts 0.35 s, so they go back at about the speed he walks (44 forward, 40 back px/s); jh / jt: the jump is 24 px high and lasts 0.7 s, like the others')
+  for (const k in na) na[k].forEach((c, i) => GB_SHM.set(c, GB_SH[k][i]));      // (the shoulder of each picture without the far arm: how many rows the picture is lowered)
   };
   a.src = GB_PNG;
 })();
@@ -142,6 +145,7 @@ function gbChargeStep(g, S, e, d, now) {      // he runs in (purple copies behin
 }
 function gbDisc(X, Y, r, col, a) { if (a <= 0 || r < 1) return; ctx.globalAlpha = a; ctx.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); ctx.fillRect(X - w, Y + y, w * 2, 1); } }
 function gbFront(now, cx) {      // in front of the sprites: the scrap he tore off, the glow of his hand, and the explosions
+  if (gbCardsOn()) gbCardsFront(now, cx);
   const a0 = ctx.globalAlpha, S = gbSOn() ? gbS : null, ly = gojoLift || 0, hx0 = cx - 32, hy0 = gy - 61 - ly;
   if (S && S.kind === 'gbrip' && S.R0 !== undefined) {      // the scrap: from the hem to the hand, in the fingers, and from the hand to the face
     const e = S.e, T0 = S.R0 + 170, f = u => Math.max(0, Math.min(1, u)); let X = null, Y = 0, gl = 0.5;
@@ -159,7 +163,7 @@ function gbFront(now, cx) {      // in front of the sprites: the scrap he tore o
   for (const q of gbFx) {
     const u = (now - q.t0) / q.ms, X = Math.round(cx + q.x - wx), Y = q.y;
     if (q.tear) { ctx.globalAlpha = 1 - u; for (let i = 0; i < 6; i++) { const an = i * 1.1 + 0.4, rr = 2 + 7 * u * (1 + (i % 3) * 0.4); ctx.fillStyle = i % 2 ? '#5a5a22' : '#8a8a3a'; ctx.fillRect(Math.round(X + Math.cos(an) * rr), Math.round(Y + Math.sin(an) * rr), 1, 1); } ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 2, Y, 5, 1); continue; }
-    const R = q.big ? 26 : 18, ee = 1 - (1 - u) * (1 - u);
+    const R = q.small ? 11 : q.big ? 26 : 18, ee = 1 - (1 - u) * (1 - u);
     if (u < 0.3) gbDisc(X, Y, Math.round(R * 0.6 * (1 - u / 0.3) + 2), '#ffffff', 1 - u / 0.3);
     gbDisc(X, Y, Math.round(R * 0.5 * ee), '#ff5cd6', 0.45 * (1 - u)); gbDisc(X, Y, Math.round(R * 0.35 * ee), '#b06bff', 0.55 * (1 - u));
     for (let i = 0; i < 3; i++) gbRing(X, Y, R * ee * (0.55 + 0.25 * i), R * ee * (0.55 + 0.25 * i) * 0.7, ['#ffffff', '#ff8fe0', '#7a2bff'][i], (1 - u) * 0.9);
@@ -169,6 +173,120 @@ function gbFront(now, cx) {      // in front of the sprites: the scrap he tore o
   }
   ctx.globalAlpha = a0;
 }
+// ---- v1.302 CARDS MODE (the MODE button): a second joystick moves his far arm; poker cards with a purple aura under the health bar are the ammunition
+const GB_AR = 17, GB_CARDS = 10;      // (the length of the arm in px, how many cards there are)
+let gbCd = { on: false, vs: null, slots: [], sel: [], hand: [], restAt: -1, chgP: 0, chgDone: false, wasRest: true, wind: 0, nextAt: 0, hist: [], cards: [], last: 0, hx: 0, hy: 0, hd: 0, flashAt: -1e9, rz: 0, cp: 0 };
+const gbArm = { x: 0, y: 0, id: null, keys: {} };      // (the arm stick: the finger on #ajoy, or the keys I K J L)
+const gbCardsOn = () => gbCd.on && gbCd.vs === vs;
+const gbArmX = () => gbArm.id !== null ? gbArm.x : (gbArm.keys.KeyL ? 1 : 0) - (gbArm.keys.KeyJ ? 1 : 0), gbArmY = () => { const y = gbArm.id !== null ? gbArm.y : (gbArm.keys.KeyK ? 1 : 0) - (gbArm.keys.KeyI ? 1 : 0), x = gbArmX(); return gbArm.id === null && x && y ? y * 0.7 : y; };
+function gbCardsSet(on, now) {      // the mode on or off: the pictures without the far arm go in (or the others come back), ten new cards, the right-hand buttons give way to the arm stick
+  const g = CU_GAME[7]; if (!g || !g.na) return;
+  if (on && !gbCd.on) { g.std = { frames: g.frames, walk: g.walk, jump: g.jump, cr: g.cr, ci: g.ci, cj: g.cj, jc: g.jc }; Object.assign(g, g.na); }
+  else if (!on && gbCd.on && g.std) Object.assign(g, g.std);
+  gbCd.on = on; gbCd.vs = vs; gbCd.slots = Array(GB_CARDS).fill(1); gbCd.sel = []; gbCd.hand = []; gbCd.restAt = -1; gbCd.chgP = 0; gbCd.chgDone = false; gbCd.wasRest = true; gbCd.wind = 0; gbCd.cards = []; gbCd.hist = []; gbArm.x = gbArm.y = 0; gbArm.keys = {};
+  document.body.classList.toggle('gbc', on);
+}
+function gbCardsToggle(now, ctl) {      // customScene: the MODE button was pressed: Cards on or off (free)
+  if (!ctl || gbS || gbDOn() || vs.ph !== 'fight') return;
+  gbCardsSet(!gbCardsOn(), now); snd('dash', 0); gbRings.push({ t0: now, x: wx, big: true });
+}
+function gbGrab(now) {      // the hand comes out of the rest zone empty: it takes 3 cards (the tapped ones first, the others at random), they leave the row under the health bar
+  const C = gbCd, have = []; C.slots.forEach((v, i) => { if (v) have.push(i); }); if (!have.length) return;
+  const pick = C.sel.filter(i => C.slots[i]); const rest = have.filter(i => !pick.includes(i)); while (pick.length < 3 && rest.length) pick.push(rest.splice((Math.random() * rest.length) | 0, 1)[0]);
+  C.hand = pick.slice(0, 3).map(i => { const q = C.slots[i] === 2; C.slots[i] = 0; return q; }); C.sel = []; snd('swing', 0);
+}
+function gbCharge(now) {      // 2 s with the hand down: ten cards, all of them charged
+  const C = gbCd; C.slots = Array(GB_CARDS).fill(2); C.hand = C.hand.map(() => true); C.flashAt = now; gbRings.push({ t0: now, x: wx, big: true }); snd('cecrackle'); shakeAmp = 1; shakeUntil = now + 120;
+}
+function gbThrow(now, yAvg) {      // a card leaves the hand: straight ahead, up or down by the way the stick pointed as it came forward
+  const C = gbCd, q = C.hand.shift(), phi = Math.max(-1, Math.min(1, yAvg)) * 0.5;
+  C.cards.push({ x: wx + (C.hx - Math.round(VW / 2)), y: C.hy, vx: Math.cos(phi) * 300, vy: Math.sin(phi) * 300, chg: q, t0: now, rot: phi });
+  C.nextAt = now + 400; C.wind = 0; snd('swing', 1);
+}
+function gbCardHit(now, c) {      // a card reaches the enemy: 6 (10 charged), a small purple pop; true when it is gone
+  const d = dummy, ah = d.airH || 0; if (Math.abs(d.x - c.x) > 10 || c.y < gy - 62 - ah || c.y > gy - ah + 2) return false;
+  const hit = cuHit(c.chg ? 10 : 6, now, { knock: 1, sy: Math.max(8, gy - c.y) }, c.x, 12, -12);
+  if (hit) { gbFx.push({ t0: now, ms: 380, x: c.x, y: Math.round(c.y), big: false, small: true }); snd('smack', 0); }
+  return hit || dBlocks();
+}
+function gbArmDraw(cx, sh) {      // the far arm, behind his body: from his shoulder (it moves with his picture) down, back or out to where the stick points
+  const C = gbCd, sx = cx - 32 + 30.5, sy = gy - 61 - (gojoLift || 0) + 18.5 + sh, ax = gbArmX(), ay = gbArmY(), m = Math.hypot(ax, ay), th = m < 0.35 ? Math.PI / 2 : Math.atan2(ay, ax), dx = Math.cos(th), dy = Math.sin(th);
+  const hx = sx + dx * GB_AR, hy = sy + dy * GB_AR, ex = sx + dx * GB_AR * 0.5 - dy * 2.6, ey = sy + dy * GB_AR * 0.5 + dx * 2.6; C.hx = hx; C.hy = hy; C.hd = th;
+  const seg = (x0, y0, x1, y1, w, col) => { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = i / n; ctx.fillRect(Math.round(x0 + (x1 - x0) * u - w / 2), Math.round(y0 + (y1 - y0) * u - w / 2), w, w); } };
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = 1;
+  seg(sx, sy, ex, ey, 5, '#0f0b14'); seg(ex, ey, hx, hy, 5, '#0f0b14'); seg(sx, sy, ex, ey, 3, '#34321c'); seg(ex, ey, hx, hy, 3, '#2a2818'); seg(hx - dx, hy - dy, hx + dx * 1.5, hy + dy * 1.5, 4, '#0f0b14'); seg(hx - dx * 0.5, hy - dy * 0.5, hx + dx, hy + dy, 3, '#1b1826');
+  ctx.globalAlpha = a0;
+}
+function gbCdStep(now, cx, src) {      // every frame of the mode (gbAura): the stick, the rest zone and the charge, the grab, the throw, the cards that fly, the arm
+  const C = gbCd, dt = Math.min(0.05, Math.max(0, (now - (C.last || now)) / 1000)); C.last = now;
+  const ax = gbArmX(), ay = gbArmY(), m = Math.hypot(ax, ay), deg = Math.atan2(ay, ax) * 180 / Math.PI, rest = m < 0.35 || (deg >= 50 && deg <= 130), down = m >= 0.5 && deg >= 50 && deg <= 130;      // (rest: the hand is behind his coat; down: the stick is really pushed down, which is what charges the cards)
+  C.hist.push({ t: now, y: ay }); while (C.hist.length && now - C.hist[0].t > 150) C.hist.shift();
+  if (down) { if (C.restAt < 0) C.restAt = now; C.chgP = Math.min(1, (now - C.restAt) / 2000); if (C.chgP >= 1 && !C.chgDone) { C.chgDone = true; gbCharge(now); } }
+  else { C.restAt = -1; C.chgP = 0; C.chgDone = false; }
+  if (rest) C.wind = 0;
+  if (!rest && C.wasRest && C.hand.length === 0) gbGrab(now);
+  C.wasRest = rest;
+  if (C.hand.length && !rest && vs.ph === 'fight') { if (ax < -0.45) C.wind = now; else if (C.wind && now - C.wind > 700) C.wind = 0; else if (C.wind && ax > 0.25) { if (now >= C.nextAt) gbThrow(now, C.hist.reduce((t, h) => t + h.y, 0) / C.hist.length); else C.wind = 0; } }      // (a swerve in the 0.4 s wait is lost: no throw waits for the wait to end)
+  C.rz = rest ? 1 : 0;
+  if (!vs.ph || vs.ph !== 'fight') C.wind = 0;
+  for (const c of C.cards) { c.x += c.vx * dt; c.y += c.vy * dt; c.gone = gbCardHit(now, c) || Math.abs(c.x - wx) > 280 || c.y < -20 || c.y > gy + 10; }
+  C.cards = C.cards.filter(c => !c.gone);
+  const sh = src ? GB_SHM.get(src) : undefined; C.arm = sh !== undefined; if (sh !== undefined) gbArmDraw(cx, sh);
+}
+const GB_SUIT = [['101', '111', '010'], ['010', '111', '010'], ['010', '111', '111'], ['010', '111', '101']];      // (the pip of a card: a heart, a diamond, a spade, a club)
+function gbCardImg(chg, i) {      // one poker card, 7 x 10: white, a purple edge (pale when charged) and a pip in the middle (red or black)
+  const c = document.createElement('canvas'); c.width = 7; c.height = 10; const q = c.getContext('2d'); q.fillStyle = chg ? '#e6c8ff' : '#9a55ff'; q.fillRect(0, 0, 7, 10); q.fillStyle = '#f8f4ff'; q.fillRect(1, 1, 5, 8);
+  q.fillStyle = i % 4 < 2 ? '#d8202c' : '#1b1826'; GB_SUIT[i % 4].forEach((row, y) => { for (let x = 0; x < 3; x++) if (row[x] === '1') q.fillRect(2 + x, 3 + y, 1, 1); }); q.fillStyle = q.fillStyle; q.fillRect(1, 1, 1, 1); q.fillRect(5, 8, 1, 1); return c;
+}
+const GB_CIMG = [0, 1].map(k => [0, 1, 2, 3].map(i => gbCardImg(!!k, i)));
+function gbHud(now, ux, uy) {      // after the health bars: the ten cards under the health bar, with their purple aura; red outline = chosen to be grabbed; a purple line under them while he charges
+  if (!gbCardsOn()) return; const C = gbCd, a0 = ctx.globalAlpha; ctx.save(); ctx.translate(ux, uy);
+  for (let i = 0; i < GB_CARDS; i++) {
+    const x = 6 + i * 9, y = 47, v = C.slots[i], ch = v === 2, pu = 0.5 + 0.5 * Math.sin(now / 220 + i * 0.7);
+    if (v) { ctx.globalAlpha = (ch ? 0.55 : 0.3) * (0.6 + 0.4 * pu); ctx.fillStyle = ch ? '#e6c8ff' : '#7a2bff'; ctx.fillRect(x - 1, y - 1, 9, 12); ctx.globalAlpha = 1; ctx.drawImage(GB_CIMG[ch ? 1 : 0][i % 4], x, y); if (ch && ((now / 120 + i) | 0) % 6 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 6, y - 1, 1, 1); } }
+    else { ctx.globalAlpha = 0.5; ctx.fillStyle = '#3a3050'; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x, y + 9, 7, 1); ctx.fillRect(x, y, 1, 10); ctx.fillRect(x + 6, y, 1, 10); ctx.globalAlpha = 1; }
+    if (C.sel.includes(i) && v) { ctx.fillStyle = '#ff2a2a'; ctx.fillRect(x - 2, y - 2, 11, 1); ctx.fillRect(x - 2, y + 11, 11, 1); ctx.fillRect(x - 2, y - 2, 1, 14); ctx.fillRect(x + 8, y - 2, 1, 14); }
+  }
+  if (C.chgP > 0 && C.chgP < 1) { ctx.fillStyle = '#241033'; ctx.fillRect(6, 59, 90, 2); ctx.fillStyle = '#b06bff'; ctx.fillRect(6, 59, Math.round(90 * C.chgP), 2); }
+  if (now - C.flashAt < 400) { ctx.globalAlpha = 1 - (now - C.flashAt) / 400; ctx.fillStyle = '#ffffff'; ctx.fillRect(5, 46, 92, 13); }
+  ctx.restore(); ctx.globalAlpha = a0;
+}
+function gbCardsFront(now, cx) {      // in front of the sprites: the cards in his hand (a fan with an aura), the energy he gathers while he charges, the cards that fly
+  const C = gbCd, a0 = ctx.globalAlpha;
+  if (C.arm && C.hand.length && !C.rz) {
+    const th = C.hd, n = C.hand.length, hx = C.hx + Math.cos(th) * 4, hy = C.hy + Math.sin(th) * 4;
+    gbDisc(Math.round(hx), Math.round(hy), 9, '#7a2bff', 0.22 + 0.1 * Math.sin(now / 150)); ctx.globalAlpha = 1;
+    for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * 0.42; ctx.save(); ctx.translate(Math.round(hx), Math.round(hy)); ctx.rotate(th + Math.PI / 2 + off); ctx.drawImage(GB_CIMG[C.hand[k] ? 1 : 0][k % 4], -3, -12); ctx.restore(); }
+  }
+  if (C.arm && C.chgP > 0.05 && C.chgP < 1) {      // the energy he gathers at his hand and round him
+    const r = 2 + 8 * C.chgP, X = Math.round(C.hx), Y = Math.round(C.hy); gbDisc(X, Y, r + 2, '#3a1070', 0.3); gbDisc(X, Y, r, '#7a2bff', 0.45); gbDisc(X, Y, Math.max(1, r - 3), '#e6c8ff', 0.7);
+    ctx.globalAlpha = 1; for (let i = 0; i < 6; i++) { const t = now / 100 + i * 1.05, rr = r + 3 + (i % 2) * 2; ctx.fillStyle = i % 2 ? '#e6c8ff' : '#b06bff'; ctx.fillRect(Math.round(X + Math.cos(t) * rr), Math.round(Y + Math.sin(t) * rr * 0.8), 1, 1); }
+    if (((now / 300) | 0) !== C.cp) { C.cp = (now / 300) | 0; gbRings.push({ t0: now, x: wx, big: false }); }
+  }
+  for (const c of C.cards) {
+    const X = Math.round(cx + c.x - wx), Y = Math.round(c.y), spin = Math.cos((now - c.t0) / 45);
+    gbDisc(X, Y, 6, '#7a2bff', 0.25); ctx.globalAlpha = 0.5; ctx.fillStyle = '#b06bff'; for (let k = 1; k <= 3; k++) ctx.fillRect(Math.round(X - c.vx * 0.012 * k), Math.round(Y - c.vy * 0.012 * k), 2, 1);
+    ctx.globalAlpha = 1; ctx.save(); ctx.translate(X, Y); ctx.rotate(c.rot + Math.PI / 2 * 0); ctx.scale(Math.max(0.25, Math.abs(spin)), 1); ctx.drawImage(GB_CIMG[c.chg ? 1 : 0][(c.t0 | 0) % 4], -3, -5); ctx.restore();
+  }
+  ctx.globalAlpha = a0;
+}
+(() => {      // the arm stick (the finger on #ajoy), the keys I K J L, and the taps on the cards under the health bar
+  const el = $('ajoy'), kn = $('aknob'), cvs = $('game'); if (!el || !kn || !cvs) return; const set = (dx, dy) => { kn.style.setProperty('--kx', dx + 'px'); kn.style.setProperty('--ky', dy + 'px'); };
+  const move = e => { const r = el.getBoundingClientRect(), R = r.width * 0.3; let dx = (e.clientX - (r.left + r.width / 2)) / R, dy = (e.clientY - (r.top + r.height / 2)) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } set(dx * R, dy * R); gbArm.x = dx; gbArm.y = dy; };
+  const rel = () => { gbArm.id = null; gbArm.x = gbArm.y = 0; el.classList.remove('on'); set(0, 0); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); if (gbArm.id !== null) return; gbArm.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch (err) { /* older WebViews */ } el.classList.add('on'); move(e); });
+  el.addEventListener('pointermove', e => { if (e.pointerId === gbArm.id) move(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, e => { if (e.pointerId === gbArm.id) rel(); }));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  const live = () => gbCardsOn() && state === 'play' && !!vs && vs.me === GB_WHO;
+  addEventListener('keydown', e => { if (!live()) return; if (e.code === 'KeyI' || e.code === 'KeyK' || e.code === 'KeyJ' || e.code === 'KeyL') { gbArm.keys[e.code] = true; e.stopImmediatePropagation(); e.preventDefault(); } else if (e.code === 'KeyB' || e.code === 'KeyV' || e.code === 'KeyH' || e.code === 'KeyF') e.stopImmediatePropagation(); }, true);
+  addEventListener('keyup', e => { if (e.code === 'KeyI' || e.code === 'KeyK' || e.code === 'KeyJ' || e.code === 'KeyL') { if (gbArm.keys[e.code]) { delete gbArm.keys[e.code]; e.stopImmediatePropagation(); } } }, true);
+  cvs.addEventListener('pointerdown', e => {
+    if (!live()) return; const r = cvs.getBoundingClientRect(), x = (e.clientX - r.left) * VW / r.width, y = (e.clientY - r.top) * VH / r.height; if (y < 43 || y > 61) return;
+    const i = Math.floor((x - 6) / 9); if (i < 0 || i >= GB_CARDS || !gbCd.slots[i]) return; const at = gbCd.sel.indexOf(i);
+    if (at >= 0) gbCd.sel.splice(at, 1); else { gbCd.sel.push(i); if (gbCd.sel.length > 3) gbCd.sel.shift(); }
+  });
+})();
 function gbGhosts(now, cx) {      // the copies of him the hop leaves behind: they fade in 0.25 s
   gbGh = gbGh.filter(o => now - o.t < 250 && o.t <= now); if (!gbGh.length) return; const a0 = ctx.globalAlpha;
   for (const o of gbGh) { ctx.globalAlpha = 0.45 * (1 - (now - o.t) / 250); ctx.drawImage(o.pic, Math.round(cx + o.x - wx) - 32, gy - 61 - o.lift); }
@@ -180,9 +298,11 @@ function gbRing(X, Y, rx, ry, col, a) {      // a ring of pixels on the floor (a
   if (a <= 0) return; ctx.globalAlpha = a; ctx.fillStyle = col; const n = Math.max(16, Math.round(rx * 3.2));
   for (let i = 0; i < n; i++) { const t = i / n * 6.2832; ctx.fillRect(Math.round(X + Math.cos(t) * rx), Math.round(Y + Math.sin(t) * ry), 2, 1); }
 }
-function gbAura(now, cx) {
+function gbAura(now, cx, src) {
   gbGhosts(now, cx);
-  { const dn = flDirNow(); if (dn) { flDir = dn; flDirAt = now; } const lb = $('lapl'), lt = GB_SPK[gbSpKind()]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; }      // (v1.301 the BLUE button says what a press would start now)
+  if (gbCd.on && gbCd.vs !== vs) gbCardsSet(false, now);
+  if (gbCardsOn()) gbCdStep(now, cx, src);
+  { const dn = flDirNow(); if (dn) { flDir = dn; flDirAt = now; } const lb = $('lapl'), lt = GB_SPK[gbSpKind()]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; const cl = $('cel'), ct = gbCd.on ? 'CARDS<br>ON' : 'CARDS'; if (cl && cl.innerHTML !== ct) cl.innerHTML = ct; }      // (v1.301 the BLUE button says what a press would start now)
   if (now - spawnAt < 200) { gbRings.length = 0; gbAir = false; gbLcAt = -1e9; }      // (a new fight starts clean)
   const air = cuJumpAt >= 0; if (air !== gbAir) { gbRings.push({ t0: now, x: wx, big: air }); gbAir = air; }
   gbRings = gbRings.filter(r => now >= r.t0 && now - r.t0 < GB_AU.ms); if (!gbRings.length) return;

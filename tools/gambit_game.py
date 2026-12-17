@@ -13,14 +13,16 @@ from PIL import Image
 
 N, W, H = 16, 64, 64
 rig.CARD = False      # v1.275 the user: "Remove the cards from his hands for now": no card, no glow and no sparkles in any picture (tools/gambit_rig.py CARD)
-BASE = [row[:] for row in rig.build(rig.STAND)[:43]] + [row[:] for row in g.grid[43:]]      # the approved art without the card (the head and body from the rig's own STAND pose, the boots as drawn in the art)
+BASE0 = [row[:] for row in rig.build(rig.STAND)[:43]] + [row[:] for row in g.grid[43:]]
+BASE_NA = [row[:] for row in rig.build(dict(rig.STAND, noarm=True))[:43]] + [row[:] for row in g.grid[43:]]      # (v1.302 the same without the far arm)      # the approved art without the card (the head and body from the rig's own STAND pose, the boots as drawn in the art)
 CARD = {(r, c) for r in range(23, 28) for c in range(43, 46)}      # the card itself: rows 23 - 27, columns 43 - 45
-LAYER = [(r, c, BASE[r][c]) for r in range(H) for c in range(W) if BASE[r][c] in 'WPQF']       # card + sparkles
+LAYER = [(r, c, BASE0[r][c]) for r in range(H) for c in range(W) if BASE0[r][c] in 'WPQF']       # card + sparkles
 HEM = range(44, 50)                                                # the rows of the coat that sway
 EYE = (9, 36), (9, 37)
 
 
-def frame(t):
+def frame(t, base=None):
+    BASE = base or BASE0
     G = [row[:] for row in BASE]
     for r, c, _ in LAYER: G[r][c] = '.'                            # the card layer is lifted off and put back after the body has moved
     s = 1 if 5 <= t <= 12 else 0                                   # the breath: up for 8 pictures, down for 8
@@ -230,11 +232,17 @@ RIP = [punch((41, 22), (38, 23), (31, 27), (34, 33), hd=2, lean=0, bx=(26, 37), 
        punch((41, 22), (38, 23), (36, 26), (42, 28), hd=2, lean=1, bx=(26, 37), sw=-2.5),                                                 # 3 the scrap in his fingers
        punch((41, 22), (38, 23), (37, 23), (44, 23), hd=2, lean=2, bx=(26, 37), sw=-2)]                                                   # 4 he holds it up at the height of the enemy's face
 
-NEW = len(BLOCK) + len(HURT_A) + len(HURT_B) + len(FALL) + len(KO) + len(KICK) + len(UPPER) + len(RIP)      # 35 + 6 + 6 + 5 = 52 pictures after the 83 of the strip
+NEW = len(BLOCK) + len(HURT_A) + len(HURT_B) + len(FALL) + len(KO) + len(KICK) + len(UPPER) + len(RIP) + 65      # 35 + 6 + 6 + 5 = 52 pictures after the 83 of the strip, then the 65 without the far arm
+
+
+def noarm_frames():      # v1.302 the idle, walk, jump, crouch ... pictures again with the far arm left out (65): Cards mode puts them on and draws the arm by code
+    na = lambda P: dict(P, noarm=True)
+    return ([frame(t, BASE_NA) for t in range(N)] + [moving(na(walk_pose(i)), i) for i in range(10)] + [moving(na(jump_pose(i)), i, 12) for i in range(12)]
+            + [moving(na(p), i, 5) for i, p in enumerate(CR_DOWN)] + [moving(na(p), i, 12) for i, p in enumerate(CR_IDLE)] + [moving(na(p), i, 5) for i, p in enumerate(CR_JUMP)] + [moving(na(p), i, 5) for i, p in enumerate(CR_LAND)])
 
 
 def new_frames():
-    return ([moving(p, i, 6) for i, p in enumerate(BLOCK)] + [moving(p, i, 5) for i, p in enumerate(HURT_A)] + [moving(p, i, 5) for i, p in enumerate(HURT_B)] + FALL + KO + [moving(p, i, 6) for i, p in enumerate(KICK)] + [moving(p, i, 6) for i, p in enumerate(UPPER)] + [moving(p, i, 5) for i, p in enumerate(RIP)])
+    return ([moving(p, i, 6) for i, p in enumerate(BLOCK)] + [moving(p, i, 5) for i, p in enumerate(HURT_A)] + [moving(p, i, 5) for i, p in enumerate(HURT_B)] + FALL + KO + [moving(p, i, 6) for i, p in enumerate(KICK)] + [moving(p, i, 6) for i, p in enumerate(UPPER)] + [moving(p, i, 5) for i, p in enumerate(RIP)] + noarm_frames())
 
 
 def sheet(frames, cols, k, path):

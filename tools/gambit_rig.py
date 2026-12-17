@@ -76,6 +76,7 @@ def coat(P):
 
 
 def far(cap, ell, P):
+    if P.get('noarm'): return      # v1.302 the far arm left out: Cards mode draws it again by code, wherever the stick puts it
     ex, ey = P.get('far_e', (30, 26)); hx, hy = P.get('far_h', (30.5, 30.5))
     cap(30.5, 18.5, ex, ey, 1.8, 1.6, 'a'); cap(ex, ey, hx, hy, 1.6, 1.5, 'a'); ell(hx + 0.1, hy + 1.2, 1.6, 1.7, 'G')
 
