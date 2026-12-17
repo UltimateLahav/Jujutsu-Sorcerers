@@ -5,6 +5,7 @@
 // v1.274 The user, about his M1 (the plain ATTACK button; I had suggested a three-punch combo of a right hook, a left jab and a backfist, drawn from his bio: a street fighter with quick savate-style hands): "Then add these punches as the combos". So the ATTACK button is back for him (it shows the name of the next punch: RIGHT HOOK, LEFT JAB, BACKFIST; press it again within 0.7 s of a punch to go on), 6 pictures each (the near arm hooks, the far arm jabs, the near arm snaps a backfist); the blow lands on its 4th picture for 8, 8 and 12 damage (the last one nudges the enemy back, a hit stop and a shake on each). He still has no block, dash, hurt or K.O. pictures. Every other button stays hidden.
 // v1.275 The user: "Remove the cards from his hands for now". So there is no card in any picture any more (no card, no pink glow, no sparkles around his hand): the pictures are drawn again without it (tools/gambit_rig.py CARD = False); the game code did not change. Put it back with CARD = True in gambit_game.py.
 // v1.299 The user: "Add a block anim where gambit gets in a fighting pose and whatever comes his way then he tries to dodge but if a hit is over 15 damage per attack so if its higher than 15 damage per attack then only a 50% chance of dodging and 30 HP to 20HP per attack its 25% chance to dodge and above that its 0%, add a hurt animations for him and his dash'll be him jumping forward, and add a KO animation for him". No question round. BLOCK (the button is back; 6 pictures: the fists come up to the face and the knees bend, the last picture holds) is a DODGE: while the guard is held, every blow of the enemy that reaches him from the front (gojoHit, a patch of the game: gbRoll) rolls its damage (what it would take off him, gbDodgeP): up to 15 he always dodges, 16 - 19: 50 %, 20 - 30: 25 %, above 30: 0 %. A dodge is a short backward hop (the jump pictures, 34 px back, 18 px high, 0.38 s, nothing touches him, the purple aura bursts and copies of him are left behind: gbDStep, gbGh); a dodge that fails takes the blow right through the guard (no block). HURT: three sets of pictures (A: the head snaps back, 5; B: doubled over, 6; F: a fall, a lie and getting up, 11) for the ten reactions as for Flash (hus), KO: 7 pictures (back, over, flat). DASH = a LEAP forward on the jump pictures (the stick back leaps back), 16 px high (gbDashLift, a patch of the lift). The new pictures are 83 - 117 of the strip.
+// v1.300 The user: "Make 10 different dodge animations and remove from any character a text from about that says what happened". No question round. TEN DODGES (GB_DK), one at random each time, never the same twice in a row: HOP BACK (the jump pictures), BACKFLIP and FRONT FLIP (the tucked jump picture turned all the way round while he hops: gbTurn), DUCK (the crouch pictures down, the crouch idle, up), LIMBO LEAN (his idle picture bent back about his feet), LEAP OVER (the dash pictures, forward, not into the enemy), SKID BACK (the walk pictures backwards, fast, leaning back), PIROUETTE (turned about his own height: gbSpin), BLINK (he fades out, is 46 px back and fades in, a purple burst at both places) and BACK ROLL (the crouch picture turned twice... once, low on the floor). All are made from his existing pictures at run time (no new art); nothing touches him in any of them. The words "DODGE!" and "NO DODGE" are not said any more, and the game's say() now drops the words that tell what happened to a blow (MISS, MISSED, WHIFF, BLOCKED, DODGE!, NO DODGE, PARRY!, GUARD BREAK, IMMUNE) for every fighter (a build patch).
 // His pictures: 83 of 64 x 64 in one strip: 16 IDLE (a loop of 1.3 s at 12 a second: a breath, the card floats and its edge glows, the sparkles twinkle, the red eye flares and blinks once, the hem of the coat sways), 10 WALK (a loop of 0.6 s at wf a second), 12 JUMP, 5 CROUCH (down), 12 CROUCH IDLE, 5 CROUCH JUMP (the spring), 5 JUMP TO CROUCH (the landing), 3 x 6 PUNCH (right hook, left jab, backfist). His middle is column 32 and his soles are on row 62, like everyone's.
 const GB_WHO = 'cu7', GB_N = 16, GB_WK = 10, GB_JP = 12, GB_CR = 5, GB_CI = 12, GB_CJ = 5, GB_JC = 5, GB_LC = 250, GB_PU = 6, GB_BL = 6, GB_HA = 5, GB_HB = 6, GB_HF = 11, GB_KO = 7, GB_HUR = ['a', 'b', 'a', 'b', 'f', 'a', 'b', 'f', 'a', 'b'], GB_PNG = '/*__GB_PNG__*/';
 let gbUI = false, gbLcAt = -1e9;      // (is his HUD on: the buttons are hidden, see tick)
@@ -23,12 +24,32 @@ const GB_BLOWS = [      // his M1: [name, damage, knock-back, the picture it lan
   a.src = GB_PNG;
 })();
 // ---- THE PURPLE AURA of his jump: a burst of purple light on the floor under his feet when he leaves it (a big one) and again when he lands (a smaller one): a glow disc, two rings that go out and fade, and sparks that rise (take-off) or fly out (landing). They stay where they were made (a place of the world, so he walks away from them), and customScene draws them behind him, in front of his shadow.
-// ---- v1.299 THE DODGE: while the BLOCK is held a blow from the front that would hurt him is dodged by a backward hop, with the chance of its damage; the dash is a leap forward
-const GB_DD = 380, GB_DX = 34, GB_DH = 18;
+// ---- v1.299 THE DODGE: while the BLOCK is held a blow from the front that would hurt him is dodged, with the chance of its damage; the dash is a leap forward. v1.300: ten different dodges (GB_DK), one of them at random each time (never the same twice in a row)
+const GB_DH = 18;
 const gbDodgeP = dm => dm <= 15 ? 1 : dm < 20 ? 0.5 : dm <= 30 ? 0.25 : 0;      // (the chance to dodge a blow of dm damage: up to 15 always, 16 - 19 half, 20 - 30 a quarter, above that none)
-let gbD = null, gbGh = [];      // (the hop: { t0, x0, vs, lift }; the copies he leaves: { x, lift, pic, t })
+let gbD = null, gbGh = [], gbLastK = -1;      // (the dodge: { t0, x0, vs, lift, last, kind, pic }; the copies he leaves: { x, lift, pic, t }; the last kind that was used)
 const gbDOn = () => !!gbD && gbD.vs === vs;
 const gbDashLift = dp => Math.round(16 * 4 * dp * (1 - dp));      // (the leap of the dash: 16 px high)
+const gbEaseOut = u => 1 - (1 - u) * (1 - u), gbArc = (h, u) => Math.round(h * 4 * u * (1 - u));
+function gbTurn(src, ang, py, alpha) {      // a picture of him turned `ang` radians (clockwise) about (32, py), a little see-through if asked (a new 64 x 64 canvas)
+  const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; if (alpha !== undefined) q.globalAlpha = alpha;
+  q.translate(32, py); q.rotate(ang); q.translate(-32, -py); q.drawImage(src, 0, 0); return c;
+}
+function gbSpin(src, k) {      // a picture of him seen turned about his own height: k = 1 is face on, 0 edge on, below 0 from behind (a new canvas)
+  const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(32, 0); q.scale(k, 1); q.drawImage(src, -32, 0); return c;
+}
+const gbFwd = () => Math.max(0, Math.min(26, dummy ? dummy.x - wx - 24 : 0));      // (how far a forward dodge may go: not into the enemy)
+const GB_DK = [      // the ten dodges: ms, how far he moves (px, + forward; a function of how far on the dodge is), how high (an arc), the picture (u 0 - 1), and whether he leaves copies of himself
+  { n: 'HOP BACK', ms: 380, h: 18, gh: true, dx: u => -34 * gbEaseOut(u), pic: (u, g) => g.jump[Math.min(11, Math.floor(u * 12))] },
+  { n: 'BACKFLIP', ms: 480, h: 26, gh: true, dx: u => -42 * gbEaseOut(u), pic: (u, g) => u < 0.12 ? g.jump[1] : u > 0.88 ? g.jump[10] : gbTurn(g.jump[5], -2 * Math.PI * (u - 0.12) / 0.76, 35) },
+  { n: 'DUCK', ms: 420, h: 0, gh: false, dx: u => 0, pic: (u, g) => u < 0.28 ? g.cr[Math.min(4, Math.floor(u / 0.28 * 5))] : u < 0.72 ? g.ci[Math.floor((u - 0.28) / 0.44 * 12) % 12] : g.cr[Math.max(0, 4 - Math.floor((u - 0.72) / 0.28 * 5))] },
+  { n: 'LIMBO LEAN', ms: 360, h: 0, gh: false, dx: u => -10 * Math.sin(Math.PI * u), pic: (u, g) => gbTurn(g.frames[0], -0.75 * Math.sin(Math.PI * u), 58) },
+  { n: 'LEAP OVER', ms: 400, h: 22, gh: true, dx: u => gbFwd() * gbEaseOut(u), pic: (u, g) => g.df[Math.min(7, Math.floor(u * 8))] },
+  { n: 'FRONT FLIP', ms: 480, h: 30, gh: true, dx: u => gbFwd() * 0.8 * gbEaseOut(u), pic: (u, g) => u < 0.12 ? g.jump[1] : u > 0.88 ? g.jump[10] : gbTurn(g.jump[5], 2 * Math.PI * (u - 0.12) / 0.76, 35) },
+  { n: 'SKID BACK', ms: 320, h: 0, gh: true, dx: u => -42 * gbEaseOut(u), pic: (u, g) => gbTurn(g.walk[(9 - Math.floor(u * 20) % 10 + 10) % 10], -0.18, 58) },
+  { n: 'PIROUETTE', ms: 440, h: 6, gh: false, dx: u => -22 * gbEaseOut(u), pic: (u, g) => gbSpin(g.frames[0], Math.cos(2 * Math.PI * u)) },
+  { n: 'BLINK', ms: 340, h: 0, gh: false, dx: u => u < 0.35 ? 0 : -46, pic: (u, g) => u < 0.35 ? gbTurn(g.frames[0], 0, 58, 1 - u / 0.35) : gbTurn(g.frames[0], 0, 58, Math.min(1, (u - 0.35) / 0.3)) },
+  { n: 'BACK ROLL', ms: 440, h: 4, gh: true, dx: u => -46 * gbEaseOut(u), pic: (u, g) => gbTurn(g.ci[0], -2 * Math.PI * u, 44) }];
 function gbPreview(k, foeWho) {      // what the blow k would take off him (the same sum as gojoHit's, with the usual 0 - 4 bonus at 2)
   const mul = vs ? (vs.net ? 1 : vs.cv ? (vs.dmgMul || 1) : GRADES[vs.gi].dmg) : 1; return m1Cap(foeWho, k, Math.round((DMG[k] + (k >= 27 ? 0 : 2)) * mul * (assistLvl() >= 2 ? 0.7 : 1)));
 }
@@ -36,15 +57,19 @@ function gbRoll(k, now, foeWho) {      // gojoHit, before the guard: 0 = nothing
   if (!(blkAt >= 0 && blkEnd < 0) || gbDOn() || cuDash || !dummy || dummy.x <= wx) return 0;
   const p = gbDodgeP(gbPreview(k, foeWho));
   if (Math.random() < p) { gbDodgeStart(now); return 1; }
-  say('NO DODGE', wx, '#ff9a5a', 8, now); return 2;
+  return 2;
 }
-function gbDodgeStart(now) { gbD = { t0: now, x0: wx, vs, lift: 0, last: -1e9 }; blkAt = -1; blkEnd = -1; stance = 'stand'; say('DODGE!', wx, '#9fd8ff', 8, now); snd('dash', 1); gbRings.push({ t0: now, x: wx, big: true }); }
-function gbDStep(g, now) {      // customScene (the `sp` of the picture): the backward hop on the jump pictures
+function gbDodgeStart(now, kind) {      // kind: one of the ten (at random, never the same as the last one, if not given)
+  if (kind === undefined) { kind = (Math.random() * GB_DK.length) | 0; if (kind === gbLastK) kind = (kind + 1 + ((Math.random() * (GB_DK.length - 1)) | 0)) % GB_DK.length; }
+  gbLastK = kind; gbD = { t0: now, x0: wx, vs, lift: 0, last: -1e9, kind, pic: null, blinked: false }; blkAt = -1; blkEnd = -1; stance = 'stand'; snd('dash', 1); gbRings.push({ t0: now, x: wx, big: true });
+}
+function gbDStep(g, now) {      // customScene (the `sp` of the picture): the dodge he is doing
   if (!gbDOn()) { gbD = null; return null; }
-  const u = (now - gbD.t0) / GB_DD; if (u >= 1) { gbRings.push({ t0: now, x: wx, big: false }); snd('land', 0.6); gbD = null; return null; }
-  wx = gbD.x0 - GB_DX * (1 - (1 - u) * (1 - u)); gbD.lift = Math.round(GB_DH * 4 * u * (1 - u));
-  const pic = g.jump[Math.min(g.jump.length - 1, Math.floor(u * g.jump.length))];
-  if (now - gbD.last > 55) { gbD.last = now; gbGh.push({ x: wx, lift: gbD.lift, pic, t: now }); }
+  const K = GB_DK[gbD.kind], u = (now - gbD.t0) / K.ms; if (u >= 1) { gbRings.push({ t0: now, x: wx, big: false }); snd('land', 0.6); gbD = null; return null; }
+  if (gbD.kind === 8 && !gbD.blinked && u >= 0.35) { gbD.blinked = true; gbRings.push({ t0: now, x: gbD.x0, big: false }); gbRings.push({ t0: now, x: gbD.x0 + K.dx(1), big: true }); }
+  wx = gbD.x0 + K.dx(u); gbD.lift = gbArc(K.h, u);
+  const pic = K.pic(u, g); gbD.pic = pic;
+  if (K.gh && now - gbD.last > 55) { gbD.last = now; gbGh.push({ x: wx, lift: gbD.lift, pic, t: now }); }
   return pic;
 }
 function gbGhosts(now, cx) {      // the copies of him the hop leaves behind: they fade in 0.25 s
