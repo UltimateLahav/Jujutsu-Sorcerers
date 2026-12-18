@@ -598,7 +598,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   gojoHit(0, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 1, label + ': THE FIRST BLOW WITH THE BLOCK UP WAS NOT BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
   scT(flBlPic(g, flHitAt + 10, 0, 0) === g.flb[0] && flBlPic(g, flHitAt + 80, 0, 0) === g.flb[2] && flBlPic(g, flHitAt + 270, 0, 0) === g.flb[7] && flBlPic(g, flHitAt + 300, 0, 0) === g.frames[0], label + ': HE DID NOT REACT TO THE BLOW (THE ARM COMES FORWARD AND GOES BACK TO THE IDLE)', '');
   if (!(await scFrames(30))) return false; front(); gojoHit(1, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 2 && blkAt >= 0, label + ': THE SECOND BLOW WITH THE BLOCK UP WAS NOT BLOCKED (NO TIME LIMIT, NO COOLDOWN)', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
-  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(10); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.15 * fwd && mv < 0.5 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT A THIRD OF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
+  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(10); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.3 * fwd && mv < 0.7 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT HALF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
   front(); hurtAt = -1; gojoHit(42, pnow()); scT(hurtAt >= 0, label + ': A BLOW NOTHING BLOCKS DID NOT LAND ON HIS BLOCK', 'HURT ' + hurtAt);
   blockHeld = false; if (!(await clear())) return false; scT(blkAt < 0, label + ': HIS BLOCK STAYED UP WITHOUT THE BUTTON', 'BLKAT ' + blkAt);
   front(); hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt >= 0, label + ': A BLOW AFTER LETTING GO OF THE BLOCK DID NOT HURT', 'HURT ' + hurtAt);
@@ -854,6 +854,28 @@ async function scFlFoe() {      // v1.294 FLASH AS THE ENEMY (Training): his blo
   R = await hit('flslide', 100, 16); if (!R.ran) return false; scT(R.hp < PHP && !R.fa, label + ': HIS SLIDE KICK DID NOT HURT YOU', 'HEALTH ' + R.hp + ', ACTION ' + (R.fa && R.fa.type));
   d.ai = 'think'; d.fa = null; d.restFor = 0; vs.hp = PHP; show('title'); return true;
 }
+async function scBm() {      // v1.309 BLOCK ON THE MOVE AND CROUCHED: Yuji, Verity, Sukuna, Ryu, Iron Man, Gambit, Flash and Heian Sukuna: blocking and walking (half speed, the guard on the legs of the walk), crouching and then blocking (the guard on the crouch), crouch-walking with the guard up
+  const label0 = 'BLOCKING ON THE MOVE AND CROUCHED'; SC.say = label0; SET.gore = 0;
+  for (const [w, nm, mixW, mixC] of [['yuji', 'YUJI', false, true], ['verity', 'VERITY', true, true], ['cu3', 'SUKUNA', true, true], ['cu4', 'RYU', true, true], ['cu5', 'IRON MAN', true, true], ['cu7', 'GAMBIT', true, true], ['cu8', 'FLASH', false, false], ['cu6', 'HEIAN SUKUNA', false, false]]) {
+    const L = nm + ': ' + label0; SC.say = L;
+    try { Object.assign(TR, { beh: 0, ehp: 0, php: 1, pce: 0 }); startPractice(w, 'gojo'); } catch (e) { scErr(e, L + ' START'); continue; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + L, 'STATE ' + state); show('title'); return true; }
+    if (!(await scIntro())) { show('title'); return false; }
+    const d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 400; d.vx = 0; TR.xHold = d.x; hurtAt = -1; vs.hp = PHP; if (!(await scFrames(8))) return false;
+    const walk = async (blk, n) => { blockHeld = blk; if (blk && !(await scFrames(4))) return null; const w0 = wx; scKey('KeyD', true); const ok = await scFrames(n); scKey('KeyD', false); blockHeld = false; if (!ok) return null; return wx - w0; };
+    const free = await walk(false, 12); if (free === null) return false; if (!(await scFrames(10))) return false;
+    const m0 = BK_N; const mv = await walk(true, 12); if (mv === null) return false; const mx1 = BK_N - m0;
+    scT(mv > 0.3 * free && mv < 0.7 * free, L + ': HE DID NOT WALK AT HALF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + free.toFixed(1));
+    scT(!mixW || mx1 > 0, L + ': WALKING WITH THE BLOCK UP DID NOT USE THE GUARD ON THE LEGS OF THE WALK', 'NEW MIXES ' + mx1);
+    if (!(await scFrames(14))) return false; blockHeld = false; blkAt = blkEnd = -1; crReq = true; if (!(await scUntil(() => stance === 'crouch', 40, 100))) { scNote('fail', L + ': HE DID NOT CROUCH', 'STANCE ' + stance); continue; }
+    if (!(await scFrames(4))) return false; const m1 = BK_N; blockHeld = true; if (!(await scFrames(6))) return false; const okc = blkAt >= 0 && stance === 'crouch'; const mx2 = BK_N - m1;
+    scT(okc || !mixC && w === 'cu6', L + ': HE COULD NOT BLOCK CROUCHED', 'BLKAT ' + blkAt + ', STANCE ' + stance);
+    scT(!mixC || mx2 > 0, L + ': BLOCKING CROUCHED DID NOT USE THE GUARD ON THE CROUCH', 'NEW MIXES ' + mx2 + ', TOTAL ' + BK_N + ', MODE ' + mode);
+    const w1 = wx; scKey('KeyD', true); const okk = await scFrames(8); scKey('KeyD', false); if (!okk) return false; scT(wx - w1 > 0.5 || w === 'cu7' || w === 'verity', L + ': HE DID NOT CROUCH-WALK WITH THE BLOCK UP', 'MOVED ' + (wx - w1).toFixed(1));
+    blockHeld = false; if (!(await scFrames(6))) return false; crReq = true; if (!(await scUntil(() => stance === 'stand', 40, 100))) { scNote('fail', L + ': HE DID NOT STAND UP', 'STANCE ' + stance); continue; }
+  }
+  show('title'); return true;
+}
 async function scFighters() {
   SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -863,6 +885,7 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scBm())) return;
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;

@@ -282,7 +282,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.308</small>
+    <small id="ver">V1.309</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -2152,8 +2152,9 @@ function yujiPick(a) {      // YUJI's picture for the player: the frame set, its
   if (a.atkOn) { const I = YY.atk[a.atkK], f = Math.min(14, a.af); return { set: N.atk[a.atkK], info: I, fi: f, lift: I.lift ? I.lift[f] : 0 }; }
   if (a.dodging) { const n = a.dgK + (a.dgCr ? 2 : 0); return { set: N.dash[n], info: YY.dash[n], fi: Math.min(14, a.df), lift: a.jumping ? jl() : 0 }; }      // (a dash in mid-air stays up there)
   if (a.blocking) {      // BLOCK: his fists and forearms up in front of his face (5 frames to raise them, 5 to hold, the same ones backwards to lower them); walking with the guard up is a slow shuffle (a third of the walking speed)
+    if (a.stance === 'crouch') return bkYuji(a, N, YY, FI, FW);
     if (a.dir === 0) return { set: N.blk, info: YY.blk, fi: Math.max(0, Math.min(9, a.bf)), lift: 0 };
-    const k = Math.floor(Math.max(0, a.now - a.modeAt) * WALK_FPS * 0.3 / 1000) % 15; return a.dir > 0 ? { set: N.bfwd, info: YY.bfwd, fi: k, lift: 0 } : { set: N.bback, info: YB.bback, fi: k, lift: 0 };
+    const k = Math.floor(Math.max(0, a.now - a.modeAt) * WALK_FPS * 0.5 / 1000) % 15; return a.dir > 0 ? { set: N.bfwd, info: YY.bfwd, fi: k, lift: 0 } : { set: N.bback, info: YB.bback, fi: k, lift: 0 };
   }
   if (a.land && !a.jumping) return { set: N.jcr, info: YY.jcr, fi: Math.min(14, Math.floor(Math.max(0, a.now - a.land.at) * 15 / YJ_T.landC)), lift: 0 };      // (v1.47 the last part of a CROUCH LANDING: the jump itself is over and he is crouched)
   if (a.jumping) {      // v1.47 his JUMPS: the standing JUMP (15 pictures, by the frame of the jump), CROUCH -> JUMP (the spring: 15 pictures in 250 ms, the last one is the first of the flight) and JUMP -> CROUCH (the landing: 15 pictures in 250 ms from the touch-down); the height is still the jump's own (a.jf)
@@ -4171,7 +4172,8 @@ function vsTick(now, dt) {
   if (vs.ph !== 'fight') { keyL = keyR = padL = padR = jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = false; }      // no control before FIGHT! and after the K.O.
   if (now < pStun || now < (vs.catHold || 0) || now < (vs.cStun || 0) || now < (vs.nHold || 0)) { keyL = keyR = padL = padR = jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = blockHeld = false; stickDown = false; }      // ...and none while he is stunned by the JUMPSCARE, held in the Cat's glove or dizzy (the Cat after 5 s flat)
   if (vs.me === 'cat') { ceReq = false; if (stance !== 'stand') blockHeld = false; }      // the Cat has no MODE; he blocks standing only (flat nothing can hit him anyway)
-  if (vs.me === 'yuji') { if (stance !== 'stand') { if (stance !== 'crouch') atkReq = false; blockHeld = false; if (stance !== 'crouch') lpReq = false; } }      // Yuji has his M1 combo, BLUE (DIVERGENT FIST standing, CONCENTRATED FIST in cursed energy mode, crouched: the SWEEP in normal mode and the UPPERCUT, then the FACE KICK, in cursed energy mode), the cursed energy MODE (off <-> on, no red mode), block, walking, jumping, crouching and dashing (v1.46: the DOMAIN button is his ULTIMATE; v1.48: crouched, ATTACK is his two crouch punches, R.JAB and L.UPPR, with the skill CROUCH PUNCHES)
+  if (vs.me === 'yuji') { if (stance !== 'stand') { if (stance !== 'crouch') { atkReq = false; blockHeld = false; lpReq = false; } } }      // (v1.309 Yuji may block crouched)
+  /* */      // Yuji has his M1 combo, BLUE (DIVERGENT FIST standing, CONCENTRATED FIST in cursed energy mode, crouched: the SWEEP in normal mode and the UPPERCUT, then the FACE KICK, in cursed energy mode), the cursed energy MODE (off <-> on, no red mode), block, walking, jumping, crouching and dashing (v1.46: the DOMAIN button is his ULTIMATE; v1.48: crouched, ATTACK is his two crouch punches, R.JAB and L.UPPR, with the skill CROUCH PUNCHES)
   if (vs.k5) k5Tick(now, dt);      // (the chapter 5 fight: the walls, no way to lose, the ring of the Black Flash, tools/chap5c.js)
   goreGate(now);      // (v1.128 GRAPHIC DAMAGE: the controls with the limbs you have lost)
 }
@@ -5484,7 +5486,7 @@ function verityScene(now, dt) {      // one frame of a Versus match with Verity 
   if (crReq) { crReq = false; if (free) { if (stance === 'stand') { stance = 'down'; stAt = now; sf = 0; } else if (stance === 'crouch') { stance = 'up'; stAt = now; sf = 0; } } }      // (tap to fold up, tap to rise; the stick's down position folds him for as long as it is held)
   if (free) { if (stickDown && stance === 'stand') { stance = 'down'; stAt = now; sf = 0; stickCr = true; } else if (!stickDown && stickCr && stance === 'crouch' && now - stickDownEnd > 140) { stance = 'up'; stAt = now; sf = 0; } }
   if (stance === 'stand') stickCr = false;
-  if (blockHeld && blkAt < 0 && idleOK && af < 0 && stance === 'stand') { blkAt = now; blkEnd = -1; bf = 0; atkQ = false; }      // BLOCK (hold): both arms in front of the upper body; hits from the front bounce off
+  if (blockHeld && blkAt < 0 && idleOK && af < 0 && (stance === 'stand' || stance === 'crouch')) { blkAt = now; blkEnd = -1; bf = 0; atkQ = false; }      // BLOCK (hold): both arms in front of the upper body; hits from the front bounce off
   if (!blockHeld && blkAt >= 0 && blkEnd < 0) { if (stance !== 'stand' || keyL || keyR || padL || padR) { blkAt = -1; bf = -1; } else blkEnd = now; }
   if (dashReq) {      // TELEPORT: the way he is walking is the way he goes (standing still = back); he never lands behind the enemy
     dashReq = false;
@@ -5503,7 +5505,7 @@ function verityScene(now, dt) {      // one frame of a Versus match with Verity 
   if (af >= 4 && af < 8 && atkK === 23 && dummy && dummy.ko < 0 && dummy.x - wx > 28) wx += 130 * dt;      // the JUMPSCARE lunges to arm's length
   if (af >= 5 && af < 9 && atkK === 22 && dummy && dummy.ko < 0 && dummy.x - wx > 14) wx += 80 * dt;      // the bite lunges at the enemy (but not through him)
   const pnL = v.pn ? pounceStep(v, now, dt, af) : -1;      // (the air bite: how high he still is)
-  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (bf >= 0 ? 0.3 : 1), dt, (jf >= 0 && jf <= 11) || tu >= 0) * dt;
+  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (bf >= 0 ? 0.5 : 1), dt, (jf >= 0 && jf <= 11) || tu >= 0) * dt;
   if (df >= 7 && !v.tpDone) { v.tpDone = true; wx = dgTo; snd('arrive'); }      // gone at frame 7: he is already standing where he arrives
   playerSlide(dt); physCollide(now, dt);      // knocked back by the enemy: the world slides past, then friction stops it
   const tuH = Math.min(40, gy - 61), lift = vh ? vhLift(now) : pnL >= 0 ? pnL : tu >= 0 ? (tu < 7 ? teleL0 : Math.max(0, Math.round(tuH * (1 - Math.pow((tu - 7) / 7, 1.7))))) : jf >= 0 ? D.jump.lift[jf] : 0; gojoLift = hum ? lift : 0; gojoGone = !hum || (df >= 3 && df <= 11) || (tu >= 3 && tu <= 11); v.tuNow = tu;      // (the double jump: he vanishes where he is, comes back at the fixed height of 40 px and falls to the ground)      // (the enemy's swings miss while he is in the air, gone, or a ball)
@@ -5515,7 +5517,7 @@ function verityScene(now, dt) {      // one frame of a Versus match with Verity 
   ctx.fillStyle = 'rgba(220,210,255,0.35)';      // wind streaks
   for (const p of parts) { p.x -= (p.v + dir * 45) * dt; if (p.x < -p.l) p.x = VW; else if (p.x > VW) p.x = -p.l; ctx.fillRect(p.x | 0, p.y | 0, p.l, 1); }
   if (mode === 'fwd' || mode === 'back' || (mode === 'block' && dir !== 0)) {      // a step every half cycle (the guard walks at a third of the speed)
-    const st = Math.floor(Math.max(0, now - modeAt) / (7500 / WALK_FPS / (mode === 'block' ? 0.3 : 1)));
+    const st = Math.floor(Math.max(0, now - modeAt) / (7500 / WALK_FPS / (mode === 'block' ? 0.5 : 1)));
     if (st !== stepN) { stepN = st; snd('step', st & 1, mode === 'back' || mode === 'block'); }
     if (sfx) sfx.windPush(mode === 'fwd' ? 1.3 : 1);
   } else { stepN = -1; if (sfx) sfx.windPush(1); }
@@ -5542,7 +5544,7 @@ function verityScene(now, dt) {      // one frame of a Versus match with Verity 
   else if (lagRun) { const L = lagPic(now); src = L.src; info = L.info; ox += L.ox; }      // (v1.117 LAG COUNTER)
   else if (tu >= 0) src = vfr('tele_up', tu, false);
   else if (df >= 0) src = vfr('tele', df, false);
-  else if (bf >= 0 && sf < 0) src = vfr('block', bf, false);
+  else if (bf >= 0 && sf < 0) src = bkVer(vfr('block', bf, false), dir, now, modeAt);
   else if (jf >= 0) src = vfr('jump', jf, false);
   else if (af >= 0) src = vfr(atkK === 24 ? 'pounce' : atkK === 23 ? 'scare_grab' : atkK === 22 ? 'bite' : atkK === 6 ? 'c0' : atkK === 7 ? 'c1' : 'm' + atkK, af, false);
   else if (sf >= 0) src = vfr('crouch', stance === 'down' ? sf : 14 - sf, false);
@@ -5961,7 +5963,7 @@ function catScene(now, dt) {      // one frame of a Versus match with the Cartoo
   const dir = steer ? ((keyR || padR) ? 1 : 0) - ((keyL || padL) ? 1 : 0) : 0;
   const nm = hf >= 0 ? 'hurt' : ulting ? 'ult' : (fear || dizzy) ? 'stun' : lf >= 0 ? 'toon' : hg ? 'hang' : df >= 0 ? 'dash' : bf >= 0 && sf < 0 ? 'block' : jf >= 0 ? 'jump' : af >= 0 ? 'atk' : sf >= 0 ? 'cdn' : flat ? (dir !== 0 ? 'cwalk' : 'cidle') : dir > 0 ? 'fwd' : dir < 0 ? 'back' : 'idle';      // (v1.114 'hang': no footsteps while he hangs)
   if (nm !== mode) { mode = nm; modeAt = now; stepN = -1; }
-  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (flat ? CT.flatMul : 1) * (bf >= 0 ? 0.3 : 1), dt, jf >= 0 && jf <= 11) * dt;      // (flat he is 3 times as fast, and with the shield up he shuffles at a third of the speed)
+  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (flat ? CT.flatMul : 1) * (bf >= 0 ? 0.5 : 1), dt, jf >= 0 && jf <= 11) * dt;      // (flat he is 3 times as fast, and with the shield up he shuffles at a third of the speed)
   if (df >= 0) { const k = Math.min(1, Math.max(0, (now - dgAt - 2000 / DASH_FPS) / DASH_MS)); wx = dgFrom + (dgTo - dgFrom) * (1 - Math.pow(1 - k, 3)); }      // the push itself: fast at first, over frames 3-12
   playerSlide(dt); physCollide(now, dt);      // knocked back by the enemy: the world slides past, then friction stops it
   const lift = jf >= 0 ? D.jump.lift[jf] : 0; gojoLift = lift; gojoGone = false;      // (the enemy's swings miss while he is in the air)
@@ -5977,7 +5979,7 @@ function catScene(now, dt) {      // one frame of a Versus match with the Cartoo
   ctx.fillStyle = 'rgba(220,210,255,0.35)';      // wind streaks
   for (const p of parts) { p.x -= (p.v + dir * 45) * dt; if (p.x < -p.l) p.x = VW; else if (p.x > VW) p.x = -p.l; ctx.fillRect(p.x | 0, p.y | 0, p.l, 1); }
   if (mode === 'fwd' || mode === 'back' || (mode === 'block' && dir !== 0)) {      // a step every half cycle (flat he slides: no steps; with the shield up they come three times as slowly)
-    const st = Math.floor(Math.max(0, now - modeAt) / (7500 / WALK_FPS / (mode === 'block' ? 0.3 : 1)));
+    const st = Math.floor(Math.max(0, now - modeAt) / (7500 / WALK_FPS / (mode === 'block' ? 0.5 : 1)));
     if (st !== stepN) { stepN = st; snd('step', st & 1, mode === 'back' || mode === 'block'); }
     if (sfx) sfx.windPush(mode === 'fwd' ? 1.3 : 1);
   } else { stepN = -1; if (sfx) sfx.windPush(1); }
@@ -6032,7 +6034,7 @@ function catScene(now, dt) {      // one frame of a Versus match with the Cartoo
     else { name = 'jump'; fi = 13; loop = false; }
   }
   else if (df >= 0) { name = dgK === 0 ? 'dashf' : 'dashb'; fi = df; loop = false; }
-  else if (bf >= 0 && sf < 0) { if (dir === 0) { name = 'block'; fi = bf; loop = false; } else { const k = Math.floor(Math.max(0, now - modeAt) * WALK_FPS * 0.3 / 1000) % 15; name = 'bwalk'; fi = dir > 0 ? k : 14 - k; loop = false; } }      // BLOCK: the giant glove (or the slow shuffle with it up; walking back plays the stride the other way round)
+  else if (bf >= 0 && sf < 0) { if (dir === 0) { name = 'block'; fi = bf; loop = false; } else { const k = Math.floor(Math.max(0, now - modeAt) * WALK_FPS * 0.5 / 1000) % 15; name = 'bwalk'; fi = dir > 0 ? k : 14 - k; loop = false; } }      // BLOCK: the giant glove (or the slow shuffle with it up; walking back plays the stride the other way round)
   else if (jf >= 0) { name = 'jump'; fi = jf; loop = false; }
   else if (af >= 0) { name = CAT_ATK.strip[atkK]; fi = af; loop = false; }
   else if (sf >= 0) { name = stance === 'down' ? 'smash' : 'unsmash'; fi = sf; loop = false; }
@@ -8009,7 +8011,7 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
     mvUse('p', 'dash', now); cuDash = { at: now, dur: cuS.dtm, len: d * (d > 0 ? cuS.dfw : cuS.dbk), done: 0, fr }; dgK = d > 0 ? 0 : 1; snd('dash', dgK); puff(wx - d * 5, 5);
   }
   let dp = -1; if (cuDash) { dp = (now - cuDash.at) / cuDash.dur; const tg = cuDash.len * (1 - Math.pow(1 - Math.min(1, dp), 2)); wx += tg - cuDash.done; cuDash.done = tg; if (dp >= 1) { cuDash = null; dp = -1; cuDashReady = now + 150; if (g && g.ry) ryDashEnd(now); } }
-  const canBlk = ctl && !!g && g.bl.length > 0 && (stance === 'stand' || !!g.he) && cuJumpAt < 0 && cuAtkAt < 0 && !cuDash;      // (BLOCK: hold the button; the pictures of BLOCK play at 24 a second and the last one holds; hits from the front bounce off as for the others, a block raised just before a blow is a PARRY (PARRY TIME); you walk at a third of the speed while blocking; nothing else starts while it is up)
+  const canBlk = ctl && !!g && g.bl.length > 0 && (stance === 'stand' || !!g.he || (stance === 'crouch' && g.ci.length > 0)) && cuJumpAt < 0 && cuAtkAt < 0 && !cuDash;      // (BLOCK: hold the button; the pictures of BLOCK play at 24 a second and the last one holds; hits from the front bounce off as for the others, a block raised just before a blow is a PARRY (PARRY TIME); you walk at a third of the speed while blocking; nothing else starts while it is up)
   if (blockHeld && canBlk && blkAt < 0) { blkAt = now - (g && g.he && now - heKeep < 100 ? 5000 / BLK_FPS : 0); blkEnd = -1; } else if (blkAt >= 0 && (!blockHeld || !canBlk)) { blkAt = -1; blkEnd = -1; }      // (v1.235 after a catch the guard is up at once, on its last picture, not raised from the bottom again)
   if (atk && g && g.fl) flSlamTry(now, ctl);      // (v1.294 ATTACK in the air in the mode: the SLAM)
   if (lpr && g && g.fl) flBzTry(now, ctl);
@@ -8050,12 +8052,12 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
   const can = (stance === 'crouch' ? hasCr : stance === 'stand' && !!g && g.walk.length > 0) && ctl && cuAtkAt < 0 && !cuDash && (jfr < 0 || (jfr >= 3 && jfr <= 11)) && !(g && g.hj && cuJumpAt >= 0), dir = can ? ((keyR || padR) ? 1 : 0) - ((keyL || padL) ? 1 : 0) : 0;      // (the only thing it can do: walk, when it has walking frames)
   jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = senseReq = false; atkHold = -1; teleAt = -1; gojoGone = false; atkAt = jumpAt = -1; dgAt = cuDash ? cuDash.at : -1; mode = 'idle';      // (it cannot attack or block yet; gojoLift, set above, makes the enemy's swings miss while it is high in the air)
   if (hurtAt >= 0 && now - hurtAt > 700) { hurtAt = -1; hurtEnd = now; }
-  { const v = dir * (dir > 0 ? cuS.fw : cuS.bk) * (stance === 'crouch' ? cuS.cw / 100 : 1) * (blkAt >= 0 && !(g && g.he && stance === 'crouch') ? 0.3 : 1); wx += (g && (g.yu || g.ry) ? walkVel(v, dt, jfr >= 0 && jfr <= 11) : v * goreSpd()) * dt; } cuPh = dir ? cuPh + dir * dt * ((stance === 'crouch' && g && g.cwf) || (g && g.wf) || 12) : 0; if (g && g.ry) ryStep(now, dir); playerSlide(dt); if (!(g && g.cs && (g.cs.dash || g.cs.cl || g.cs.fat)) && !(g && g.ry && ryUl) && !(g && g.ir && irBhHeld(g)) && !(g && g.he && heSp) && !(g && g.fl && flB) && !(g && g.gb && gbS)) physCollide(now, dt);      // (the DASH SLASH passes through the enemy and the CLEAVE moves put him exactly where they need him: the bodies are not solid for them; v1.194 nor are the two of them in the bear hug: it would push him back while he holds the enemy)
+  { const v = dir * (dir > 0 ? cuS.fw : cuS.bk) * (stance === 'crouch' ? cuS.cw / 100 : 1) * (blkAt >= 0 && !(g && g.he && stance === 'crouch') ? 0.5 : 1); wx += (g && (g.yu || g.ry) ? walkVel(v, dt, jfr >= 0 && jfr <= 11) : v * goreSpd()) * dt; } cuPh = dir ? cuPh + dir * dt * ((stance === 'crouch' && g && g.cwf) || (g && g.wf) || 12) * (blkAt >= 0 ? 0.5 : 1) : 0; if (g && g.ry) ryStep(now, dir); playerSlide(dt); if (!(g && g.cs && (g.cs.dash || g.cs.cl || g.cs.fat)) && !(g && g.ry && ryUl) && !(g && g.ir && irBhHeld(g)) && !(g && g.he && heSp) && !(g && g.fl && flB) && !(g && g.gb && gbS)) physCollide(now, dt);      // (the DASH SLASH passes through the enemy and the CLEAVE moves put him exactly where they need him: the bodies are not solid for them; v1.194 nor are the two of them in the bear hug: it would push him back while he holds the enemy)
   ctx.save(); shkX = shkY = 0; if (now < shakeUntil && !SET.lite) { shkX = Math.round((Math.random() * 2 - 1) * shakeAmp); shkY = Math.round((Math.random() * 2 - 1) * shakeAmp); ctx.translate(shkX, shkY); }
   if (g && g.fl) flZoom(now);      // (v1.297 the camera of Flash's FATALITY)
   ctx.imageSmoothingEnabled = false; const hcam = g && g.hj && lift > 5 ? lift - 5 : 0; if (hcam) { ctx.translate(0, hcam); shkY += hcam; ctx.fillStyle = '#070b1e'; ctx.fillRect(-8, -hcam - 8, VW + 16, hcam + 9); }      // (v1.224 he is 96 px tall on a screen that is 128 high with the floor line at 100: his head would leave the top of the screen as soon as he is more than 7 px in the air, so while he is higher than 5 px the camera follows him up: the whole scene is drawn that much lower, the band that opens at the top is the colour of the sky, and the health bars, which are drawn with the shake taken out, stay where they are)
   const fgc = g && g.blue ? suFgCam(now) : null; if (fgc) suFgCamBegin(fgc); const rcm = g && g.ry ? ryUlCam(now) : null; if (rcm) ryUlCamBegin(rcm); const dk = g && g.blue ? suDomCover(now) : 0; if (dk < 1) drawBackdrop(now); if (g && g.blue) suDomBack(now, cx, dt); drawSmoke(now, dt); drawBloodFloor(now, dt); if (g && g.ir) irGround(now, cx); if (grp) irGrpBegin(grp, true); if (g && g.he && heCt && heCt.spy) heSpyOn(); const hfl = g && g.he && heTrAng ? heTrFlat(cx) : false; if (g && g.fl && flFOn()) flFoes(now, dt); else drawFoes(now, dt);      // (v1.298 the enemy's head twists in Flash's fatality) if (hfl) ctx.restore(); /* (v1.238 the Trample: the enemy lies face down, his whole picture turned about his feet) */ if (heSpyL) heSpyEnd(); if (grp) ctx.restore(); updatePeds(now, dt); if (!dk) drawPeds(now, dt, 0); if (fgc) suFgBack(now, cx);      // (v1.125 / v1.126 THE ORDER, back to front: the ground (the map, drawn by drawBackdrop), then Sukuna's picture (the face of the sign, then the domain: suDomBack), then everything else: the smoke and the blood on the floor, the enemy and what he throws, Sukuna, his effects, the slashes and sparks, the health bars. While the face or the domain covers the whole screen the map is not drawn at all (it would be hidden), and the passers-by are not drawn while the picture shows: only the two fighters and their effects)
-  const sdx = g && g.blue ? suFatDx() : 0, af = ap >= 0 ? g.atk[cuAtkK] : null, src = !g || bclGone ? null : kod && now >= vs.koAt ? g.ko[Math.min(g.ko.length - 1, Math.floor((now - vs.koAt) * CU_KO_FPS / 1000))] : g.ry && ryUl ? ryUlPic(now) : hurting ? hu[hf] : sp ? sp : g.he && heCt && !heCt.rel ? g.atk[heCt.kk][heCt.i] : af ? af[Math.min(af.length - 1, Math.floor(ap * af.length))] : dp >= 0 ? cuDash.fr[Math.min(cuDash.fr.length - 1, Math.floor(dp * cuDash.fr.length))] : blkAt >= 0 && g.bl.length ? (g.he ? heBlkPic(g, now, dir, cf) : g.fl ? flBlPic(g, now, el, dir) : g.bl[Math.min(g.bl.length - 1, Math.floor((now - blkAt) * BLK_FPS / 1000))]) : g && (g.gb || g.fl) && stance === 'crouch' && jp < 0 && cf < 0 && now - gbLcAt < GB_LC ? g.jc[Math.min(g.jc.length - 1, Math.floor((now - gbLcAt) * g.jc.length / GB_LC))] : cf >= 0 ? g.cr[cf] : stance === 'crouch' ? (dir && g.cwk ? g.cwk[((Math.floor(cuPh) % g.cwk.length) + g.cwk.length) % g.cwk.length] : g.ci.length ? g.ci[Math.floor(el / (1000 / IDLE_FPS)) % g.ci.length] : g.cr[g.cr.length - 1]) : jp >= 0 ? (g.hj ? hjPic(g, now - cuJumpAt) : cuJumpC && g.cj && now - cuJumpAt < YJ_T.spring ? g.cj[Math.min(g.cj.length - 1, Math.floor((now - cuJumpAt) * g.cj.length / YJ_T.spring))] : g.jump[Math.min(g.jump.length - 1, Math.floor(jp * g.jump.length))]) : dir ? (g.wbk && dir < 0 ? g.wbk[((Math.floor(-cuPh) % g.wbk.length) + g.wbk.length) % g.wbk.length] : g.walk[((Math.floor(cuPh) % g.walk.length) + g.walk.length) % g.walk.length]) : g.frames[Math.floor(el / (1000 / IDLE_FPS)) % g.frames.length], x = cx - 32 + sdx + (g && g.ry && ryUl ? ryUl.dx : 0), y = gy - 61 - (g && g.eh || 0) - lift + goreBob('p', now), ry = Math.round((64 + (g && g.eh || 0)) * (1 - e));      // (v1.223 g.eh: the extra rows a TALL fighter's pictures have above the usual 64, Heian Sukuna's 36: they stand on the same floor line, so the picture starts that much higher)
+  const sdx = g && g.blue ? suFatDx() : 0, af = ap >= 0 ? g.atk[cuAtkK] : null, src = !g || bclGone ? null : kod && now >= vs.koAt ? g.ko[Math.min(g.ko.length - 1, Math.floor((now - vs.koAt) * CU_KO_FPS / 1000))] : g.ry && ryUl ? ryUlPic(now) : hurting ? hu[hf] : sp ? sp : g.he && heCt && !heCt.rel ? g.atk[heCt.kk][heCt.i] : af ? af[Math.min(af.length - 1, Math.floor(ap * af.length))] : dp >= 0 ? cuDash.fr[Math.min(cuDash.fr.length - 1, Math.floor(dp * cuDash.fr.length))] : blkAt >= 0 && g.bl.length ? (g.he ? heBlkPic(g, now, dir, cf) : g.fl ? (stance === 'crouch' ? bkFlC(g, now, dir) : flBlPic(g, now, el, dir)) : bkCu(g, now, dir, g.bl[Math.min(g.bl.length - 1, Math.floor((now - blkAt) * BLK_FPS / 1000))])) : g && (g.gb || g.fl) && stance === 'crouch' && jp < 0 && cf < 0 && now - gbLcAt < GB_LC ? g.jc[Math.min(g.jc.length - 1, Math.floor((now - gbLcAt) * g.jc.length / GB_LC))] : cf >= 0 ? g.cr[cf] : stance === 'crouch' ? (dir && g.cwk ? g.cwk[((Math.floor(cuPh) % g.cwk.length) + g.cwk.length) % g.cwk.length] : g.ci.length ? g.ci[Math.floor(el / (1000 / IDLE_FPS)) % g.ci.length] : g.cr[g.cr.length - 1]) : jp >= 0 ? (g.hj ? hjPic(g, now - cuJumpAt) : cuJumpC && g.cj && now - cuJumpAt < YJ_T.spring ? g.cj[Math.min(g.cj.length - 1, Math.floor((now - cuJumpAt) * g.cj.length / YJ_T.spring))] : g.jump[Math.min(g.jump.length - 1, Math.floor(jp * g.jump.length))]) : dir ? (g.wbk && dir < 0 ? g.wbk[((Math.floor(-cuPh) % g.wbk.length) + g.wbk.length) % g.wbk.length] : g.walk[((Math.floor(cuPh) % g.walk.length) + g.walk.length) % g.walk.length]) : g.frames[Math.floor(el / (1000 / IDLE_FPS)) % g.frames.length], x = cx - 32 + sdx + (g && g.ry && ryUl ? ryUl.dx : 0), y = gy - 61 - (g && g.eh || 0) - lift + goreBob('p', now), ry = Math.round((64 + (g && g.eh || 0)) * (1 - e));      // (v1.223 g.eh: the extra rows a TALL fighter's pictures have above the usual 64, Heian Sukuna's 36: they stand on the same floor line, so the picture starts that much higher)
   if (!(g && g.fl && flCineOn())) { const sw = Math.max(5, Math.round((9 + (g && g.eh ? 3 : 0)) * (1 - lift / 70))), sv = Math.round(sw * 2 / 3); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(cx + sdx - sw, gy + 3, sw * 2, 2); ctx.fillRect(cx + sdx - sv, gy + 2, sv * 2, 1); ctx.fillRect(cx + sdx - sv, gy + 5, sv * 2, 1); }
   if (g && g.gb) gbAura(now, cx, src);
   if (g && g.fl) flTrail(now, cx);      // (v1.288 the lightning rods of Flash's dash)      // (v1.272 Gambit's purple aura: a burst on the floor when he jumps and when he lands, behind him)
@@ -21379,6 +21381,50 @@ function flenLook(a, t, g, now) {      // the picture of his move by the time (h
   if (t < 370) return { src: a.hit && now - a.hitAt < 90 ? P.sk[3] : t < 220 ? P.sk[2] : P.sk[4] };
   return { src: P.sk[5 + Math.min(2, Math.floor((t - 370) / 80))] };
 }
+// ================================================================ v1.309 BLOCK ON THE MOVE, BLOCK CROUCHED (this file is spliced into the page by the build)
+// The user: "Add walking amimations to all blocks so when I move and add crouch animations when I block in any character" (asked: reuse each block picture, moved by code; half speed; every fighter that can block).
+// No new drawings: a picture of the guard (his block) and a picture of the legs he moves with (the walk, or the crouch) are put together: the head, arms and chest of the BLOCK sit on the hips and legs of the other picture.
+// bkMix(top, bot): `top` = the block picture, `bot` = the walk / crouch picture. Both are cut at the waist (54 % of the way down the figure); the upper part of `top` is stretched or squeezed to the height the upper part of `bot` has (a crouch is lower),
+// and moved sideways so the two waists meet; the lower part of `bot` is kept as it is. Made once per pair, kept.
+const BK_BB = new Map(), BK_MIX = new Map(), BK_FR = new Map(); let BK_N = 0;      // (BK_N: how many guard-on-legs pictures have been made)
+function bkInfo(c) {      // a picture's figure: its top row, bottom row, waist row, the middle of the waist
+  let o = BK_BB.get(c); if (o) return o;
+  const W = c.width, H = c.height, t = document.createElement('canvas'); t.width = W; t.height = H; const q = t.getContext('2d'); q.drawImage(c, 0, 0); const d = q.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const hip = y1 < 0 ? 0 : Math.round(y0 + 0.54 * (y1 - y0)); let sx = 0, n = 0; for (let y = Math.max(0, hip - 2); y <= hip; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { sx += x; n++; }
+  o = { y0, y1, hip, cx: n ? sx / n : (x0 + x1) / 2, ok: y1 > y0 + 8 }; BK_BB.set(c, o); return o;
+}
+function bkMix(top, bot) {      // the guard of `top` on the legs of `bot` (a new canvas the size of `bot`)
+  let m = BK_MIX.get(top); if (!m) BK_MIX.set(top, m = new Map()); let r = m.get(bot); if (r) return r;
+  const A = bkInfo(top), B = bkInfo(bot), W = bot.width, H = bot.height; if (!A.ok || !B.ok || A.hip <= A.y0 || B.hip <= B.y0) { m.set(bot, top); return top; }
+  r = document.createElement('canvas'); r.width = W; r.height = H; const q = r.getContext('2d'); q.imageSmoothingEnabled = false;
+  q.drawImage(bot, 0, B.hip, W, H - B.hip, 0, B.hip, W, H - B.hip);
+  q.drawImage(top, 0, A.y0, top.width, A.hip - A.y0, Math.round(B.cx - A.cx), B.y0, top.width, B.hip - B.y0);
+  m.set(bot, r); BK_N++; return r;
+}
+function bkFrame(c, x0) {      // a picture that is a window of a 64 wide frame (Yuji's), put back in the frame (a new canvas, kept)
+  let r = BK_FR.get(c); if (r) return r; r = document.createElement('canvas'); r.width = 64; r.height = c.height; r.getContext('2d').drawImage(c, x0, 0); BK_FR.set(c, r); return r;
+}
+function bkCu(g, now, dir, bpic) {      // a fighter of the custom engine blocking (Sukuna, Ryu, Iron Man, Gambit): walking = the walk pictures' legs, crouched = the crouch pictures' legs
+  const crch = stance === 'crouch', ph = (n, k) => ((Math.floor(k * cuPh) % n) + n) % n;
+  if (g.gb && gbRodOn()) return crch && g.ci.length ? g.ci[Math.floor(now / (1000 / IDLE_FPS)) % g.ci.length] : bpic;      // (Rod mode: the crouch with the rod planted is his guard crouched)
+  if (!dir && !crch) return bpic;
+  const legs = crch ? (dir && g.cwk && g.cwk.length ? g.cwk[ph(g.cwk.length, 1)] : g.ci.length ? g.ci[Math.floor(now / (1000 / IDLE_FPS)) % g.ci.length] : g.cr[g.cr.length - 1]) : g.wbk && g.wbk.length && dir < 0 ? g.wbk[ph(g.wbk.length, -1)] : g.walk[ph(g.walk.length, 1)];
+  return legs ? bkMix(bpic, legs) : bpic;
+}
+function bkFlC(g, now, dir) {      // Flash blocks crouched: his own crouch (his guard is the idle pose, the arm only moves when a blow lands)
+  return dir && g.cwk && g.cwk.length ? g.cwk[((Math.floor(cuPh) % g.cwk.length) + g.cwk.length) % g.cwk.length] : g.ci.length ? g.ci[Math.floor(now / (1000 / IDLE_FPS)) % g.ci.length] : g.cr[g.cr.length - 1];
+}
+function bkVer(top, dir, now, modeAt) {      // Verity blocking: on the move (half the walking pace) or crouched
+  const crch = stance === 'crouch'; if (!dir && !crch) return top;
+  const legs = crch ? vfr('crouch', 14, false) : vfr('walk', dir > 0 ? Math.floor(Math.max(0, now - modeAt) * WALK_FPS * 0.5 / 1000) % 15 : 14 - Math.floor(Math.max(0, now - modeAt) * WALK_FPS * 0.5 / 1000) % 15, false);
+  return bkMix(top, legs);
+}
+function bkYuji(a, N, YY, FI, FW) {      // Yuji blocking crouched: the guard on his crouch (idle, forward or back)
+  const bpic = N.blk[Math.max(0, Math.min(9, a.bf))], bi = YY.blk, set = a.dir > 0 && N.cfwd ? N.cfwd : a.dir < 0 && N.cback ? N.cback : N.cidle, info = a.dir > 0 && N.cfwd ? YY.cfwd : a.dir < 0 && N.cback ? YY.cback : YY.cidle, fi = set === N.cidle ? FI : FW;
+  const leg = set[fi]; if (!bpic || !leg || !bi || !info) return { set: N.blk, info: YY.blk, fi: Math.max(0, Math.min(9, a.bf)), lift: 0 };
+  return { set: [bkMix(bkFrame(bpic, bi.x0), bkFrame(leg, info.x0))], info: { ...info, x0: 0, w: 64 }, fi: 0, lift: 0 };
+}
 // ---------------------------------------------------------------- v1.225 FACING (this file is spliced into template.html by build_html.py, at its marker). The user: "Fix that when I lets say start at facing right and I go to the right side make the user face the left side, for all characters since then I cannot attack unless I go back to the side it started". Every fighter of the game is made for one place: LEFT of his enemy, facing right (his blows, shots, dashes, knock-backs and pictures all go to the right). So when you end up on the other side of the enemy (a jump or a dash over him) the whole fight is TURNED OVER about you: the world of the fight (everything the fighters, their shots and the blood do) stays the way the fighters are made for, with the enemy in front of you, and the picture is drawn turned over (the old FLIP of the chapter 5 fight, k5Flip in chap5c.js), so you stand on the right of him and face left. The ground and the sky of the street are not turned over (they are drawn the way they are, from the real place), and the controls are turned over with the picture (the key that walks you towards him is always the way he is). It happens between two moves (never in the middle of a blow), also in the air.
 //   mS = 1: the fight is the way it is. mS = -1: it is turned over. A place x of the fight is x * mS + mT of the street (mirTrue; mirLogic is the way back).
 let mS = 1, mT = 0, mirFr = false, mirIn = false, mirDrawn = false, mirN = 0, mirAt = -1e9, mirTw = null;      // (mirFr: this frame is drawn turned over and the flip is still to come, mirIn: the street is being drawn right now, mirDrawn: the flip is done, so the numbers and the hit boxes that come after it are turned over, mirTw: v1.225b the floor of the skyscraper that is turned over in memory right now, see mirFloor)
@@ -21723,7 +21769,7 @@ function drawScene(now, dt) {
   if (nm !== mode) { mode = nm; modeAt = now; stepN = -1; }
   if (af >= 0 && atkK >= 14 && !(vs && vs.me === 'yuji' && (atkK === 30 || atkK === 31 || atkK === 32)) && af <= 9 && !(dummy && dummy.ko < 0 && dummy.x - wx < 14 && dummy.x - wx > -4)) wx += 24 * dt;      // (not his crouch punches: he stays where he is)
   if (af >= 0 && vs && vs.me === 'yuji' && atkK === 12 && af <= 8 && !(dummy && dummy.ko < 0 && dummy.x - wx < 14 && dummy.x - wx > -4)) wx += 140 * dt;      // (the RUSH FIST slides him about 24 px forward while he sprints, but not through the enemy)          // the walking combo lunges forward a little with each strike (but not through the enemy)
-  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (crch ? 0.6 : 1) * (bf >= 0 ? 0.3 : 1), dt, (jf >= 0 && jf <= 11) || tf >= 0) * dt;      // crouch-walking is slower, and walking while blocking is much slower still
+  wx += walkVel(dir * (dir > 0 ? FWD_SPEED : BACK_SPEED) * (crch ? 0.6 : 1) * (bf >= 0 ? 0.5 : 1), dt, (jf >= 0 && jf <= 11) || tf >= 0) * dt;      // crouch-walking is slower, and walking while blocking is much slower still
   if (dash) { const k = Math.min(1, (now - dash.at) / dash.ms); wx = dash.from + (dash.to - dash.from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) dash = null; }   // Lapse Blue blink: a very fast dash
   if (df >= 0) { const k = Math.min(1, Math.max(0, (now - dgAt - 2000 / DASH_FPS) / DASH_MS)); wx = dgFrom + (dgTo - dgFrom) * (1 - Math.pow(1 - k, 3)); }      // the dash itself: fast at first, over frames 3-12
   playerSlide(dt); if (ride) updateRide(now); physCollide(now, dt); if (rof) rofClamp(); if (vs && vs.k5) wx = Math.max(K5A.lo, Math.min(K5A.hi, wx)); if (vs && vs.net && dummy) { if (!dummy.twAway) wx = Math.max(dummy.x - NET_LEASH, Math.min(dummy.x - 14, wx)); } else if (vs && vs.cv) { const lf = leadFoe(); if (lf) wx = Math.min(wx, lf.x - Math.max(12, lf.curse.hw)); } else if (vs && vs.c3) c3Block(now, dt);                    // knocked back by the attacking dummy: the world slides past, then friction stops it
@@ -21749,7 +21795,7 @@ function drawScene(now, dt) {
   }
 
   if (mode === 'fwd' || mode === 'back' || mode === 'cfwd' || mode === 'cback' || (mode === 'block' && dir !== 0)) {   // sound cues are locked to the animation: a foot lands at frame 0 and again half a cycle later = one step every half cycle
-    const st = Math.floor(Math.max(0, now - modeAt) / (fwdF.length * 500 / (WALK_FPS * (mode === 'block' ? 0.3 : 1))));
+    const st = Math.floor(Math.max(0, now - modeAt) / (fwdF.length * 500 / (WALK_FPS * (mode === 'block' ? 0.5 : 1))));
     if (st !== stepN) { stepN = st; snd('step', st & 1, mode === 'back' || mode[0] === 'c' || (mode === 'block' && (dir < 0 || crch))); }     // crouch steps use the softer, lower variant
     if (sfx) sfx.windPush(mode === 'fwd' ? 1.3 : 1);
   } else { stepN = -1; if (sfx) sfx.windPush(1); }
@@ -21791,7 +21837,7 @@ function drawScene(now, dt) {
   const tele = tf >= 0, jumping = jf >= 0, atkOn = af >= 0, hurting = hf >= 0, dodging = df >= 0, blocking = bf >= 0 && sf < 0, lapsing = lf >= 0, mbing = mf >= 0, idle = mode === 'idle';
   let bset = null, binfo = null, bfi = 0;       // the blocking sprite: hand-raise (standing still), or the walking / crouching versions with the hand already up
   if (blocking) {
-    const slow = Math.floor(Math.max(0, now - modeAt) / (1000 / (WALK_FPS * 0.3)));
+    const slow = Math.floor(Math.max(0, now - modeAt) / (1000 / (WALK_FPS * 0.5)));
     if (!crch) { if (dir > 0) { bset = wblkF; binfo = D.wfb; bfi = slow % 15; } else if (dir < 0) { bset = wblkB; binfo = D.wbb; bfi = slow % 15; } else { bset = atkF[11]; binfo = D.atk11; bfi = bf; } }
     else if (dir > 0) { bset = crF.fblk; binfo = D.cfb; bfi = slow % 15; } else if (dir < 0) { bset = crF.bblk; binfo = D.cbb; bfi = slow % 15; } else { bset = crF.blk; binfo = D.cb; bfi = Math.floor(Math.max(0, now - spawnAt) / (1000 / IDLE_FPS)) % 15; }
   }
@@ -23482,7 +23528,7 @@ function freddyScene(now, dt) {      // one frame of a match with FREDDY as the 
   if (stance === 'stand') stickCr = false;
   const crWant = free && stance === 'stand' && (fredCrQ >= 0 || stickDown), upWant = fredUpQ >= 0 && stance === 'crouch';      // (about to crouch or to stand up: he stops walking first)
   const dir = can && !fwPh && fredCh < 0 && (stance === 'stand' || stance === 'crouch') && !(blkAt >= 0 && stance === 'crouch') && af < 0 && df < 0 && !crWant && !upWant && (jk < 0 || air) ? ((keyR || padR) ? 1 : 0) - ((keyL || padL) ? 1 : 0) : 0, w0 = wx;      // (no walking while he appears, flinches, is held, between the rounds, crouching, squatting or landing)
-  { const want = dir * (dir > 0 ? FRED_FWD : FRED_BACK) * (blkAt >= 0 ? 0.3 : 1) * (stance === 'crouch' ? FRED_CWALK : 1), a = want === 0 ? 300 : fredTg * want < 0 ? 400 : 200; fredTg += Math.max(-a * dt, Math.min(a * dt, want - fredTg)); }      // (the speed he WANTS grows softly, in a fifth of a second, and fades in half as long: he glides; his legs' strength against the enemy's body stays that of every walker)
+  { const want = dir * (dir > 0 ? FRED_FWD : FRED_BACK) * (blkAt >= 0 ? 0.5 : 1) * (stance === 'crouch' ? FRED_CWALK : 1), a = want === 0 ? 300 : fredTg * want < 0 ? 400 : 200; fredTg += Math.max(-a * dt, Math.min(a * dt, want - fredTg)); }      // (the speed he WANTS grows softly, in a fifth of a second, and fades in half as long: he glides; his legs' strength against the enemy's body stays that of every walker)
   wx += walkVel(fredTg, dt, jk >= 0 && jk <= 33) * dt; const w1 = wx;      // (in the jump his speed is kept: only a little steering)
   if (df >= 0) { const k = Math.max(0, Math.min(1, (now - dgAt - FRED_DASH.lead) / FRED_DASH.ms)); wx = dgFrom + (dgTo - dgFrom) * k * k * (3 - 2 * k); }      // (the run itself: slow at first, fastest in the middle)
   playerSlide(dt); const w2 = wx; physCollide(now, dt);      // (knocked back by the enemy: the world slides past, then friction stops it)
@@ -29281,6 +29327,15 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.309",
+  "t": "BLOCKING ON THE MOVE AND CROUCHED",
+  "n": [
+   "NEW: you can now BLOCK WHILE WALKING with a walking animation: the guard stays up on the head, arms and chest while the legs of the walk step along (and walk backwards the other way). It works for Verity, Sukuna, Ryu, Iron Man and Gambit; Gojo, Yuji, Freddy, the Cat, Heian Sukuna and Flash already had a walking block.",
+   "NEW: you can now BLOCK WHILE CROUCHED, with a crouching guard picture, for Verity, Yuji, Sukuna, Ryu, Iron Man, Gambit and Flash (Gojo, Freddy and Heian Sukuna already could). Crouch first, then hold BLOCK; crouch-walking with the guard up works too.",
+   "CHANGED: everyone now walks at HALF speed while blocking (it was a third), and the legs step at the matching pace."
+  ]
+ },
+ {
   "v": "1.308",
   "t": "GAMBIT: ROD MODE",
   "n": [
@@ -33715,7 +33770,7 @@ async function scFl() {      // v1.280 FLASH: 26 pictures (16 idle, 10 walk), Tr
   gojoHit(0, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 1, label + ': THE FIRST BLOW WITH THE BLOCK UP WAS NOT BLOCKED', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
   scT(flBlPic(g, flHitAt + 10, 0, 0) === g.flb[0] && flBlPic(g, flHitAt + 80, 0, 0) === g.flb[2] && flBlPic(g, flHitAt + 270, 0, 0) === g.flb[7] && flBlPic(g, flHitAt + 300, 0, 0) === g.frames[0], label + ': HE DID NOT REACT TO THE BLOW (THE ARM COMES FORWARD AND GOES BACK TO THE IDLE)', '');
   if (!(await scFrames(30))) return false; front(); gojoHit(1, pnow()); scT(hurtAt < 0 && flBlocked === b0 + 2 && blkAt >= 0, label + ': THE SECOND BLOW WITH THE BLOCK UP WAS NOT BLOCKED (NO TIME LIMIT, NO COOLDOWN)', 'HURT ' + hurtAt + ', BLOCKED ' + (flBlocked - b0));
-  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(10); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.15 * fwd && mv < 0.5 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT A THIRD OF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
+  { const w0 = wx; scKey('KeyD', true); const okw = await scFrames(10); scKey('KeyD', false); if (!okw) return false; const mv = wx - w0; scT(mv > 0.3 * fwd && mv < 0.7 * fwd && blkAt >= 0, label + ': HE DID NOT WALK AT HALF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + fwd.toFixed(1)); }
   front(); hurtAt = -1; gojoHit(42, pnow()); scT(hurtAt >= 0, label + ': A BLOW NOTHING BLOCKS DID NOT LAND ON HIS BLOCK', 'HURT ' + hurtAt);
   blockHeld = false; if (!(await clear())) return false; scT(blkAt < 0, label + ': HIS BLOCK STAYED UP WITHOUT THE BUTTON', 'BLKAT ' + blkAt);
   front(); hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt >= 0, label + ': A BLOW AFTER LETTING GO OF THE BLOCK DID NOT HURT', 'HURT ' + hurtAt);
@@ -33971,6 +34026,28 @@ async function scFlFoe() {      // v1.294 FLASH AS THE ENEMY (Training): his blo
   R = await hit('flslide', 100, 16); if (!R.ran) return false; scT(R.hp < PHP && !R.fa, label + ': HIS SLIDE KICK DID NOT HURT YOU', 'HEALTH ' + R.hp + ', ACTION ' + (R.fa && R.fa.type));
   d.ai = 'think'; d.fa = null; d.restFor = 0; vs.hp = PHP; show('title'); return true;
 }
+async function scBm() {      // v1.309 BLOCK ON THE MOVE AND CROUCHED: Yuji, Verity, Sukuna, Ryu, Iron Man, Gambit, Flash and Heian Sukuna: blocking and walking (half speed, the guard on the legs of the walk), crouching and then blocking (the guard on the crouch), crouch-walking with the guard up
+  const label0 = 'BLOCKING ON THE MOVE AND CROUCHED'; SC.say = label0; SET.gore = 0;
+  for (const [w, nm, mixW, mixC] of [['yuji', 'YUJI', false, true], ['verity', 'VERITY', true, true], ['cu3', 'SUKUNA', true, true], ['cu4', 'RYU', true, true], ['cu5', 'IRON MAN', true, true], ['cu7', 'GAMBIT', true, true], ['cu8', 'FLASH', false, false], ['cu6', 'HEIAN SUKUNA', false, false]]) {
+    const L = nm + ': ' + label0; SC.say = L;
+    try { Object.assign(TR, { beh: 0, ehp: 0, php: 1, pce: 0 }); startPractice(w, 'gojo'); } catch (e) { scErr(e, L + ' START'); continue; }
+    if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + L, 'STATE ' + state); show('title'); return true; }
+    if (!(await scIntro())) { show('title'); return false; }
+    const d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 400; d.vx = 0; TR.xHold = d.x; hurtAt = -1; vs.hp = PHP; if (!(await scFrames(8))) return false;
+    const walk = async (blk, n) => { blockHeld = blk; if (blk && !(await scFrames(4))) return null; const w0 = wx; scKey('KeyD', true); const ok = await scFrames(n); scKey('KeyD', false); blockHeld = false; if (!ok) return null; return wx - w0; };
+    const free = await walk(false, 12); if (free === null) return false; if (!(await scFrames(10))) return false;
+    const m0 = BK_N; const mv = await walk(true, 12); if (mv === null) return false; const mx1 = BK_N - m0;
+    scT(mv > 0.3 * free && mv < 0.7 * free, L + ': HE DID NOT WALK AT HALF HIS SPEED WHILE BLOCKING', 'MOVED ' + mv.toFixed(1) + ' OF ' + free.toFixed(1));
+    scT(!mixW || mx1 > 0, L + ': WALKING WITH THE BLOCK UP DID NOT USE THE GUARD ON THE LEGS OF THE WALK', 'NEW MIXES ' + mx1);
+    if (!(await scFrames(14))) return false; blockHeld = false; blkAt = blkEnd = -1; crReq = true; if (!(await scUntil(() => stance === 'crouch', 40, 100))) { scNote('fail', L + ': HE DID NOT CROUCH', 'STANCE ' + stance); continue; }
+    if (!(await scFrames(4))) return false; const m1 = BK_N; blockHeld = true; if (!(await scFrames(6))) return false; const okc = blkAt >= 0 && stance === 'crouch'; const mx2 = BK_N - m1;
+    scT(okc || !mixC && w === 'cu6', L + ': HE COULD NOT BLOCK CROUCHED', 'BLKAT ' + blkAt + ', STANCE ' + stance);
+    scT(!mixC || mx2 > 0, L + ': BLOCKING CROUCHED DID NOT USE THE GUARD ON THE CROUCH', 'NEW MIXES ' + mx2 + ', TOTAL ' + BK_N + ', MODE ' + mode);
+    const w1 = wx; scKey('KeyD', true); const okk = await scFrames(8); scKey('KeyD', false); if (!okk) return false; scT(wx - w1 > 0.5 || w === 'cu7' || w === 'verity', L + ': HE DID NOT CROUCH-WALK WITH THE BLOCK UP', 'MOVED ' + (wx - w1).toFixed(1));
+    blockHeld = false; if (!(await scFrames(6))) return false; crReq = true; if (!(await scUntil(() => stance === 'stand', 40, 100))) { scNote('fail', L + ': HE DID NOT STAND UP', 'STANCE ' + stance); continue; }
+  }
+  show('title'); return true;
+}
 async function scFighters() {
   SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -33980,6 +34057,7 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scBm())) return;
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;
