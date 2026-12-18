@@ -1,7 +1,7 @@
 """v1.308 GAMBIT'S ROD MODE pictures: python3 -B tools/gambit_rod.py <outdir> -> gambit_rod_sheet.png (a strip of 64 x 64 pictures, the near arm and the body from the rig, NO far arm) + gambit_rod.json (RODS).
 The rod and the far arm are NOT in the pictures: the game draws them (a purple rod with an aura, the sleeve and glove of the far arm) from RODS, one record per picture:
 [butt x, butt y, tip x, tip y, near glove x, y, far glove x, y, far shoulder x, y] in picture pixels (a butt that is on the floor of a picture that is lifted lies below it: y > 63).
-Sets (in this order): IDLE 8, WALK 10, BLOCK 6, CROUCH DOWN 5, CROUCH IDLE 6, VAULT 10, PERCH 6 = 51 pictures."""
+Sets (in this order): IDLE 8, WALK 10, BLOCK 6, CROUCH DOWN 5, CROUCH IDLE 6, VAULT 10, PERCH 6 = 51 pictures; v1.313: M1 SLAM 6, M1 LUNGE 5, DASH 9, ULTIMATE 12 = 32 more (83)."""
 import os, sys, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gambit_game as G
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 ROD_L = 46      # the rod's length in px
 ROD_H = 44      # the height of its top above the floor when it is planted straight up (he perches on it)
-SETS = {}; ORDER = ['idle', 'walk', 'block', 'crd', 'cri', 'vault', 'perch']; LIFTS = []
+SETS = {}; ORDER = ['idle', 'walk', 'block', 'crd', 'cri', 'vault', 'perch', 'rm1a', 'rm1b', 'rdash', 'rult']; LIFTS = []
 
 
 def make(base, G1, hd=None, ne=None, tipbut=None):
@@ -76,6 +76,32 @@ for i in range(6):
     add('perch', P, sh, (33.5, 61 + ROD_H), G1, (G1[0] - 2, G1[1] + 1), ROD_H, tip=(33.5, 60.5))
 
 
+
+# ---- v1.313 THE ROD'S M1 (SLAM 6, LUNGE 5), THE ROD DASH (9) and THE ULTIMATE (12)
+def R(B, T, G1t, Ft):      # a rod line from B to T with the near glove G1t and the far glove Ft given as distances along the rod from B
+    d = (T[0] - B[0], T[1] - B[1]); n = math.hypot(*d); u = (d[0] / n, d[1] / n)
+    return [(B[0] + u[0] * G1t, B[1] + u[1] * G1t), (B[0] + u[0] * Ft, B[1] + u[1] * Ft)]
+def put(name, base, B, T, a, b, lift=0, hd=None):
+    G1, F = R(B, T, a, b); P, sh = make(base, G1, hd); add(name, P, sh, B, G1, F, lift, tip=T)
+_ = lambda hd, lean, bx=(24, 38), sw=-2.0, coat=0.6: punch(None, None, hd=hd, lean=lean, bx=bx, sw=sw, coat=coat)
+# M1 SLAM: ready, rod back over the shoulder, overhead, the swing, the blow on the ground in front of him, recover
+put('rm1a', _(3, -1), (35, 44), (50, 4), 20, 14); put('rm1a', _(3, -2), (34, 28), (26, -17), 9, 14); put('rm1a', _(2, -2), (37, 22), (31, -24), 10, 5)
+put('rm1a', _(4, 1, (23, 39)), (33, 14), (60, 50), 8, 3); put('rm1a', _(6, 2, (22, 40), -3), (26, 22), (58, 58), 14, 8); put('rm1a', _(4, 0), (28, 30), (62, 60), 14, 8)
+# M1 LUNGE (a stab): the rod drawn back to the hip, coiled, the thrust, the full thrust, recover
+put('rm1b', _(4, -1, (22, 38)), (8, 36), (54, 34), 26, 18); put('rm1b', _(5, -2, (21, 38)), (2, 35), (48, 33), 26, 18); put('rm1b', _(4, 1, (22, 40), -3), (12, 30), (58, 30), 28, 20)
+put('rm1b', _(4, 2, (22, 41), -3.5), (22, 27), (68, 27), 24, 16); put('rm1b', _(3, 0), (14, 32), (60, 31), 26, 19)
+# DASH: the rod raised and smashed into the ground in front, he leans on it, pulls it out and leaps (the lift of each picture: DLIFT), swings it up and over, and slams it down where he lands
+DLIFT = [0, 0, 0, 6, 18, 24, 14, 0, 0]
+put('rdash', _(2, -2), (37, 22), (31, -24), 10, 5, 0); put('rdash', _(6, 2, (23, 39)), (46, 61), (44, 15), 31, 38, 0); put('rdash', _(8, 2, (24, 40)), (46, 61), (44.5, 15), 25, 31, 0)
+put('rdash', jump_pose(1), (46, 67), (38, 24), 22, 27, 6); put('rdash', jump_pose(3), (40, 68), (20, 24), 20, 26, 18); put('rdash', jump_pose(5), (33, 58), (30, 12), 24, 29, 24)
+put('rdash', jump_pose(8), (35, 44), (25, 0), 14, 19, 14); put('rdash', _(6, 2, (22, 40), -3), (26, 22), (58, 58), 14, 8, 0); put('rdash', _(4, 0), (28, 30), (62, 60), 14, 8, 0)
+# ULTIMATE (in his normal mode): he pulls the rod out, raises it in ONE hand (the purple sun gathers above it: drawn by the game), both hands bring it down on the ground, recover
+put('rult', _(3, -1), (44, 58), (44, 12), 24, 20); put('rult', _(3, -1), (42, 40), (42, -6), 12, 8); put('rult', _(3, -1), (41, 30), (41, -16), 11, 8)
+for k in range(4): put('rult', _(3 + (k % 2), -1 - (k % 2) * 0.5), (38, 16 + (k % 2)), (38, -30 + (k % 2)), 8, 6)
+put('rult', _(4, 0), (38, 18), (38, -28), 10, 6); put('rult', _(5, 1, (23, 40)), (33, 12), (58, 52), 8, 3); put('rult', _(6, 2, (22, 40), -3), (26, 22), (58, 58), 14, 8)
+put('rult', _(5, 1), (27, 26), (60, 58), 14, 8); put('rult', _(3, 0), (31, 40), (50, 5), 14, 8)
+
+
 def frames():
     out = []; recs = []
     for nm in ORDER:
@@ -103,7 +129,7 @@ if __name__ == '__main__':
     HERE = os.path.dirname(os.path.abspath(__file__)); sp = os.path.join(HERE, 'gambit_sheet.png')
     if '--install' in sys.argv:      # the rod pictures go after the 200 of the sheet (idle ... arm-less): the game cuts them from index 200
         base = Image.open(sp).convert('RGBA').crop((0, 0, 64 * 200, 64)); full = Image.new('RGBA', (64 * (200 + len(F)), 64), (0, 0, 0, 0)); full.paste(base, (0, 0)); full.paste(strip, (64 * 200, 0)); full.save(sp, optimize=True)
-        json.dump(dict(recs=R, lifts=[l for _, l in LIFTS], vsx=VSX, rodL=ROD_L, rodH=ROD_H), open(os.path.join(HERE, 'gambit_rod.json'), 'w'), separators=(',', ':'))
+        json.dump(dict(recs=R, lifts=[l for _, l in LIFTS], vsx=VSX, dlift=DLIFT, rodL=ROD_L, rodH=ROD_H), open(os.path.join(HERE, 'gambit_rod.json'), 'w'), separators=(',', ':'))
     json.dump(dict(recs=R, lifts=[l for _, l in LIFTS], counts=[len(SETS[n]) for n in ORDER], rodL=ROD_L, rodH=ROD_H, vsx=VSX), open(os.path.join(d, 'gambit_rod.json'), 'w'))
     k = 5; cols = 10; rows = (len(F) + cols - 1) // cols; pre = Image.new('RGBA', (64 * k * cols, 64 * k * rows), (118, 118, 134, 255))
     for t, Gd in enumerate(F):

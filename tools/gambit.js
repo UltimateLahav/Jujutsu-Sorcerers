@@ -9,6 +9,7 @@
 // v1.301 The user: "now add to his special that he will punch the enemy in the face and then rips his clothes just a tiny piece and then he explodes it on the enemy face, if he walks backwards then gambit will kick the enemy's face and then uppercut them, and if he walks forward then he'll charge forward and then he will punch and kick the enemy as he powers his hand up with purple energy and then punches hard". No question round. The BLUE button (the special) is back for him, like Flash's: the move depends on the stick (flBzDir): RIP BLAST (neutral: he steps in, a jab to the face 8, tears a scrap off the hem of his coat, holds it up glowing, presses it on the face and it EXPLODES 14), KICK + UPPERCUT (walking back: a high kick to the face 8, then an uppercut that throws the enemy up 12), CHARGE (walking forward: he runs in with purple copies behind him, a punch 7, a kick 7, then his hand is charged with purple energy for half a second and a hard punch 20 that throws him back and up). Each is a script (gbS, gbSStep: the picture and where he stands, like Flash's moves): nothing touches him, the buttons are dead, the enemy is held between the blows (pinned + stunned) and cannot block them; they have cooldowns (3 s, 3 s, 4.5 s: MV_CD keys gbrip, gbkick, gbcharge). The effects (the scrap, the glow of the hand, the explosions) are drawn in front of the sprites by gbFront. 17 new pictures (118 - 134 of the strip): the KICK (6), the UPPERCUT (6) and the RIP (5).
 // v1.302 The user (asked, he answered): "Add a new mode called "Cards" which then when used will replace a joystick with all the other moves including block and dash but the mode will still appear, so what the joystick does is control the user's hand which if i put down then I put my hands down but also under the health bar a 10 cards which are poker cards that have a purple aura so how the joystick works is it controls gambit's arm the back layer arm so if i point down for 2 seconds then I will charge up my cards and when I lift the hand out of behind the character then the user will grab 3 cards and if he winds up then he can throw one or if the user clicks on the cards under the health bar then they get a red outline making the cards i chose appear and when i throw or pull the joystick back and then i will swerve it forward then I will throw the cards". CARDS MODE (the MODE button, a free switch): the right-hand buttons (ATTACK, BLOCK, DASH, BLUE ...) are replaced by a second joystick (#ajoy) that moves his far arm, the left stick still walks, jumps and crouches (keys on a desktop: I up, K down, J back, L forward). The pictures are the ones WITHOUT the far arm (65 more pictures, 135 - 199 of the strip, swapped in for the mode) and the arm is drawn by code behind his body wherever the stick puts it (gbArmDraw; where his shoulder is comes from the picture: GB_SH). Stick DOWN (or let go) = the hand rests behind the coat; held there for 2 s it CHARGES: all 10 cards under the health bar are filled and become charged (purple, 10 damage instead of 6). Lifting the hand out of the rest zone with an empty hand GRABS 3 cards (the ones tapped red under the health bar first, else at random). With cards in the hand: pull the stick BACK (wind-up) and swerve it FORWARD within 0.7 s = one card is thrown, its height by the way the stick points as it comes forward; 0.4 s between throws. A card hits for 6 (10 charged), a small purple pop; the enemy can block it. The 10 cards are drawn by gbHud under the health bar (a tap on one with a card in it gives it a red outline: up to 3).
 // v1.303 The user (asked, he answered): "Make the cards aim for the user and also give the user control over the cards so if he threw a card then he moves his hand let's say back then he controls the card and can move it where he wants but the speed never changes, also the card can hit the user, add also if i am in the air and I throw a card then I can grab it to fly around a bit". He chose: the card leaves the hand AIMED AT THE ENEMY; then the arm stick STEERS the LAST card (it turns toward the way the stick points, 8 rad/s, always 300 px/s, 3 s of flight; it starts to obey when the stick has come back to the middle or moved on from where the throw left it; no new card can be thrown while one is steered); a card that reaches him after 0.3 s HURTS HIM like it hurts the enemy (6, 10 charged); a card thrown IN THE AIR that touches him (or any card that touches him while he is in the air) is CAUGHT: he rides it (kind 'gbride' of the scripts: nothing touches him, he is on the card at its speed, steered by the arm stick, 3 s, up to 36 px high), and when the ride ends or the card touches the floor he FALLS (kind 'gbfall'). A ground card that reaches him hurts him.
+// v1.313 The user: "Now add a dash which makes gambit smash the rod to the ground and then jump forward, pulling the rod out and slaming it down stunning the enemy for a moment, add his M1 to be like this: first M1 is a slam of the rod down and the second is a lunge forward with the sword trying to stab the enemy, his ultimate which only works in his base or normal mode goes like this, Gambit pulls his rod out lifting it up with 1 hand powering it up so much that it looks like a purple sun as he slams the rod down with both hands the screen shakes as the ground gets w purple wave which for 50 meters just goes forward dealing 70 damage but its a 1 time use" (asked: the dash and the M1 in Rod mode only; once per fight; the wave runs along the whole screen and can be jumped; the DOMAIN button is the ultimate button, free, normal mode only). 32 new rod pictures (tools/gambit_rod.py: M1 SLAM 6, M1 LUNGE 5, DASH 9, ULTIMATE 12; the sheet has 283 pictures, the rod ones start at 200). ROD M1: in Rod mode the attack press (gbAReq) starts `gbm1`: k 0 = a SLAM (620 ms, hits at 330 ms for 10, knock 3, 20 px round the rod's end 26 px ahead), k 1 = a LUNGE (480 ms, steps 14 px, hits at 250 ms for 12, knock 7, reach 34 +- 22), a blow within 650 ms of the end of the last one is the other one; the button says SLAM or LUNGE. ROD DASH (gbDReq): `gbdash` (1050 ms; 3.5 s wait MV_CD gbroddash): the rod smashed into the floor, he leans on it, pulls it out, leaps 64 px forward (the lift of each picture in GB_ROD.dlift), slams it down: 8 damage and 1 s of stun to an enemy within 34 px of the end of the rod (gbSHit: it cannot be blocked). ULTIMATE (DOMAIN button, V; gbUltTry: normal mode only, once in each fight: vs.gbUlt): `gbult` 2.9 s: the rod comes out (0.42 s), one hand lifts it and a PURPLE SUN grows on its tip (gbSunDraw, 1.7 s, the screen shake grows), both hands slam it down (at 2.26 s: big shake, flash), `gbWave`: a purple wave runs along the floor at 520 px/s for 290 px (about a screen = the 50 metres) and hits the enemy once for 70 (knock 14, launch, 1.2 s of stun) if he is on the ground (airH <= 14: he can jump over it). The rod is drawn for every picture that has a record, in any mode.
 // v1.312 The user: "Make the rod just a plain one no special things on it just the rod glowing purple make it a simple metal rod". gbRodBody is now a plain steel rod, 5 px wide (an outline, a light edge, steel, a dark side, an outline), and nothing else: the rings, the runes, the shoe, the head, the tip glow and the sparks are gone. The purple glow is two soft strokes round it (16 px and 10 px wide) that breathe (gbRodDraw); the rod left planted (gbStub) is the same rod with a faint glow.
 // v1.311 The user: "Make it more like a metal rod that is very detailed" (asked: polished steel; a thicker rod). gbRodBody is redrawn as a 7 px POLISHED STEEL rod shaded like a cylinder (PAL: outline, a bright highlight stripe, light, mid, shade, deep shade across 7 columns, one step brighter on the rings), a pointed steel shoe (a cone), four bevelled rings 9 px across with a bright bevel on one side, a dark one on the other and two bolts (cap, band), a flared head with a silver spike, and the purple runes cut in the steel (a wave of light); the aura is wider (11 px). Drawn column by column across the rod so a slanted rod keeps its shading.
 // v1.310 The user: "Make the rod more detailed" (asked: metal caps and rings + glowing runes; dark iron with purple energy). gbRodBody draws the rod: a dark iron shaft (outline, body, a light edge and a purple-tinted shadow edge), a pointed iron shoe at the butt, four metal rings (7 across, 4 along, dark edge all round: above the shoe, in the middle, below the head, the collar), the head (a flare and a silver spike) and purple runes (three little shapes) between the rings that light up one after another (a wave, 110 ms a rune); the aura, the glow at the tip and the sparks are as before; the rod left planted (gbStub) is drawn with the same function.
@@ -35,8 +36,8 @@ const GB_BLOWS = [      // his M1: [name, damage, knock-back, the picture it lan
     const body = cuWiden(frames.map(c => cuSpan(suAlpha(c), r => r - 1))), hs = Object.values(body).map(v => v[1]).sort((x, y) => x - y);      // (the widest every row of his idle pictures gets: his body in the hitboxes of the enemy's blows, and the middle of the rows' reach for the push, like Iron Man's)
     CU_GAME[7] = { name: 'GAMBIT', frames, walk, jump, cr, ci, cj, jc, crMs: 60, kickP, upP, ripP, na, hu: ha, hus: GB_HUR.map((q, k) => ({ f: hsets[q], ms: RX_DUR[k] / hsets[q].length })), ko, bl, df: [jump[0], jump[2], jump[3], jump[4], jump[5], jump[7], jump[9], jump[10]], db: [], atk, an: GB_BLOWS.map(b => b.n), rdy: [0, 1, 2], cl: [], ev, set: GB_BLOWS.map(b => ({ v: b.v, m: b.m, c: 0, d: 0 })), vfx: GB_BLOWS.map(() => []), vxs: GB_BLOWS.map(() => []), tipAll: ev.map(l => cuMaxRows(l.map(e => e.tip))), body, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 17, gb: true, st: { ...cuStats(null), fw: 44, bk: 40, jh: 24, jt: 713, cw: 0, dfw: 62, dbk: 50, dtm: 340 } };      // (no wbk and no cwk, an EMPTY list there would make customScene divide by 0: customScene plays the walk backward and crouched he just stays on his crouch idle; cw 0: he cannot move crouched; crMs 60: the crouch takes 5 x 60 ms; customScene plays the walk backward when he walks back; wf 17 pictures a second: a step of his feet on the floor (15 px) lasts 0.35 s, so they go back at about the speed he walks (44 forward, 40 back px/s); jh / jt: the jump is 24 px high and lasts 0.7 s, like the others')
   for (const k in na) na[k].forEach((c, i) => GB_SHM.set(c, GB_SH[k][i]));
-    { const rk = []; let k0 = 200; for (const n of [8, 10, 6, 5, 6, 10, 6]) { rk.push(cut(n, k0)); k0 += n; }      // (v1.308 the rod pictures: idle 8, walk 10, block 6, crouch down 5, crouch idle 6, vault 10, perch 6)
-      CU_GAME[7].rd = { frames: rk[0], walk: rk[1], bl: rk[2], cr: rk[3], ci: rk[4] }; CU_GAME[7].rv = rk[5]; CU_GAME[7].rp = rk[6]; rk.flat().forEach((c, i) => GB_RDM.set(c, GB_ROD.recs[i])); }      // (the shoulder of each picture without the far arm: how many rows the picture is lowered)
+    { const rk = []; let k0 = 200; for (const n of [8, 10, 6, 5, 6, 10, 6, 6, 5, 9, 12]) { rk.push(cut(n, k0)); k0 += n; }      // (v1.308 the rod pictures: idle 8, walk 10, block 6, crouch down 5, crouch idle 6, vault 10, perch 6)
+      CU_GAME[7].rd = { frames: rk[0], walk: rk[1], bl: rk[2], cr: rk[3], ci: rk[4] }; CU_GAME[7].rv = rk[5]; CU_GAME[7].rp = rk[6]; CU_GAME[7].rm1a = rk[7]; CU_GAME[7].rm1b = rk[8]; CU_GAME[7].rdash = rk[9]; CU_GAME[7].rult = rk[10]; rk.flat().forEach((c, i) => GB_RDM.set(c, GB_ROD.recs[i])); }      // (the shoulder of each picture without the far arm: how many rows the picture is lowered)
   };
   a.src = GB_PNG;
 })();
@@ -111,7 +112,7 @@ function gbSStep(g, now) {      // customScene (the `sp` of the picture): where 
   const S = gbS; if (!S) return null;
   if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { gbS = null; return null; }
   const d = dummy, e = now - S.t0; S.e = e; if (S.pin !== null) { d.x = S.pin; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 150); }
-  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
+  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbm1' ? gbM1Step(g, S, e, d, now) : S.kind === 'gbdash' ? gbDashStep(g, S, e, d, now) : S.kind === 'gbult' ? gbUltStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
   if (!pic) { gbS = null; return null; } return pic;
 }
 function gbWay(S, e, d, ease) {      // the way in: he moves to his place in front of the enemy in S.A ms; true when he is there (and the enemy is held where he stands)
@@ -210,14 +211,15 @@ function gbCardsToggle(now, ctl) {      // customScene: the MODE button was pres
   snd('dash', 0); gbRings.push({ t0: now, x: wx, big: true });
 }
 // ---- v1.308 ROD MODE: he pulls out a rod with a purple aura; idle, walk, block and crouch hold it, the jump is a vault: he plants it, rises up it and perches crouched on its top until you crouch (or he is hit)
-let gbRd = { on: false, vs: null }, gbVReq = false, gbCrIn = false, gbStub = null, gbRSrc = null;      // (the mode; a jump pressed; crouch pressed / held; the rod he left planted: { x, t0 }; the picture drawn now)
+let gbRd = { on: false, vs: null }, gbAReq = false, gbDReq = false, gbM1 = { n: 1, until: 0 }, gbWave = null, gbVReq = false, gbCrIn = false, gbStub = null, gbRSrc = null;      // (the mode; a jump pressed; crouch pressed / held; the rod he left planted: { x, t0 }; the picture drawn now)
 const gbRodOn = () => gbRd.on && gbRd.vs === vs, gbPerchOn = () => gbSOn() && gbS.kind === 'gbperch';
 function gbRodSet(on, now) {
-  const g = CU_GAME[7]; if (!g || !g.rd) return; gbRd.on = on; gbRd.vs = vs; gbPics(on ? 2 : gbCd.on && gbCd.vs === vs ? 1 : 0); document.body.classList.toggle('gbr', on); gbVReq = false; gbStub = null;
+  const g = CU_GAME[7]; if (!g || !g.rd) return; gbRd.on = on; gbRd.vs = vs; gbPics(on ? 2 : gbCd.on && gbCd.vs === vs ? 1 : 0); document.body.classList.toggle('gbr', on); gbVReq = gbAReq = gbDReq = false; gbStub = null; gbM1.until = 0; lastLabel = '';
   if (on) gbFx.push({ t0: now, ms: 380, x: wx + 14, y: gy - 34, big: false, small: true });
 }
 function gbRodTry(now, ctl) {      // customScene: a jump was pressed in Rod mode (the generic jump is off): the vault, from standing
-  const v = gbVReq; gbVReq = false; if (!v || !ctl || !gbRodOn() || gbS || gbDOn() || vs.ph !== 'fight' || stance !== 'stand' || cuJumpAt >= 0 || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
+  const v = gbVReq, a = gbAReq, dh = gbDReq; gbVReq = gbAReq = gbDReq = false; if ((!v && !a && !dh) || !ctl || !gbRodOn() || gbS || gbDOn() || vs.ph !== 'fight' || stance !== 'stand' || cuJumpAt >= 0 || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
+  if (a) { gbRodM1(now); return; } if (dh) { gbRodDash(now); return; }
   cuJumpC = cuLC = false; gbS = { kind: 'gbvault', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, last: now, h: 0, rx: wx + 15 }; snd('jump'); gbRings.push({ t0: now, x: wx, big: true });
 }
 function gbVaultStep(g, S, e, d, now) {      // 10 pictures in 0.52 s: he coils, plants the rod 15 px in front of him, is pulled up it (his legs trail) and ends crouched on its top
@@ -230,6 +232,73 @@ function gbPerchDrop(S, now, knock) { gbStub = { x: S.rx, t0: now }; S.kind = 'g
 function gbPerchStep(g, S, e, d, now) {      // on the top of the rod, crouched, for as long as you like; the crouch (the button or the stick down) lets him drop, a blow knocks him off
   S.lift = GB_ROD.rodH; if (hurtAt > S.pt0) gbPerchDrop(S, now, true); else if (gbCrIn && now - S.pt0 > 250) gbPerchDrop(S, now, false);
   return S.kind === 'gbfall' ? g.jump[8] : g.rp[Math.floor((now - S.pt0) / 140) % 6];
+}
+// ---- v1.313 THE ROD'S M1 (slam, then a lunge), THE ROD DASH and THE ULTIMATE
+const gbAt2 = (e, T) => { let k = 0; for (let i = 0; i < T.length; i++) if (e >= T[i]) k = i; return k; };      // (the picture whose time has come: T = the start time of each picture)
+function gbRodM1(now) {      // ATTACK in Rod mode: the first blow is a SLAM of the rod, the second a LUNGE (a stab); a blow within 0.65 s of the last one that ended makes it the next
+  const k = now < gbM1.until ? 1 - gbM1.n : 0; gbM1.n = k; gbS = { kind: 'gbm1', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, k, last: now, h: 0 }; snd('swing', k);
+}
+function gbM1Step(g, S, e, d, now) {
+  const slam = S.k === 0, T = slam ? [0, 60, 150, 260, 320, 470] : [0, 80, 160, 240, 330], END = slam ? 620 : 480; let k = gbAt2(e, T);
+  if (slam) wx = S.x0 + 6 * Math.min(1, Math.max(0, (e - 200) / 120)); else wx = S.x0 + 14 * Math.min(1, Math.max(0, (e - 120) / 120)); if (dummy) wx = Math.min(wx, Math.max(S.x0, dummy.x - 22));
+  if (!S.hit.b && e >= (slam ? 330 : 250)) {
+    S.hit.b = 1; const ax = wx + (slam ? 26 : 34); gbRings.push({ t0: now, x: ax, big: false });
+    if (slam) { shakeAmp = 2; shakeUntil = now + 110; snd('land', 0); }
+    if (cuHit(slam ? 10 : 12, now, { knock: slam ? 3 : 7, sy: 40 }, ax, slam ? 20 : 22, slam ? -20 : -22)) { gbFx.push({ t0: now, ms: 380, x: ax, y: gy - 30, big: false, small: true }); snd('smack', slam ? 0 : 1); }
+  }
+  if (e >= END) { gbM1.until = now + 650; return null; } return (slam ? g.rm1a : g.rm1b)[k];
+}
+function gbRodDash(now) {      // DASH in Rod mode: he smashes the rod into the ground, leans on it, pulls it out and leaps forward, and slams it down where he lands (it stuns the enemy)
+  if (!mvOk('p', 'gbroddash', now)) { say('WAIT', wx, '#9a9aa8', 8, now); return; } mvUse('p', 'gbroddash', now);
+  gbS = { kind: 'gbdash', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, last: now, h: 0 }; snd('dash', 0); gbRings.push({ t0: now, x: wx, big: false });
+}
+function gbDashStep(g, S, e, d, now) {
+  const T = [0, 110, 220, 400, 470, 560, 660, 760, 880], k = gbAt2(e, T); S.lift = GB_ROD.dlift[k];
+  const u = Math.min(1, Math.max(0, (e - 400) / 380)); let nx = S.x0 + 64 * (1 - (1 - u) * (1 - u)); if (dummy) nx = Math.min(nx, Math.max(S.x0, dummy.x - 28)); wx = nx;
+  if (!S.hit.s && e >= 160) { S.hit.s = 1; gbRings.push({ t0: now, x: S.x0 + 22, big: false }); snd('land', 1); shakeAmp = 2; shakeUntil = now + 100; }
+  if (!S.hit.p && e >= 400) { S.hit.p = 1; snd('jump'); gbRings.push({ t0: now, x: wx, big: true }); }
+  if (!S.hit.b && e >= 770) {
+    S.hit.b = 1; const ax = wx + 26; gbRings.push({ t0: now, x: ax, big: true }); shakeAmp = 4; shakeUntil = now + 180; snd('land', 1); snd('concboom'); hitStop(60);
+    if (dummy && dummy.ko < 0 && Math.abs(dummy.x - ax) < 34 && gbSHit(now, 8, { knock: 4, stun: 1, sy: 36 })) gbFx.push({ t0: now, ms: 420, x: ax, y: gy - 24, big: true });
+  }
+  if (e >= 1050) return null; return g.rdash[k];
+}
+function gbUltTry(now, ctl) {      // DOMAIN in his normal mode: the ULTIMATE, once in each fight
+  if (!ctl || gbS || gbDOn() || gbCardsOn() || gbRodOn() || !dummy || dummy.ko >= 0 || dummy.cap || vs.ph !== 'fight') return;
+  if (stance !== 'stand' || cuAtkAt >= 0 || cuDash || blkAt >= 0 || cuJumpAt >= 0) return;
+  if (vs.gbUlt) { say('USED', wx, '#9a9aa8', 8, now); return; } vs.gbUlt = true;
+  gbS = { kind: 'gbult', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, last: now, h: 0 }; snd('cecrackle'); gbRings.push({ t0: now, x: wx, big: true });
+}
+function gbUltStep(g, S, e, d, now) {      // 2.9 s: the rod comes out, one hand lifts it overhead and a purple sun gathers on it, both hands bring it down, the wave runs along the ground
+  const k = e < 420 ? gbAt2(e, [0, 140, 280]) : e < 2100 ? 3 + Math.floor((e - 420) / 120) % 4 : 7 + gbAt2(e, [2100, 2180, 2260, 2400, 2650]);      // (pull out 3, power up: a loop of 4, rise 1, swing 1, the blow 1, hold 1, recover 1)
+  if (e >= 420 && e < 2100) { const u = (e - 420) / 1680; shakeAmp = 1 + 2.5 * u; shakeUntil = now + 70; if (!S.hit.s) { S.hit.s = 1; snd('slowin'); } if (((e / 260) | 0) !== S.ring) { S.ring = (e / 260) | 0; gbRings.push({ t0: now, x: wx, big: false }); } }
+  if (!S.hit.w && e >= 2260) {
+    S.hit.w = 1; gbBoom(now, wx + 28, gy - 8, true); shakeAmp = 8; shakeUntil = now + 480; snd('slowout'); snd('land', 1);
+    gbWave = { t0: now, x0: wx + 30, vs, hit: false, seed: Math.random() * 100 };
+  }
+  if (e >= 2900) return null; return g.rult[k];
+}
+function gbWaveStep(now) {      // (every frame, gbAura) the purple wave: 520 px/s along the floor for 290 px; it hits the enemy once for 70 if he is on the ground, and he can jump over it
+  const W = gbWave; if (!W) return; if (W.vs !== vs || vs.ph !== 'fight') { gbWave = null; return; } const e = now - W.t0; if (e > 640 || now < W.t0) { gbWave = null; return; }
+  const fx = W.x0 + Math.min(290, e * 0.52); W.fx = fx;
+  if (!W.hit && dummy && dummy.ko < 0 && fx >= dummy.x - 6 && W.x0 - 40 <= dummy.x && (dummy.airH || 0) <= 14) { W.hit = true; dummy.flFrozen = true; const hit = cuHit(70, now, { knock: 14, launch: 10, sy: 40 }, dummy.x, 24, -24); dummy.flFrozen = false; if (hit) cuStun(1.2, now, true); if (hit) { gbFx.push({ t0: now, ms: 520, x: dummy.x, y: gy - 24, big: true }); shakeAmp = 6; shakeUntil = now + 300; snd('finisher'); } }
+}
+function gbWaveDraw(now, cx) {
+  const W = gbWave; if (!W || W.fx === undefined) return; const a0 = ctx.globalAlpha, e = now - W.t0, fade = Math.max(0, Math.min(1, (640 - e) / 160)), fx = W.fx;
+  for (let x = fx - 72; x <= fx; x += 2) {
+    const dd = fx - x, h = Math.max(1, Math.round(15 * Math.pow(1 - dd / 72, 1.3) * (0.78 + 0.22 * Math.sin(x * 0.55 - now / 55 + W.seed)))), X = Math.round(cx + x - wx);
+    ctx.globalAlpha = fade * (0.5 + 0.5 * (1 - dd / 72)); ctx.fillStyle = '#3a1a6e'; ctx.fillRect(X, gy + 2 - h, 2, h); ctx.fillStyle = '#7a2bff'; ctx.fillRect(X, gy + 2 - Math.round(h * 0.7), 2, Math.round(h * 0.7)); ctx.fillStyle = '#e6c8ff'; ctx.fillRect(X, gy + 2 - h, 2, Math.max(1, Math.round(h * 0.18)));
+  }
+  ctx.globalAlpha = fade * 0.35; ctx.fillStyle = '#b06bff'; ctx.fillRect(Math.round(cx + W.x0 - 20 - wx), gy + 2, Math.round(fx - W.x0 + 20), 2);      // (the glow on the ground behind the crest)
+  ctx.globalAlpha = fade; ctx.fillStyle = '#f0dcff'; for (let i = 0; i < 7; i++) ctx.fillRect(Math.round(cx + fx - wx - Math.random() * 60), Math.round(gy - 2 - Math.random() * 20), 1, 1);
+  ctx.globalAlpha = a0;
+}
+function gbSunDraw(now, cx, r) {      // the purple sun that gathers above the rod while he powers up (it is drawn on the tip of the rod and collapses into it when he swings)
+  const S = gbSOn() && gbS.kind === 'gbult' ? gbS : null; if (!S || !r) return; const e = S.e; if (e < 420 || e >= 2260) return;
+  const u = e < 2100 ? Math.pow((e - 420) / 1680, 0.8) : 1 - (e - 2100) / 160, R = (3 + 19 * Math.max(0, u)) * (1 + 0.06 * Math.sin(now / 70)), X = Math.round(cx - 32 + r[2]), Y = Math.round(gy - 61 - (gojoLift || 0) + r[3] + 9), a0 = ctx.globalAlpha;
+  gbDisc(X, Y, Math.round(R + 7), '#7a2bff', 0.14); gbDisc(X, Y, Math.round(R + 3.5), '#9a55ff', 0.24); gbDisc(X, Y, Math.round(R), '#b06bff', 0.8); gbDisc(X, Y, Math.round(R * 0.65), '#e6c8ff', 0.95); gbDisc(X, Y, Math.max(1, Math.round(R * 0.32)), '#ffffff', 1);
+  ctx.globalAlpha = 0.75; ctx.fillStyle = '#e6c8ff'; for (let i = 0; i < 14; i++) { const an = now / 600 + i * 0.4488, L = R * (1.25 + 0.5 * ((i * 7) % 5) / 5); for (let q = R; q < L; q += 1) ctx.fillRect(Math.round(X + Math.cos(an) * q), Math.round(Y + Math.sin(an) * q), 1, 1); }      // (rays)
+  ctx.globalAlpha = a0;
 }
 function gbRodBody(now, bx, by, tx, ty) {      // v1.312 the rod itself: a plain steel rod, 5 px wide, shaded across (an outline, a light edge, steel, a dark side, an outline); the purple glow is drawn round it by gbRodDraw
   const L = Math.hypot(tx - bx, ty - by); if (L < 4) return; const ux = (tx - bx) / L, uy = (ty - by) / L, nx = -uy, ny = ux, C = ['#0b0814', '#d8d4ec', '#9a96b6', '#625c84', '#0b0814'];
@@ -248,7 +317,7 @@ function gbRodDraw(now, cx, r) {      // the rod with its aura, the far arm from
 function gbRodFront(now, cx) {      // in front of the sprites (gbFront): the rod of the picture drawn now, and the rod he left planted (it fades)
   const a0 = ctx.globalAlpha;
   if (gbStub) { const u = (now - gbStub.t0) / 900; if (u >= 1 || now < gbStub.t0) gbStub = null; else { const X = Math.round(cx + gbStub.x - wx); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#9a55ff'; ctx.globalAlpha = 0.25 * (1 - u); ctx.fillRect(X - 5, gy - GB_ROD.rodH, 11, GB_ROD.rodH + 1); ctx.globalAlpha = 1 - u; gbRodBody(now, X, gy + 1, X, gy - GB_ROD.rodH); } }
-  ctx.globalAlpha = a0; const r = gbRodOn() && gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r);
+  ctx.globalAlpha = a0; const r = gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r); gbSunDraw(now, cx, r); gbWaveDraw(now, cx);
 }
 function gbGrab(now) {      // the hand comes out of the rest zone empty: it takes 3 cards (the tapped ones first, the others at random), they leave the row under the health bar
   const C = gbCd, have = []; C.slots.forEach((v, i) => { if (v) have.push(i); }); if (!have.length) return;
@@ -496,9 +565,9 @@ function gbAura(now, cx, src) {
   gbGhosts(now, cx);
   if (gbCd.on && gbCd.vs !== vs) gbCardsSet(false, now);
   if (gbRd.on && gbRd.vs !== vs) gbRodSet(false, now);
-  gbRSrc = src;
+  gbRSrc = src; gbWaveStep(now);
   if (gbCardsOn()) gbCdStep(now, cx, src);
-  { const dn = flDirNow(); if (dn) { flDir = dn; flDirAt = now; } const lb = $('lapl'), lt = GB_SPK[gbSpKind()]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; const cl = $('cel'), ct = gbRodOn() ? 'ROD<br>ON' : gbCd.on ? 'CARDS<br>ON' : 'CARDS'; if (cl && cl.innerHTML !== ct) cl.innerHTML = ct; }      // (v1.301 the BLUE button says what a press would start now)
+  { const dn = flDirNow(); if (dn) { flDir = dn; flDirAt = now; } const lb = $('lapl'), lt = GB_SPK[gbSpKind()]; if (lb && lb.innerHTML !== lt) lb.innerHTML = lt; const cl = $('cel'), ct = gbRodOn() ? 'ROD<br>ON' : gbCd.on ? 'CARDS<br>ON' : 'CARDS'; if (cl && cl.innerHTML !== ct) cl.innerHTML = ct; const dl = $('doml'), dt = vs && vs.gbUlt ? 'ULTI<br>USED' : 'ULTI<br>MATE'; if (dl && dl.innerHTML !== dt) dl.innerHTML = dt; if (gbRodOn()) { const al = $('atkl'), at = now < gbM1.until ? (gbM1.n === 0 ? 'LUNGE' : 'SLAM') : 'SLAM'; if (al && al.textContent !== at) al.textContent = at; } }      // (v1.301 the BLUE button says what a press would start now)
   if (now - spawnAt < 200) { gbRings.length = 0; gbAir = false; gbLcAt = -1e9; }      // (a new fight starts clean)
   const air = cuJumpAt >= 0; if (air !== gbAir) { gbRings.push({ t0: now, x: wx, big: air }); gbAir = air; }
   gbRings = gbRings.filter(r => now >= r.t0 && now - r.t0 < GB_AU.ms); if (!gbRings.length) return;
