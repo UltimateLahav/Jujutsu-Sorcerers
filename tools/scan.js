@@ -915,8 +915,25 @@ async function scGf() {      // v1.314 GAMBIT'S FATALITY (the FATALITY button, k
   window.__noGore = true; { if (!(await scUntil(() => vs.ph === 'fight', 400))) { window.__noGore = nog; return false; } prep(200, 40); if (!(await scFrames(24))) return false; await tap('KeyH'); let br = false, cuts = 0, died = false; if (!(await scFrames(260, () => { if (dummy.ko >= 0) died = true; if (gbS) { if (gbS.brain) br = true; cuts = Math.max(cuts, gbS.cuts.length); } }))) return false; scT(!br && !gbS && died, label + ': WITH THE GORE OFF THE FATALITY SHOWED A BRAIN (OR DID NOT END)', 'BRAIN ' + br + ', S ' + (gbS && gbS.kind) + ', KO ' + died + ', STATE ' + gbFatState(pnow()) + ', HP ' + d.hp + ', DX ' + (d.x - wx).toFixed(0) + ', PH ' + vs.ph + ', CE ' + ce); }
   window.__noGore = nog; show('title'); return true;
 }
+async function scMg() {      // v1.315 MAGNETO: 22 pictures (12 idle, 10 walk), Training only: the stick is the only button, he walks forward and back (46 and 40 px/s), every other key does nothing
+  const label = 'MAGNETO STANDS AND WALKS'; SC.say = label; SET.gore = 0; Object.assign(TR, { beh: 0, ehp: 0, php: 0, pce: 0 });
+  try { startPractice('cu9', 'gojo'); } catch (e) { scErr(e, label + ' START'); return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); return true; }
+  if (!(await scIntro())) { show('title'); return false; }
+  const g = CU_GAME[9], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 300; d.vx = 0; TR.xHold = d.x; const vis = i => getComputedStyle($(i)).visibility;
+  scT(!!g && g.name === 'MAGNETO' && g.frames.length === 12 && g.walk.length === 10 && [].concat(g.frames, g.walk).every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.atk.length === 0 && !g.wbk && !g.cwk && g.st.fw === 46 && g.st.bk === 40, label + ': HIS PICTURES (12 IDLE, 10 WALK) OR HIS SPEEDS ARE NOT THERE', '');
+  scT(vs.me === 'cu9' && NAMES.cu9 === 'MAGNETO' && document.body.classList.contains('mg') && vis('pad') === 'visible' && vis('joy') === 'visible' && ['atk', 'blk', 'dash', 'lap', 'ce', 'dom', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK SHOULD BE THE ONLY BUTTON FOR MAGNETO', '');
+  scT(fsWhy('battle', 0, 'cu9') === 'TRAINING ONLY' && fsWhy('train', 0, 'cu9') === '' && fsWhy('train', 1, 'cu9') === 'NOT AS ENEMY', label + ': MAGNETO SHOULD BE PLAYABLE IN TRAINING ONLY (NOT IN BATTLE, NOT AS THE TRAINING ENEMY)', fsWhy('battle', 0, 'cu9') + ' / ' + fsWhy('train', 0, 'cu9') + ' / ' + fsWhy('train', 1, 'cu9'));
+  let w0 = wx; scKey('KeyD', true); let ok = await scFrames(12); scKey('KeyD', false); if (!ok) return false; const fwd = wx - w0;
+  if (!(await scFrames(8))) return false; w0 = wx; scKey('KeyA', true); ok = await scFrames(12); scKey('KeyA', false); if (!ok) return false; const back = w0 - wx;
+  scT(fwd > 20 && fwd < 70 && back > 15 && back < 65 && fwd > back * 0.9, label + ': HE DID NOT WALK FORWARD AND BACK AT ABOUT 46 AND 40 PX/S', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + back.toFixed(1));
+  const keys = ['Space', 'KeyS', 'KeyJ', 'KeyK', 'KeyB', 'KeyL', 'KeyE', 'KeyV', 'KeyH', 'KeyQ', 'KeyC']; let kp = null, did = 0;
+  const ran = await scFrames(66, i => { if (kp) { scKey(kp, false); kp = null; } if (i % 3 === 0) { kp = keys[(i / 3) % keys.length]; scKey(kp, true); } if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || cuJumpAt >= 0 || gojoLift > 0) did++; });
+  if (kp) scKey(kp, false); if (!ran) return false; scT(did === 0, label + ': HE DID SOMETHING WITH A BUTTON HE DOES NOT HAVE', 'FRAMES ' + did);
+  show('title'); return true;
+}
 async function scFighters() {
-  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
+  SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 7); SC.plan = (SC_WHO.length + 7) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scSeg('HEIAN SUKUNA IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu6', 'gojo'); }, 100, 80))) return;      // (v1.223 Heian Sukuna: stands and walks in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -924,8 +941,11 @@ async function scFighters() {
   if (!(await scSeg('GAMBIT IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu7', 'gojo'); }, 100, 81))) return;      // (v1.271 Gambit, v1.272 he walks and jumps in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
+  if (!(await scSeg('MAGNETO IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu9', 'gojo'); }, 100, 84))) return;      // (v1.315 Magneto stands and walks in Training; the enemy fights back and his health bar goes down)
+  scCov('FIGHTERS', 1, 0);
   if (!(await scBm())) return;
   if (!(await scGf())) return;
+  if (!(await scMg())) return;
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;
