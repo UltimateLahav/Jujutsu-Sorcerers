@@ -110,9 +110,9 @@ function gbSHit(now, dmg, o) {      // a blow of the special: the enemy cannot b
 function gbBoom(now, x, y, big) { gbFx.push({ t0: now, ms: big ? 700 : 520, x, y, big }); shakeAmp = big ? 6 : 4; shakeUntil = now + (big ? 300 : 200); hitStop(big ? 100 : 70); flash(now, big ? 140 : 90, big ? 0.4 : 0.3); snd('concboom'); }
 function gbSStep(g, now) {      // customScene (the `sp` of the picture): where he is and which picture; null = no special (or it is over)
   const S = gbS; if (!S) return null;
-  if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { gbS = null; return null; }
+  if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { if (S.kind === 'gbfat') gbFatClean(); gbS = null; return null; }
   const d = dummy, e = now - S.t0; S.e = e; if (S.pin !== null) { d.x = S.pin; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 150); }
-  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbm1' ? gbM1Step(g, S, e, d, now) : S.kind === 'gbdash' ? gbDashStep(g, S, e, d, now) : S.kind === 'gbult' ? gbUltStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
+  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbm1' ? gbM1Step(g, S, e, d, now) : S.kind === 'gbdash' ? gbDashStep(g, S, e, d, now) : S.kind === 'gbult' ? gbUltStep(g, S, e, d, now) : S.kind === 'gbfat' ? gbFatStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
   if (!pic) { gbS = null; return null; } return pic;
 }
 function gbWay(S, e, d, ease) {      // the way in: he moves to his place in front of the enemy in S.A ms; true when he is there (and the enemy is held where he stands)
@@ -159,6 +159,7 @@ function gbChargeStep(g, S, e, d, now) {      // he runs in (purple copies behin
 }
 function gbDisc(X, Y, r, col, a) { if (a <= 0 || r < 1) return; ctx.globalAlpha = a; ctx.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); ctx.fillRect(X - w, Y + y, w * 2, 1); } }
 function gbFront(now, cx) {      // in front of the sprites: the scrap he tore off, the glow of his hand, and the explosions
+  if (gbFatOn()) gbFatFront(now, cx);
   gbRodFront(now, cx);
   if (gbCardsOn()) gbCardsFront(now, cx);
   if (gbSOn() && gbS.kind === 'gbride') gbRideDraw(now, cx);
@@ -300,16 +301,16 @@ function gbSunDraw(now, cx, r) {      // the purple sun that gathers above the r
   ctx.globalAlpha = 0.75; ctx.fillStyle = '#e6c8ff'; for (let i = 0; i < 14; i++) { const an = now / 600 + i * 0.4488, L = R * (1.25 + 0.5 * ((i * 7) % 5) / 5); for (let q = R; q < L; q += 1) ctx.fillRect(Math.round(X + Math.cos(an) * q), Math.round(Y + Math.sin(an) * q), 1, 1); }      // (rays)
   ctx.globalAlpha = a0;
 }
-function gbRodBody(now, bx, by, tx, ty) {      // v1.312 the rod itself: a plain steel rod, 5 px wide, shaded across (an outline, a light edge, steel, a dark side, an outline); the purple glow is drawn round it by gbRodDraw
-  const L = Math.hypot(tx - bx, ty - by); if (L < 4) return; const ux = (tx - bx) / L, uy = (ty - by) / L, nx = -uy, ny = ux, C = ['#0b0814', '#d8d4ec', '#9a96b6', '#625c84', '#0b0814'];
-  for (let t = 0; t <= L; t += 0.5) for (let q = -2; q <= 2; q += 0.5) { ctx.fillStyle = C[Math.round(q) + 2]; ctx.fillRect(Math.round(bx + ux * t + nx * q - 0.5), Math.round(by + uy * t + ny * q - 0.5), 1, 1); }
+function gbRodBody(now, bx, by, tx, ty) {      // v1.312 the rod itself: a plain steel rod, 5 px wide, shaded across (an outline, a light edge, steel, a dark side, an outline); the purple glow is drawn round it by gbRodDraw; v1.314 in the fatality its tip is cut to a point (gbRodSharp)
+  const L = Math.hypot(tx - bx, ty - by); if (L < 4) return; const ux = (tx - bx) / L, uy = (ty - by) / L, nx = -uy, ny = ux, C = ['#0b0814', '#d8d4ec', '#9a96b6', '#625c84', '#0b0814'], cut = gbRodSharp ? 8 : 0;
+  for (let t = 0; t <= (cut ? L + 3 : L); t += 0.5) { const k = cut && t > L - cut ? Math.max(0, (L + 3 - t) / (cut + 3)) : 1, h = 2 * k; if (h < 0.3) continue; for (let q = -h; q <= h + 0.01; q += 0.5) { ctx.fillStyle = C[Math.max(0, Math.min(4, Math.round(q / h * 2) + 2))]; ctx.fillRect(Math.round(bx + ux * t + nx * q - 0.5), Math.round(by + uy * t + ny * q - 0.5), 1, 1); } }
 }
 function gbRodDraw(now, cx, r) {      // the rod with its aura, the far arm from his shoulder to the rod, the two gloves on it
   const ox = cx - 32, oy = gy - 61 - (gojoLift || 0), a0 = ctx.globalAlpha, pu = 0.5 + 0.5 * Math.sin(now / 160), bx = ox + r[0], by = oy + r[1], tx = ox + r[2], ty = oy + r[3];
   const seg = (x0, y0, x1, y1, w, col) => { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = i / n; ctx.fillRect(Math.round(x0 + (x1 - x0) * u - w / 2), Math.round(y0 + (y1 - y0) * u - w / 2), w, w); } };
   const sx = ox + r[8], sy = oy + r[9], fx = ox + r[6], fy = oy + r[7], ex = (sx + fx) / 2 - 1.5, ey = (sy + fy) / 2 + 2.5; ctx.globalAlpha = 1;
   seg(sx, sy, ex, ey, 5, '#0f0b14'); seg(ex, ey, fx, fy, 5, '#0f0b14'); seg(sx, sy, ex, ey, 3, '#34321c'); seg(ex, ey, fx, fy, 3, '#2a2818');
-  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#9a55ff'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.globalAlpha = 0.16 + 0.08 * pu; ctx.lineWidth = 16; ctx.stroke(); ctx.globalAlpha = 0.3 + 0.12 * pu; ctx.lineWidth = 10; ctx.stroke(); ctx.restore();      // (the purple glow: two soft strokes, it breathes)
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#9a55ff'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.globalAlpha = 0.16 + 0.08 * pu + 0.14 * gbRodPow; ctx.lineWidth = 16 + 5 * gbRodPow; ctx.stroke(); ctx.globalAlpha = 0.3 + 0.12 * pu + 0.2 * gbRodPow; ctx.lineWidth = 10 + 3 * gbRodPow; ctx.stroke(); ctx.restore(); if (gbRodTip > 0.05) { gbDisc(Math.round(tx), Math.round(ty), Math.round(2 + 6 * gbRodTip), '#b06bff', 0.4 * gbRodTip); gbDisc(Math.round(tx), Math.round(ty), Math.round(1 + 2.5 * gbRodTip), '#ffffff', 0.7 * gbRodTip); }      // (the purple glow: two soft strokes, it breathes)
   ctx.globalAlpha = 1; gbRodBody(now, bx, by, tx, ty); ctx.globalAlpha = 1;
   for (const [gx, gy] of [[fx, fy], [ox + r[4], oy + r[5]]]) { ctx.fillStyle = '#0f0b14'; ctx.fillRect(Math.round(gx) - 2, Math.round(gy) - 2, 4, 4); ctx.fillStyle = '#1b1826'; ctx.fillRect(Math.round(gx) - 1, Math.round(gy) - 1, 2, 2); }
   ctx.globalAlpha = a0;
@@ -317,7 +318,7 @@ function gbRodDraw(now, cx, r) {      // the rod with its aura, the far arm from
 function gbRodFront(now, cx) {      // in front of the sprites (gbFront): the rod of the picture drawn now, and the rod he left planted (it fades)
   const a0 = ctx.globalAlpha;
   if (gbStub) { const u = (now - gbStub.t0) / 900; if (u >= 1 || now < gbStub.t0) gbStub = null; else { const X = Math.round(cx + gbStub.x - wx); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#9a55ff'; ctx.globalAlpha = 0.25 * (1 - u); ctx.fillRect(X - 5, gy - GB_ROD.rodH, 11, GB_ROD.rodH + 1); ctx.globalAlpha = 1 - u; gbRodBody(now, X, gy + 1, X, gy - GB_ROD.rodH); } }
-  ctx.globalAlpha = a0; const r = gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r); gbSunDraw(now, cx, r); gbWaveDraw(now, cx);
+  ctx.globalAlpha = a0; const F = gbFatOn(); gbRodSharp = F && gbS.te >= 3350; gbRodPow = F ? gfPow(gbS.te) : 0; gbRodTip = F ? (gbS.te < 3950 ? gbRodPow : 0.2) : 0; const r = F ? gbFatRod(now, cx) : gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r); gbRodSharp = false; gbRodPow = 0; gbRodTip = 0; gbSunDraw(now, cx, r); gbWaveDraw(now, cx);
 }
 function gbGrab(now) {      // the hand comes out of the rest zone empty: it takes 3 cards (the tapped ones first, the others at random), they leave the row under the health bar
   const C = gbCd, have = []; C.slots.forEach((v, i) => { if (v) have.push(i); }); if (!have.length) return;

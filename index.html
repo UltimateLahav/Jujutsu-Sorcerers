@@ -90,7 +90,7 @@ body.gb #pad .col #atk,body.gb #pad .col #atk *,body.gb #pad .col #blk,body.gb #
 body.gb.gbc #ajoy{display:block}      /* (v1.302 Cards mode: the buttons on the right give way to the arm stick) */
 body.gb.gbc #pad .col #atk,body.gb.gbc #pad .col #atk *,body.gb.gbc #pad .col #blk,body.gb.gbc #pad .col #blk *,body.gb.gbc #pad .col #dash,body.gb.gbc #pad .col #dash *,body.gb.gbc #pad .col #lap,body.gb.gbc #pad .col #lap *{visibility:hidden!important}
 body.gb.gbr #pad .col #lap,body.gb.gbr #pad .col #lap *{visibility:hidden!important}      /* (v1.313 Rod mode: no BLUE; ATTACK, DASH, BLOCK and MODE) */
-body.gb:not(.gbc):not(.gbr) #pad .col #dom,body.gb:not(.gbc):not(.gbr) #pad .col #dom *{visibility:visible!important}      /* (v1.313 his ULTIMATE, only in his normal mode) */      /* (v1.274 his M1: the ATTACK button is back) */      /* (v1.271 Gambit has no moves yet: every button is hidden; v1.272 the stick stays, he walks and jumps) */
+body.gb:not(.gbc):not(.gbr) #pad .col #dom,body.gb:not(.gbc):not(.gbr) #pad .col #dom *,body.gb #pad .col #fat,body.gb #pad .col #fat *{visibility:visible!important}      /* (v1.313 his ULTIMATE, only in his normal mode) */      /* (v1.274 his M1: the ATTACK button is back) */      /* (v1.271 Gambit has no moves yet: every button is hidden; v1.272 the stick stays, he walks and jumps) */
 body.fl #pad .col,body.fl #pad .col *,body.fl #dom,body.fl #fat,body.fl #sns{visibility:hidden!important}      /* (v1.280 Flash has no moves: the stick stays, every button is hidden) */
 body.fl #pad .col #blk,body.fl #pad .col #blk *{visibility:visible!important}      /* (v1.283 his one button: BLOCK starts the barrage) */
 body.fl #pad .col #atk,body.fl #pad .col #atk *,body.fl #pad .col #dash,body.fl #pad .col #dash *,body.fl #pad .col #lap,body.fl #pad .col #lap *{visibility:visible!important}      /* (v1.287 his M1: the ATTACK button is back) */
@@ -283,7 +283,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.313</small>
+    <small id="ver">V1.314</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -4443,7 +4443,8 @@ let fat = null, fatReq = 0, ryf = null, irf = null, sr = null;                  
 const orbAt = (set, n, sx, sy, s) => ctx.drawImage(set[n % 15], Math.round(sx - OHX * s), Math.round(sy - 36 * s), Math.round(set[0].width * s), Math.round(set[0].height * s));      // an orb frame centred on (sx, sy)
 function fatState(now) {                               // Gojo's FATALITY (and Verity's). 0 = ready; 1 = the enemy is above 20% health; 2 = the enemy is too far away; 3 = not possible right now
   if (vs && vs.me === 'cu8') return flFatState(now);      // (v1.296 Flash's FATALITY: the neck snap, see tools/flash.js)
-  if (vs && (vs.me === 'cu6' || vs.me === 'cu7')) return 3;      // (v1.223 nor has Heian Sukuna)
+  if (vs && vs.me === 'cu7') return gbFatState(now);      // (v1.314 Gambit's FATALITY, see tools/gambit_fat.js)
+  if (vs && vs.me === 'cu6') return 3;      // (v1.223 nor has Heian Sukuna)
   if (vs && (vs.me === 'cu4' || vs.me === 'cu5')) return ryfState(now);      // (v1.212 Ryu's FATALITY: tools/ryufat.js; v1.213 Iron Man's: tools/ironfat.js, the same rules; v1.166 to v1.211 they had none)
   if (fredMe()) return ffState(now);      // (v1.185 Freddy's FATALITY: he eats the enemy, see fred3.js)
   if (!vs || vs.story || vs.cv || fredMe() || lacks('fat') || vs.ph !== 'fight' || js || vf || fat || yf || yu || (dom && domLock()) || ult || cf || !dummy || dummy.ko >= 0 || dummy.cap || dummy.mode !== 'fighter' || (dummy.vform && dummy.vform !== 'verity') || now - spawnAt < 900) return 3;      // (v1.181 a DOMAIN no longer stops it: only its opening, while the controls are locked; fatGo ends the domain)      // (Verity and the Cat have their own FATALITY: the same rules; so has Yuji since v1.49, the 30-second one; Freddy has none yet, v1.52: his button used to play Gojo's FATALITY with Gojo in it)      // (no FATALITY in the story fight: his ending is a Reversal Red)
@@ -8056,8 +8057,9 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
   { const v = dir * (dir > 0 ? cuS.fw : cuS.bk) * (stance === 'crouch' ? cuS.cw / 100 : 1) * (blkAt >= 0 && !(g && g.he && stance === 'crouch') ? 0.5 : 1); wx += (g && (g.yu || g.ry) ? walkVel(v, dt, jfr >= 0 && jfr <= 11) : v * goreSpd()) * dt; } cuPh = dir ? cuPh + dir * dt * ((stance === 'crouch' && g && g.cwf) || (g && g.wf) || 12) * (blkAt >= 0 ? 0.5 : 1) : 0; if (g && g.ry) ryStep(now, dir); playerSlide(dt); if (!(g && g.cs && (g.cs.dash || g.cs.cl || g.cs.fat)) && !(g && g.ry && ryUl) && !(g && g.ir && irBhHeld(g)) && !(g && g.he && heSp) && !(g && g.fl && flB) && !(g && g.gb && gbS)) physCollide(now, dt);      // (the DASH SLASH passes through the enemy and the CLEAVE moves put him exactly where they need him: the bodies are not solid for them; v1.194 nor are the two of them in the bear hug: it would push him back while he holds the enemy)
   ctx.save(); shkX = shkY = 0; if (now < shakeUntil && !SET.lite) { shkX = Math.round((Math.random() * 2 - 1) * shakeAmp); shkY = Math.round((Math.random() * 2 - 1) * shakeAmp); ctx.translate(shkX, shkY); }
   if (g && g.fl) flZoom(now);      // (v1.297 the camera of Flash's FATALITY)
+  if (g && g.gb) gbZoom(now);      // (v1.314 and of Gambit's)
   ctx.imageSmoothingEnabled = false; const hcam = g && g.hj && lift > 5 ? lift - 5 : 0; if (hcam) { ctx.translate(0, hcam); shkY += hcam; ctx.fillStyle = '#070b1e'; ctx.fillRect(-8, -hcam - 8, VW + 16, hcam + 9); }      // (v1.224 he is 96 px tall on a screen that is 128 high with the floor line at 100: his head would leave the top of the screen as soon as he is more than 7 px in the air, so while he is higher than 5 px the camera follows him up: the whole scene is drawn that much lower, the band that opens at the top is the colour of the sky, and the health bars, which are drawn with the shake taken out, stay where they are)
-  const fgc = g && g.blue ? suFgCam(now) : null; if (fgc) suFgCamBegin(fgc); const rcm = g && g.ry ? ryUlCam(now) : null; if (rcm) ryUlCamBegin(rcm); const dk = g && g.blue ? suDomCover(now) : 0; if (dk < 1) drawBackdrop(now); if (g && g.blue) suDomBack(now, cx, dt); drawSmoke(now, dt); drawBloodFloor(now, dt); if (g && g.ir) irGround(now, cx); if (grp) irGrpBegin(grp, true); if (g && g.he && heCt && heCt.spy) heSpyOn(); const hfl = g && g.he && heTrAng ? heTrFlat(cx) : false; if (g && g.fl && flFOn()) flFoes(now, dt); else drawFoes(now, dt);      // (v1.298 the enemy's head twists in Flash's fatality) if (hfl) ctx.restore(); /* (v1.238 the Trample: the enemy lies face down, his whole picture turned about his feet) */ if (heSpyL) heSpyEnd(); if (grp) ctx.restore(); updatePeds(now, dt); if (!dk) drawPeds(now, dt, 0); if (fgc) suFgBack(now, cx);      // (v1.125 / v1.126 THE ORDER, back to front: the ground (the map, drawn by drawBackdrop), then Sukuna's picture (the face of the sign, then the domain: suDomBack), then everything else: the smoke and the blood on the floor, the enemy and what he throws, Sukuna, his effects, the slashes and sparks, the health bars. While the face or the domain covers the whole screen the map is not drawn at all (it would be hidden), and the passers-by are not drawn while the picture shows: only the two fighters and their effects)
+  const fgc = g && g.blue ? suFgCam(now) : null; if (fgc) suFgCamBegin(fgc); const rcm = g && g.ry ? ryUlCam(now) : null; if (rcm) ryUlCamBegin(rcm); const dk = g && g.blue ? suDomCover(now) : 0; if (dk < 1) drawBackdrop(now); if (g && g.blue) suDomBack(now, cx, dt); drawSmoke(now, dt); drawBloodFloor(now, dt); if (g && g.ir) irGround(now, cx); if (grp) irGrpBegin(grp, true); if (g && g.he && heCt && heCt.spy) heSpyOn(); const hfl = g && g.he && heTrAng ? heTrFlat(cx) : false; if (g && g.fl && flFOn()) flFoes(now, dt); else if (g && g.gb && gbFatOn()) gbFoes(now, dt); else drawFoes(now, dt);      // (v1.298 the enemy's head twists in Flash's fatality) if (hfl) ctx.restore(); /* (v1.238 the Trample: the enemy lies face down, his whole picture turned about his feet) */ if (heSpyL) heSpyEnd(); if (grp) ctx.restore(); updatePeds(now, dt); if (!dk) drawPeds(now, dt, 0); if (fgc) suFgBack(now, cx);      // (v1.125 / v1.126 THE ORDER, back to front: the ground (the map, drawn by drawBackdrop), then Sukuna's picture (the face of the sign, then the domain: suDomBack), then everything else: the smoke and the blood on the floor, the enemy and what he throws, Sukuna, his effects, the slashes and sparks, the health bars. While the face or the domain covers the whole screen the map is not drawn at all (it would be hidden), and the passers-by are not drawn while the picture shows: only the two fighters and their effects)
   const sdx = g && g.blue ? suFatDx() : 0, af = ap >= 0 ? g.atk[cuAtkK] : null, src = !g || bclGone ? null : kod && now >= vs.koAt ? g.ko[Math.min(g.ko.length - 1, Math.floor((now - vs.koAt) * CU_KO_FPS / 1000))] : g.ry && ryUl ? ryUlPic(now) : hurting ? hu[hf] : sp ? sp : g.he && heCt && !heCt.rel ? g.atk[heCt.kk][heCt.i] : af ? af[Math.min(af.length - 1, Math.floor(ap * af.length))] : dp >= 0 ? cuDash.fr[Math.min(cuDash.fr.length - 1, Math.floor(dp * cuDash.fr.length))] : blkAt >= 0 && g.bl.length ? (g.he ? heBlkPic(g, now, dir, cf) : g.fl ? (stance === 'crouch' ? bkFlC(g, now, dir) : flBlPic(g, now, el, dir)) : bkCu(g, now, dir, g.bl[Math.min(g.bl.length - 1, Math.floor((now - blkAt) * BLK_FPS / 1000))])) : g && (g.gb || g.fl) && stance === 'crouch' && jp < 0 && cf < 0 && now - gbLcAt < GB_LC ? g.jc[Math.min(g.jc.length - 1, Math.floor((now - gbLcAt) * g.jc.length / GB_LC))] : cf >= 0 ? g.cr[cf] : stance === 'crouch' ? (dir && g.cwk ? g.cwk[((Math.floor(cuPh) % g.cwk.length) + g.cwk.length) % g.cwk.length] : g.ci.length ? g.ci[Math.floor(el / (1000 / IDLE_FPS)) % g.ci.length] : g.cr[g.cr.length - 1]) : jp >= 0 ? (g.hj ? hjPic(g, now - cuJumpAt) : cuJumpC && g.cj && now - cuJumpAt < YJ_T.spring ? g.cj[Math.min(g.cj.length - 1, Math.floor((now - cuJumpAt) * g.cj.length / YJ_T.spring))] : g.jump[Math.min(g.jump.length - 1, Math.floor(jp * g.jump.length))]) : dir ? (g.wbk && dir < 0 ? g.wbk[((Math.floor(-cuPh) % g.wbk.length) + g.wbk.length) % g.wbk.length] : g.walk[((Math.floor(cuPh) % g.walk.length) + g.walk.length) % g.walk.length]) : g.frames[Math.floor(el / (1000 / IDLE_FPS)) % g.frames.length], x = cx - 32 + sdx + (g && g.ry && ryUl ? ryUl.dx : 0), y = gy - 61 - (g && g.eh || 0) - lift + goreBob('p', now), ry = Math.round((64 + (g && g.eh || 0)) * (1 - e));      // (v1.223 g.eh: the extra rows a TALL fighter's pictures have above the usual 64, Heian Sukuna's 36: they stand on the same floor line, so the picture starts that much higher)
   if (!(g && g.fl && flCineOn())) { const sw = Math.max(5, Math.round((9 + (g && g.eh ? 3 : 0)) * (1 - lift / 70))), sv = Math.round(sw * 2 / 3); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(cx + sdx - sw, gy + 3, sw * 2, 2); ctx.fillRect(cx + sdx - sv, gy + 2, sv * 2, 1); ctx.fillRect(cx + sdx - sv, gy + 5, sv * 2, 1); }
   if (g && g.gb) gbAura(now, cx, src);
@@ -8070,12 +8072,13 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
   drawGiantNow('foe'); cuDrawVfx(now, cx); cuDrawShots(now, cx); if (g && g.ir && g.bh) irBhFx(g, now, cx, x, y, src); if (g && g.ry) ryDraw(now, cx, x, y, src); if (g && g.gb) gbFront(now, cx);      // (v1.301 the scrap, the glow of his hand and the explosions of Gambit's special, in front of the sprites)
    if (g && g.blue) { suFlDraw(now, cx, x, y); suDomFront(now, cx, x, y, dt); suFgDraw(now, dt, cx, x, y, src); }      // (v1.120 the flames, the slime, the bow, the fire arrows and the burning enemy of the FLAME mode; v1.124 the slashes, flashes and words of the ULTIMATE)
   if (t < 1) { const R = 6 + t * 70; ctx.fillStyle = 'rgba(255,225,110,' + (1 - t) + ')'; for (let a = 0; a < 64; a++) { const th = a / 64 * 6.2832; ctx.fillRect(Math.round(cx + Math.cos(th) * R), Math.round(y + 34 + (g && g.eh ? g.eh >> 1 : 0) + Math.sin(th) * R * 0.45), 1, 1); } ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, 0.55 - t * 1.8) + ')'; ctx.fillRect(0, 0, VW, VH); }      // (it appears with a ring and a flash, like the others)
-  drawDivFx(now); drawSparks(now, dt); if (!dk) drawPeds(now, dt, 1); drawGibs(now); drawPopups(now); if (fgc) suFgCamEnd(now, shkX, shkY); else { if (rcm) ryUlCamEnd(); if (!ryUlNoHud() && !(g && g.fl && flFOn())) drawVs(now, -shkX, -shkY); if (g && g.gb) gbHud(now, -shkX, -shkY); }      // (v1.302 the ten cards of the Cards mode, under the health bar)
+  drawDivFx(now); drawSparks(now, dt); if (!dk) drawPeds(now, dt, 1); drawGibs(now); drawPopups(now); if (fgc) suFgCamEnd(now, shkX, shkY); else { if (rcm) ryUlCamEnd(); if (!ryUlNoHud() && !(g && g.fl && flFOn()) && !(g && g.gb && gbFatOn())) drawVs(now, -shkX, -shkY); if (g && g.gb) gbHud(now, -shkX, -shkY); }      // (v1.302 the ten cards of the Cards mode, under the health bar)
+  if (g && g.gb) gbPost(now, cx);      // (v1.314 Gambit's FATALITY: the vignette, the flash, the bars, the title, the fade)
   if (g && g.fl) flPost(now, cx);      // (v1.294 the LAST RESORT mode: the whole screen goes grey, the rods stay yellow; v1.295 and the ultimate's vignette and speed lines)      // (v1.127 the FUGA cutscene: everything above was seen through its camera; the health bars give way to the black bars)
   ctx.restore();
   if (now < flashUntil) { ctx.fillStyle = 'rgba(190,225,255,' + (flashA * (flashUntil - now) / flashMs) + ')'; ctx.fillRect(0, 0, VW, VH); }
   if (now < blackUntil) { ctx.fillStyle = 'rgba(0,0,0,' + ((blackUntil - now) / 600).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); }
-  if (!fgc && !(g && g.fl && flFOn())) drawHits(now);
+  if (!fgc && !(g && g.fl && flFOn()) && !(g && g.gb && gbFatOn())) drawHits(now);
   if (g && g.ry && ryUl) ryUlOverlay(now);      // (v1.172 the film bars, the typed line and the black screen of Ryu's ULTIMATE)
 }
 
@@ -20431,9 +20434,9 @@ function gbSHit(now, dmg, o) {      // a blow of the special: the enemy cannot b
 function gbBoom(now, x, y, big) { gbFx.push({ t0: now, ms: big ? 700 : 520, x, y, big }); shakeAmp = big ? 6 : 4; shakeUntil = now + (big ? 300 : 200); hitStop(big ? 100 : 70); flash(now, big ? 140 : 90, big ? 0.4 : 0.3); snd('concboom'); }
 function gbSStep(g, now) {      // customScene (the `sp` of the picture): where he is and which picture; null = no special (or it is over)
   const S = gbS; if (!S) return null;
-  if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { gbS = null; return null; }
+  if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { if (S.kind === 'gbfat') gbFatClean(); gbS = null; return null; }
   const d = dummy, e = now - S.t0; S.e = e; if (S.pin !== null) { d.x = S.pin; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 150); }
-  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbm1' ? gbM1Step(g, S, e, d, now) : S.kind === 'gbdash' ? gbDashStep(g, S, e, d, now) : S.kind === 'gbult' ? gbUltStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
+  const pic = S.kind === 'gbrip' ? gbRipStep(g, S, e, d, now) : S.kind === 'gbkick' ? gbKickStep(g, S, e, d, now) : S.kind === 'gbride' ? gbRideStep(g, S, e, d, now) : S.kind === 'gbak' ? gbAkStep(g, S, e, d, now) : S.kind === 'gbvault' ? gbVaultStep(g, S, e, d, now) : S.kind === 'gbm1' ? gbM1Step(g, S, e, d, now) : S.kind === 'gbdash' ? gbDashStep(g, S, e, d, now) : S.kind === 'gbult' ? gbUltStep(g, S, e, d, now) : S.kind === 'gbfat' ? gbFatStep(g, S, e, d, now) : S.kind === 'gbperch' ? gbPerchStep(g, S, e, d, now) : S.kind === 'gbfall' ? gbFallStep(g, S, e, d, now) : gbChargeStep(g, S, e, d, now);
   if (!pic) { gbS = null; return null; } return pic;
 }
 function gbWay(S, e, d, ease) {      // the way in: he moves to his place in front of the enemy in S.A ms; true when he is there (and the enemy is held where he stands)
@@ -20480,6 +20483,7 @@ function gbChargeStep(g, S, e, d, now) {      // he runs in (purple copies behin
 }
 function gbDisc(X, Y, r, col, a) { if (a <= 0 || r < 1) return; ctx.globalAlpha = a; ctx.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); ctx.fillRect(X - w, Y + y, w * 2, 1); } }
 function gbFront(now, cx) {      // in front of the sprites: the scrap he tore off, the glow of his hand, and the explosions
+  if (gbFatOn()) gbFatFront(now, cx);
   gbRodFront(now, cx);
   if (gbCardsOn()) gbCardsFront(now, cx);
   if (gbSOn() && gbS.kind === 'gbride') gbRideDraw(now, cx);
@@ -20621,16 +20625,16 @@ function gbSunDraw(now, cx, r) {      // the purple sun that gathers above the r
   ctx.globalAlpha = 0.75; ctx.fillStyle = '#e6c8ff'; for (let i = 0; i < 14; i++) { const an = now / 600 + i * 0.4488, L = R * (1.25 + 0.5 * ((i * 7) % 5) / 5); for (let q = R; q < L; q += 1) ctx.fillRect(Math.round(X + Math.cos(an) * q), Math.round(Y + Math.sin(an) * q), 1, 1); }      // (rays)
   ctx.globalAlpha = a0;
 }
-function gbRodBody(now, bx, by, tx, ty) {      // v1.312 the rod itself: a plain steel rod, 5 px wide, shaded across (an outline, a light edge, steel, a dark side, an outline); the purple glow is drawn round it by gbRodDraw
-  const L = Math.hypot(tx - bx, ty - by); if (L < 4) return; const ux = (tx - bx) / L, uy = (ty - by) / L, nx = -uy, ny = ux, C = ['#0b0814', '#d8d4ec', '#9a96b6', '#625c84', '#0b0814'];
-  for (let t = 0; t <= L; t += 0.5) for (let q = -2; q <= 2; q += 0.5) { ctx.fillStyle = C[Math.round(q) + 2]; ctx.fillRect(Math.round(bx + ux * t + nx * q - 0.5), Math.round(by + uy * t + ny * q - 0.5), 1, 1); }
+function gbRodBody(now, bx, by, tx, ty) {      // v1.312 the rod itself: a plain steel rod, 5 px wide, shaded across (an outline, a light edge, steel, a dark side, an outline); the purple glow is drawn round it by gbRodDraw; v1.314 in the fatality its tip is cut to a point (gbRodSharp)
+  const L = Math.hypot(tx - bx, ty - by); if (L < 4) return; const ux = (tx - bx) / L, uy = (ty - by) / L, nx = -uy, ny = ux, C = ['#0b0814', '#d8d4ec', '#9a96b6', '#625c84', '#0b0814'], cut = gbRodSharp ? 8 : 0;
+  for (let t = 0; t <= (cut ? L + 3 : L); t += 0.5) { const k = cut && t > L - cut ? Math.max(0, (L + 3 - t) / (cut + 3)) : 1, h = 2 * k; if (h < 0.3) continue; for (let q = -h; q <= h + 0.01; q += 0.5) { ctx.fillStyle = C[Math.max(0, Math.min(4, Math.round(q / h * 2) + 2))]; ctx.fillRect(Math.round(bx + ux * t + nx * q - 0.5), Math.round(by + uy * t + ny * q - 0.5), 1, 1); } }
 }
 function gbRodDraw(now, cx, r) {      // the rod with its aura, the far arm from his shoulder to the rod, the two gloves on it
   const ox = cx - 32, oy = gy - 61 - (gojoLift || 0), a0 = ctx.globalAlpha, pu = 0.5 + 0.5 * Math.sin(now / 160), bx = ox + r[0], by = oy + r[1], tx = ox + r[2], ty = oy + r[3];
   const seg = (x0, y0, x1, y1, w, col) => { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = i / n; ctx.fillRect(Math.round(x0 + (x1 - x0) * u - w / 2), Math.round(y0 + (y1 - y0) * u - w / 2), w, w); } };
   const sx = ox + r[8], sy = oy + r[9], fx = ox + r[6], fy = oy + r[7], ex = (sx + fx) / 2 - 1.5, ey = (sy + fy) / 2 + 2.5; ctx.globalAlpha = 1;
   seg(sx, sy, ex, ey, 5, '#0f0b14'); seg(ex, ey, fx, fy, 5, '#0f0b14'); seg(sx, sy, ex, ey, 3, '#34321c'); seg(ex, ey, fx, fy, 3, '#2a2818');
-  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#9a55ff'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.globalAlpha = 0.16 + 0.08 * pu; ctx.lineWidth = 16; ctx.stroke(); ctx.globalAlpha = 0.3 + 0.12 * pu; ctx.lineWidth = 10; ctx.stroke(); ctx.restore();      // (the purple glow: two soft strokes, it breathes)
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#9a55ff'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.globalAlpha = 0.16 + 0.08 * pu + 0.14 * gbRodPow; ctx.lineWidth = 16 + 5 * gbRodPow; ctx.stroke(); ctx.globalAlpha = 0.3 + 0.12 * pu + 0.2 * gbRodPow; ctx.lineWidth = 10 + 3 * gbRodPow; ctx.stroke(); ctx.restore(); if (gbRodTip > 0.05) { gbDisc(Math.round(tx), Math.round(ty), Math.round(2 + 6 * gbRodTip), '#b06bff', 0.4 * gbRodTip); gbDisc(Math.round(tx), Math.round(ty), Math.round(1 + 2.5 * gbRodTip), '#ffffff', 0.7 * gbRodTip); }      // (the purple glow: two soft strokes, it breathes)
   ctx.globalAlpha = 1; gbRodBody(now, bx, by, tx, ty); ctx.globalAlpha = 1;
   for (const [gx, gy] of [[fx, fy], [ox + r[4], oy + r[5]]]) { ctx.fillStyle = '#0f0b14'; ctx.fillRect(Math.round(gx) - 2, Math.round(gy) - 2, 4, 4); ctx.fillStyle = '#1b1826'; ctx.fillRect(Math.round(gx) - 1, Math.round(gy) - 1, 2, 2); }
   ctx.globalAlpha = a0;
@@ -20638,7 +20642,7 @@ function gbRodDraw(now, cx, r) {      // the rod with its aura, the far arm from
 function gbRodFront(now, cx) {      // in front of the sprites (gbFront): the rod of the picture drawn now, and the rod he left planted (it fades)
   const a0 = ctx.globalAlpha;
   if (gbStub) { const u = (now - gbStub.t0) / 900; if (u >= 1 || now < gbStub.t0) gbStub = null; else { const X = Math.round(cx + gbStub.x - wx); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#9a55ff'; ctx.globalAlpha = 0.25 * (1 - u); ctx.fillRect(X - 5, gy - GB_ROD.rodH, 11, GB_ROD.rodH + 1); ctx.globalAlpha = 1 - u; gbRodBody(now, X, gy + 1, X, gy - GB_ROD.rodH); } }
-  ctx.globalAlpha = a0; const r = gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r); gbSunDraw(now, cx, r); gbWaveDraw(now, cx);
+  ctx.globalAlpha = a0; const F = gbFatOn(); gbRodSharp = F && gbS.te >= 3350; gbRodPow = F ? gfPow(gbS.te) : 0; gbRodTip = F ? (gbS.te < 3950 ? gbRodPow : 0.2) : 0; const r = F ? gbFatRod(now, cx) : gbRSrc ? GB_RDM.get(gbRSrc) : null; if (r) gbRodDraw(now, cx, r); gbRodSharp = false; gbRodPow = 0; gbRodTip = 0; gbSunDraw(now, cx, r); gbWaveDraw(now, cx);
 }
 function gbGrab(now) {      // the hand comes out of the rest zone empty: it takes 3 cards (the tapped ones first, the others at random), they leave the row under the health bar
   const C = gbCd, have = []; C.slots.forEach((v, i) => { if (v) have.push(i); }); if (!have.length) return;
@@ -21501,6 +21505,145 @@ function bkYuji(a, N, YY, FI, FW) {      // Yuji blocking crouched: the guard on
   const leg = set[fi]; if (!bpic || !leg || !bi || !info) return { set: N.blk, info: YY.blk, fi: Math.max(0, Math.min(9, a.bf)), lift: 0 };
   return { set: [bkMix(bkFrame(bpic, bi.x0), bkFrame(leg, info.x0))], info: { ...info, x0: 0, w: 64 }, fi: 0, lift: 0 };
 }
+// ================================================================ v1.314 GAMBIT'S FATALITY (this file is spliced into the page by the build, after tools/gambit.js)
+// The user: "Now the fatality will go like this: gambit will punch the enemy in the face as he pulls out his rod slamming it to the enemy's face lifting him up and then he pulls his rod back and pulls his cards out and then throws them at the enemy slicing him as he grabs his rod and cuts it to be sharp as he powers it up with his purple aura as he stabs the enemy in the head and when he pulls the rod out, the enemy's brain falls out in a horrifying and gore moment, this is a fatality so make it a cutscene"
+// (asked: the same rules as Flash's: the FATALITY button (key H), the enemy at 20 % health or less and close, half of the energy (free in Training), in any of his modes; the blood and the brain follow the game's gore setting: FULL = everything, CLEAN = blood but no brain, OFF = none, the same scene with sparks).
+// It is the script `gbfat` of gbS (the pictures of his M1 and the others, no new art), run on its own clock S.te that slows down for the stab (gfRate). The rod is steered by gbFatRod (it follows the script's angle, or points at the enemy's head), the blood, the cuts, the cards in flight and the brain are drawn by gbFatFront (in the world, inside the camera), the camera by gbZoom, the bars, the vignette, the flash, the word FATALITY and the fade by gbPost.
+//  0.00 s ready | 0.25 PUNCH to the face | 0.60 the rod comes out | 0.78 SLAM to the face (0.93) and it LIFTS him up (1.0 - 1.35) | 1.3 the rod is pulled back, 1.45 the CARDS come out | 1.9 six cards are THROWN (every 0.15 s): each one cuts him |
+//  2.95 he grabs the rod, a card CUTS THE TIP to a point (3.3) while the rod POWERS UP | 3.95 the STAB through the head (slow motion) | 4.65 the rod is pulled out and the BRAIN falls | 5.3 he falls | 5.6 FATALITY | 6.7 black, K.O.
+const GF_END = 6700, GF_TITLE = 5600;
+const GF_Z = [[0, 1], [250, 1.25], [600, 1.2], [930, 1.75], [1300, 1.45], [1900, 1.4], [2750, 1.5], [2950, 1.8], [3700, 2.1], [3950, 2.6], [4800, 2.6], [5300, 1.9], [6000, 1.45], [6700, 1.3]];      // (the camera's zoom: [script ms, factor])
+const gfRate = te => te < 3800 ? 1 : te < 3900 ? 1 - 0.7 * flSm(te, 3800, 3900) : te < 4650 ? 0.3 : te < 5000 ? 0.3 + 0.7 * flSm(te, 4650, 5000) : 1;      // (the speed of the scene's clock: slow motion for the stab and the pull)
+let gbFCine = false, gbRodSharp = false, gbRodPow = 0, gbRodTip = 0;      // (the pad and the HUD are hidden; the rod's tip is a point; how far the rod is powered up, 0 - 1)
+const gbFatOn = () => gbSOn() && gbS.kind === 'gbfat';
+const gfGore = () => typeof gdSet === 'function' ? gdSet() : 0, gfBloodOn = () => gfGore() <= 1, gfBrain = () => gfGore() === 0;
+function gbFatClean() { if (!gbFCine) return; gbFCine = false; $('pad').classList.remove('cine'); $('hud').classList.remove('cine'); if (dummy) dummy.flFrozen = false; gbRodSharp = false; gbRodPow = 0; gbRodTip = 0; }
+function gbFatState(now) {      // the FATALITY button: 0 = ready; 1 = the enemy is above 20 % health; 2 = too far away; 3 = not possible right now
+  if (!vs || vs.story || vs.cv || lacks('fat') || vs.ph !== 'fight' || gbS || gbDOn() || !dummy || dummy.ko >= 0 || dummy.cap || dummy.mode !== 'fighter' || now - spawnAt < 900) return 3;
+  if (!(dummy.hp <= dummy.max * FAT_LOW)) return 1;
+  if (Math.abs(dummy.x - wx) > FAT_RANGE) return 2;
+  return hurtAt >= 0 || cuJumpAt >= 0 || cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' ? 3 : 0;
+}
+function gbFatBegin(now) {      // (a patch of the game's FATALITY code: fatState said 0 and the energy was paid): the cutscene starts; his modes are put away, the pad and the HUD go
+  cineClear(); closeSettings(); if (gbRodOn()) gbRodSet(false, now); if (gbCardsOn()) gbCardsSet(false, now); gbStub = null;
+  stance = 'stand'; stickCr = false; stickDown = false; cuAtkQ = cuLpQ = 0; slowAt = -1e9; slowFin = false; stopMs = 0; const d = dummy; d.ai = 'rest'; d.pull = null; d.vx = 0; d.vact = null; d.cact = null; d.cheld = null; d.held = null;
+  $('pad').classList.add('cine'); $('hud').classList.add('cine'); gbFCine = true; snd('fatalstart');
+  gbS = { kind: 'gbfat', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, last: now, h: 0, te: 0, ex0: d.x, ex: d.x, cuts: [], cards: [], drops: [], splats: [], brain: null, fall: 0 };
+}
+const gfLift = te => 32 * flSm(te, 940, 1350) + (te > 1400 && te < 5300 ? 0.8 * Math.sin(te / 260) : 0);      // (how high the enemy hangs: the rod lifts him 32 px)
+const gfPush = te => 4 * flSm(te, 380, 430) - 4 * flSm(te, 430, 560) + 5 * flSm(te, 930, 990) - 5 * flSm(te, 1000, 1300) + 10 * flSm(te, 5300, 6000);      // (where the enemy is, px from where he stood: knocked back by the punch and the slam, brought back by the rod, pushed away as he falls)
+function gfPow(te) { return te < 2950 ? 0 : te < 3950 ? flSm(te, 2950, 3950) : te < 4650 ? 1 : 1 - flSm(te, 4650, 5300); }      // (how powered up the rod is)
+function gfWound(S) { const d = dummy; return [d.x - 2, gy - (d.airH || 0) - 50]; }
+function gfHandW(S) { return [wx + 20, gy - 38]; }      // (about where his hand is: the cards come from here)
+function gfToP(X, Y) { return [32 + X - wx, Y - (gy - 61 - (gojoLift || 0))]; }      // (a place of the world in the pixels of his picture)
+function gfBlood(S, now, x, y, n, dir, big) {      // a spray of blood from (x, y): drops that fly and fall, some of them land on the floor
+  if (!gfBloodOn()) { spark(x, y, Math.ceil(n / 2), ['#e6c8ff', '#b06bff', '#ffffff'], false, dir); return; }
+  spark(x, y, n, ['#ff2a2a', '#c21020', '#7a0a10'], !!big, dir);
+  for (let i = 0; i < n; i++) S.drops.push({ x, y, vx: dir * (10 + Math.random() * 70) * (big ? 1.4 : 1) + (Math.random() - 0.5) * 30, vy: -40 - Math.random() * (big ? 120 : 70), c: Math.random() < 0.5 ? '#b0121c' : '#7a0a10', w: Math.random() < 0.3 ? 2 : 1 });
+  if (S.drops.length > 140) S.drops.splice(0, S.drops.length - 140);
+}
+function gbFatStep(g, S, e0, d, now) {      // the cutscene: returns his picture (null = over)
+  const dms = Math.min(50, Math.max(0, now - S.last)); S.last = now; S.te += dms * gfRate(S.te); const te = S.te, dts = dms * gfRate(te) / 1000; popups.length = 0;
+  d.ai = 'rest'; d.vx = 0; d.stunUntil = Math.max(d.stunUntil || 0, now + 200); d.flFrozen = true; if (d.hp < flFloor(d)) d.hp = flFloor(d);
+  const jit = (te >= 1900 && te < 2950) ? (Math.floor(te / 45) % 2 ? 1 : -1) * 0.6 : (te >= 3980 && te < 4700) ? (Math.floor(te / 35) % 2 ? 1.2 : -1.2) : 0; d.x = S.ex0 + gfPush(te) + jit; S.ex = d.x;
+  const L = gfLift(te); if (te >= 940 && te < 5300) d.air = Object.assign(airMake(now, L, 0, AIR_G, 'up'), { hover: true }); else if (te >= 5300 && !S.fall) { S.fall = now; d.air = airMake(now, L, 0, AIR_G, 'up'); }
+  const hd = gfWound(S);
+  if (!S.hit.p && te >= 380) { S.hit.p = 1; snd('smack', 1); spark(d.x - 4, gy - 48, 10, ['#fff9b0', '#ffe14a', '#ffffff'], true, -1); shakeAmp = 3; shakeUntil = now + 140; hitStop(45); gfBlood(S, now, d.x - 3, gy - 46, 8, 1, false); }
+  if (!S.hit.r && te >= 600) { S.hit.r = 1; snd('cecrackle'); gbRings.push({ t0: now, x: wx, big: false }); }
+  if (!S.hit.s && te >= 930) { S.hit.s = 1; snd('concboom'); snd('land', 2); spark(d.x - 4, gy - 46, 22, ['#e6c8ff', '#b06bff', '#ffffff'], true, -1); shakeAmp = 6; shakeUntil = now + 320; hitStop(95); flash(now, 120, 0.35); gfBlood(S, now, d.x - 3, gy - 46, 22, 1, true); S.cuts.push({ dx: -1, dy: 46, a: 0.2, big: true }); }
+  if (!S.hit.c && te >= 1450) { S.hit.c = 1; snd('swing', 0); }
+  for (let i = 0; i < 6; i++) { const t0 = 1900 + i * 150; if (!S.hit['t' + i] && te >= t0) { S.hit['t' + i] = 1; snd('swing', i & 1); S.cards.push({ t0: te, i, from: gfHandW(S), to: [d.x + (i % 3 - 1) * 2, gy - (d.airH || 0) - 14 - ((i * 11) % 38)], hit: false }); } }
+  for (const c of S.cards) if (!c.hit && te - c.t0 >= 170) { c.hit = true; snd('smack', 0); const wy = c.to[1]; spark(c.to[0] - 3, wy, 6, ['#ffffff', '#ffe0ff'], false, -1); S.cuts.push({ dx: (c.i % 3 - 1) * 2 + (c.i % 2 ? -3 : 3), dy: gy - (d.airH || 0) - wy, a: (c.i % 2 ? -0.6 : 0.6) + c.i * 0.11, big: false }); gfBlood(S, now, c.to[0] - 3, wy, 7, 1, false); shakeAmp = 1.5; shakeUntil = now + 90; if (c.i === 5) hitStop(40); }
+  if (te >= 2950 && te < 3700 && now - (S.sh || 0) > 220) { S.sh = now; const u = flSm(te, 2950, 3700); shakeAmp = 0.8 + 3 * u; shakeUntil = now + 120; if (te > 3050) gbRings.push({ t0: now, x: wx, big: false }); }
+  if (!S.hit.sp && te >= 3300) { S.hit.sp = 1; snd('slowin'); snd('cecrackle'); gbSharp(S, now); }
+  if (!S.hit.sw && te >= 3560) { S.hit.sw = 1; snd('finisher'); }
+  if (!S.hit.stab && te >= 3990) { S.hit.stab = 1; snd('concboom'); snd('fatalstart'); spark(hd[0], hd[1], 34, ['#ffffff', '#e6c8ff', '#b06bff'], true, 1); shakeAmp = 8; shakeUntil = now + 520; hitStop(130); flash(now, 150, 0.55); S.stabNow = now; gfBlood(S, now, hd[0] + 6, hd[1], 30, 1, true); gfBlood(S, now, hd[0] - 4, hd[1], 14, -1, true); S.wound = true; }
+  if (S.hit.stab && te >= 4050 && te < 4650 && now - (S.hb || 0) > 200) { S.hb = now; snd('land', 0.7); gfBlood(S, now, hd[0] + 5, hd[1] + 2, 3, 1, false); }
+  if (!S.hit.pull && te >= 4660) { S.hit.pull = 1; snd('slowout'); snd('smack', 2); shakeAmp = 6; shakeUntil = now + 300; spark(hd[0], hd[1], 20, ['#ff2a2a', '#c21020', '#ffffff'], true, -1); gfBlood(S, now, hd[0] - 2, hd[1], 26, -1, true); }
+  if (!S.brain && te >= 4730 && gfBrain()) { S.brain = { x: hd[0] - 1, y: hd[1] + 1, vx: -22, vy: -48, rot: 0, vr: -5, on: true, t0: now }; snd('hurt', 3); }
+  if (S.hit.pull && te < 5400 && now - (S.bl || 0) > 90) { S.bl = now; gfBlood(S, now, hd[0] - 1, hd[1] + 4, 2, -1, false); }
+  if (te >= GF_TITLE && !S.titleNow) { S.titleNow = now; snd('finisher'); }
+  for (const p of S.drops) { p.vy += 380 * dts; p.x += p.vx * dts; p.y += p.vy * dts; if (p.y >= gy + 1) { p.dead = true; if (S.splats.length < 90) S.splats.push({ x: p.x, w: p.w + 1 }); } } S.drops = S.drops.filter(p => !p.dead);
+  const B = S.brain; if (B && B.on) { B.vy += 380 * dts; B.x += B.vx * dts; B.y += B.vy * dts; B.rot += B.vr * dts; if (B.y >= gy - 2) { B.y = gy - 2; B.on = false; B.rot = 0.2; snd('land', 0); snd('smack', 0); gfBlood(S, now, B.x, gy - 2, 14, 1, true); S.pool = now; } }
+  if (S.pool) S.poolR = Math.min(16, (now - S.pool) / 120);
+  if (te >= GF_END) { gbFatClean(); d.flFrozen = false; const left = Math.max(0, d.hp); hits.n++; hits.dmg = Math.round(hits.dmg + left); d.hp = 0; blackUntil = now + 300; d.air = null; d.airH = 0; koDummy(now); d.koAt = now - 20000; gbS = null; return null; }
+  return gbFatPic(g, S, te);
+}
+function gbSharp(S, now) { const d = dummy; spark(wx + 28, gy - 58, 14, ['#ffffff', '#d8d4ec', '#b06bff'], true, 1); S.sharpAt = now; }
+function gbFatPic(g, S, te) {      // his picture
+  const at = (L, t0, ms) => L[Math.max(0, Math.min(L.length - 1, Math.floor((te - t0) / ms)))];
+  if (te < 250) return g.frames[Math.floor(te / 83) % g.frames.length];
+  if (te < 600) return at(g.atk[1], 250, 55);
+  if (te < 780) return at(g.rm1a, 600, 60);
+  if (te < 1000) return g.rm1a[3 + Math.min(2, Math.floor((te - 780) / 75))];
+  if (te < 1300) return g.rm1a[te < 1150 ? 4 : 1];
+  if (te < 1450) return g.rm1b[1];
+  if (te < 1900) return g.rm1b[0];
+  if (te < 2900) { const i = Math.min(5, Math.floor((te - 1900) / 150)); return g.atk[1][Math.min(5, 1 + Math.floor((te - (1900 + i * 150)) / 35))]; }
+  if (te < 2950) return g.frames[0];
+  if (te < 3230) return g.rult[Math.min(2, Math.floor((te - 2950) / 95))];
+  if (te < 3950) return g.rult[3 + Math.floor((te - 3230) / 110) % 4];
+  if (te < 4050) return g.rm1b[te < 3995 ? 2 : 3];
+  if (te < 4660) return g.rm1b[3];
+  if (te < 5000) return g.rm1b[4];
+  if (te < 5400) return g.rm1b[1];
+  return g.frames[Math.floor(te / 83) % g.frames.length];
+}
+function gbFatRod(now, cx) {      // the rod of the picture drawn now, turned by the script (null = no rod in his hand: the punch, the cards)
+  const S = gbS, te = S.te, r0 = gbRSrc ? GB_RDM.get(gbRSrc) : null; if (!r0) return null;
+  const G = [r0[4], r0[5]], gap = Math.hypot(r0[6] - r0[4], r0[7] - r0[5]), head = gfToP(...gfWound(S)); let T = null, ang = null, grip = 20, len = 46;
+  if (te >= 1000 && te < 1300) ang = 0.8 - 1.9 * flSm(te, 1000, 1250);
+  else if (te >= 2950 && te < 3950) ang = -1.2 - 0.12 * Math.sin(te / 80);
+  else if (te >= 3950 && te < 5000) { const u = [head[0] + 6 - G[0], head[1] - G[1]], n = Math.hypot(u[0], u[1]) || 1, back = te < 4660 ? 0 : 52 * flSm(te, 4660, 5000), pre = te < 3990 ? -26 * (1 - flSm(te, 3950, 3990)) : 0; T = [G[0] + u[0] / n * (n - back + pre), G[1] + u[1] / n * (n - back + pre)]; }
+  if (ang === null && !T) return r0;
+  let ux, uy; if (T) { ux = T[0] - G[0]; uy = T[1] - G[1]; const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n; } else { ux = Math.cos(ang); uy = Math.sin(ang); T = [G[0] + ux * (len - grip), G[1] + uy * (len - grip)]; }
+  return [G[0] - ux * grip, G[1] - uy * grip, T[0], T[1], G[0], G[1], G[0] - ux * gap, G[1] - uy * gap, r0[8], r0[9]];
+}
+function gfZoomAt(te) { let a = GF_Z[0]; for (let i = 1; i < GF_Z.length; i++) { const b = GF_Z[i]; if (te < b[0]) return a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); a = b; } return a[1]; }
+function gbZoom(now) {      // customScene, at the start of the world's drawing: the camera zooms about the two of them, on his head for the stab
+  if (!gbFatOn()) return; const S = gbS, te = S.te, Z = gfZoomAt(te); S.zZ = Z; S.zP = null; if (Z <= 1.001) return;
+  const cx = Math.round(VW / 2), hu = flSm(te, 3600, 3950) * (1 - flSm(te, 5200, 5700)), mx = (wx + S.ex) / 2, fx = cx + mx + (S.ex - mx) * hu * 0.7 - wx, fy = gy - 40 - hu * (12 + (dummy.airH || 0) * 0.9) + 26 * flSm(te, 5300, 6000), p = Math.min(1, (Z - 1) / 1.2);
+  let px = fx + (VW / 2 - fx) * p, py = fy + (VH / 2 - 4 - fy) * p; px = Math.max(VW - Z * (VW - fx), Math.min(Z * fx, px)); py = Math.max(VH - Z * (VH - fy), Math.min(Z * fy, py));
+  ctx.translate(px, py); ctx.scale(Z, Z); ctx.translate(-fx, -fy); S.zP = [px, py, fx, fy];
+}
+function gbFoes(now, dt) {      // customScene: draws the enemy (drawFoes): when he falls every big picture he is drawn with is turned about his feet
+  const S = gbS, te = S.te || 0; if (!(gbFatOn() && te >= 5300)) { drawFoes(now, dt); return; }
+  const u = flSm(te, 5300, 6150), ang = 1.45 * u * u, orig = ctx.drawImage;
+  ctx.drawImage = function (img, ...a) {
+    const n = a.length; if (img && img !== EMPTY && (n === 2 || n === 4 || n === 8) && img.width >= 16 && img.height >= 40 && (n === 2 ? img.width : n === 4 ? a[2] : a[6]) <= 128) {
+      let dx, dy, dw = img.width, dh = img.height; if (n === 2) { dx = a[0]; dy = a[1]; } else if (n === 4) { dx = a[0]; dy = a[1]; dw = a[2]; dh = a[3]; } else { dx = a[4]; dy = a[5]; dw = a[6]; dh = a[7]; }
+      this.save(); this.translate(dx + dw / 2, dy + dh); this.rotate(ang); this.translate(-(dx + dw / 2), -(dy + dh)); orig.call(this, img, ...a); this.restore(); return;
+    } return orig.call(this, img, ...a);
+  };
+  try { drawFoes(now, dt); } finally { ctx.drawImage = orig; }
+}
+function gfBrainDraw(X, Y, rot) {      // the brain: a pink and grey lump with folds, turned by rot
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(rot); const P = [['#c4707f', -5, -2, 10, 5], ['#e8a0b0', -4, -3, 8, 4], ['#f6c8d0', -3, -3, 3, 1], ['#b0505f', -1, -2, 1, 4], ['#b0505f', 2, -3, 1, 3], ['#a85565', -4, 0, 3, 1], ['#a85565', 1, 0, 3, 1], ['#7a2f3a', -5, 1, 10, 1]];
+  for (const [c, x, y, w, h] of P) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); } ctx.fillStyle = '#7a0a10'; ctx.fillRect(-2, 2, 2, 1); ctx.fillRect(3, 1, 1, 2); ctx.restore();
+}
+function gbFatFront(now, cx) {      // in the world (zoomed with the camera), in front of the sprites: the blood on the floor and in the air, the cuts and the wound on the enemy, the cards in flight, the brain
+  const S = gbS, te = S.te, d = dummy, a0 = ctx.globalAlpha, ax = Math.round(cx + S.ex - wx), ah = Math.round(d.airH || 0), blood = gfBloodOn();
+  if (blood) { ctx.fillStyle = '#7a0a10'; for (const p of S.splats) ctx.fillRect(Math.round(cx + p.x - wx), gy + 1 + (p.w & 1), p.w, 1); if (S.poolR) { const pr = Math.round(S.poolR) + 3; ctx.fillStyle = '#5c070c'; ctx.fillRect(ax - 4 - pr, gy + 2, 2 * pr + 8, 2); ctx.fillStyle = '#8c0e16'; ctx.fillRect(ax - 3 - pr, gy + 2, 2 * pr + 4, 1); } }
+  if (blood) for (const c of S.cuts) { const y0 = gy - ah - c.dy, x0 = ax + c.dx - 4, L = c.big ? 14 : 9, ca = Math.cos(c.a), sa = Math.sin(c.a); ctx.fillStyle = '#c21020'; for (let i = 0; i < L; i++) ctx.fillRect(Math.round(x0 + ca * i), Math.round(y0 + sa * i), 1, 1); ctx.fillStyle = '#ff5a5a'; for (let i = 1; i < L - 1; i += 3) ctx.fillRect(Math.round(x0 + ca * i), Math.round(y0 + sa * i) - 1, 1, 1); ctx.fillStyle = '#7a0a10'; const dr = Math.min(10, (te - 1900) / 200); ctx.fillRect(Math.round(x0 + ca * L * 0.6), Math.round(y0 + sa * L * 0.6) + 1, 1, Math.max(1, Math.round(dr))); }
+  if (S.wound && blood) { const wx0 = ax - 3, wy0 = gy - ah - 52; ctx.fillStyle = '#2a0408'; ctx.fillRect(wx0, wy0, 4, 4); ctx.fillStyle = '#c21020'; ctx.fillRect(wx0 - 1, wy0 + 1, 6, 2); ctx.fillStyle = '#7a0a10'; const len = Math.min(26, (te - 3990) / 40); if (te < 5300) ctx.fillRect(wx0 + 1, wy0 + 4, 1, Math.max(0, Math.round(len))); else ctx.fillRect(wx0 + 1, wy0 + 4, 1, 26); }
+  for (const c of S.cards) { const u = Math.min(1, (te - c.t0) / 170); if (c.hit) continue; const x = cx + c.from[0] - wx + (c.to[0] - c.from[0]) * u, y = c.from[1] + (c.to[1] - c.from[1]) * u; ctx.globalAlpha = 0.4; ctx.fillStyle = '#b06bff'; for (let k = 1; k <= 3; k++) ctx.fillRect(Math.round(x - 4 * k * (1 - 0)), Math.round(y - (c.to[1] - c.from[1]) / 170 * 4 * k), 2, 1); ctx.globalAlpha = 1; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(te / 45 + c.i); ctx.drawImage(GB_CIMG[1][c.i % 4], -3, -5); ctx.restore(); }
+  if (te >= 1450 && te < 1900) { const [hx, hy] = gfHandW(S), X = Math.round(cx + hx - wx), pu = 0.5 + 0.5 * Math.sin(now / 90); gbDisc(X, hy, 7, '#7a2bff', 0.2 + 0.1 * pu); ctx.globalAlpha = 1; for (let k = 0; k < 5; k++) { ctx.save(); ctx.translate(X, hy); ctx.rotate(-0.5 + k * 0.3 - 1.57 + 1.57); ctx.drawImage(GB_CIMG[1][k % 4], -3, -12); ctx.restore(); } }
+  if (te >= 3300 && te < 3420) { const u = (te - 3300) / 120, r = gbFatRod(now, cx); if (r) { const X = cx - 32 + r[2], Y = gy - 61 - (gojoLift || 0) + r[3]; ctx.globalAlpha = 1 - u; ctx.fillStyle = '#ffffff'; for (let i = 0; i < 14; i++) ctx.fillRect(Math.round(X - 9 + i * 1.4 + u * 4), Math.round(Y - 7 + i * 1.1 - u * 3), 2, 1); ctx.globalAlpha = 1; } }
+  ctx.fillStyle = '#7a0a10'; for (const p of S.drops) ctx.fillRect(Math.round(cx + p.x - wx), Math.round(p.y), p.w, 1); ctx.fillStyle = '#c21020'; for (const p of S.drops) if (p.w === 1) ctx.fillRect(Math.round(cx + p.x - wx), Math.round(p.y) - 1, 1, 1);
+  const B = S.brain; if (B) gfBrainDraw(Math.round(cx + B.x - wx), Math.round(B.y), B.rot);
+  ctx.globalAlpha = a0;
+}
+function gbPost(now, cx) {      // the end of the frame (screen pixels, the zoom and the shake taken off): the vignette (it gets darker towards the stab, with a red heartbeat), the white flash of the stab, the cinema bars, the word FATALITY and the fade to black
+  if (!gbFatOn()) return; const S = gbS, te = S.te, r = now - S.t0, a0 = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const dk = 0.45 + 0.3 * flSm(te, 3000, 3950), gr = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.3, VW / 2, VH / 2, VW * 0.65); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (dk * Math.min(1, r / 300)).toFixed(2) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  if (te >= 2950 && te < 5100) { const pw = gfPow(te), g2 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.25, VW / 2, VH / 2, VW * 0.6); g2.addColorStop(0, 'rgba(90,20,160,0)'); g2.addColorStop(1, 'rgba(90,20,160,' + (0.28 * pw * (0.7 + 0.3 * Math.sin(now / 90))).toFixed(2) + ')'); ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH); }
+  if (te >= 3990 && te < 5000 && gfBloodOn()) { const pu = Math.pow(Math.max(0, Math.sin(now / 130)), 4) * 0.35, g3 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.25, VW / 2, VH / 2, VW * 0.6); g3.addColorStop(0, 'rgba(120,0,10,0)'); g3.addColorStop(1, 'rgba(120,0,10,' + pu.toFixed(2) + ')'); ctx.fillStyle = g3; ctx.fillRect(0, 0, VW, VH); }
+  if (S.stabNow) { const u = (now - S.stabNow) / 520; if (u < 1) { ctx.globalAlpha = Math.pow(1 - u, 2) * 0.9; ctx.fillStyle = '#f0dcff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; } }
+  const bh = Math.round(VH * 0.14 * flSm(r, 0, 450)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh);
+  if (S.titleNow) { const k = (now - S.titleNow) / 1000; ctx.fillStyle = 'rgba(0,0,0,' + (0.55 * Math.min(1, k / 0.3)).toFixed(2) + ')'; ctx.fillRect(0, bh, VW, VH - 2 * bh); fatTitle(k, 1); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh); }
+  if (te > GF_END - 320) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, (te - (GF_END - 320)) / 300).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  ctx.restore(); ctx.globalAlpha = a0;
+}
 // ---------------------------------------------------------------- v1.225 FACING (this file is spliced into template.html by build_html.py, at its marker). The user: "Fix that when I lets say start at facing right and I go to the right side make the user face the left side, for all characters since then I cannot attack unless I go back to the side it started". Every fighter of the game is made for one place: LEFT of his enemy, facing right (his blows, shots, dashes, knock-backs and pictures all go to the right). So when you end up on the other side of the enemy (a jump or a dash over him) the whole fight is TURNED OVER about you: the world of the fight (everything the fighters, their shots and the blood do) stays the way the fighters are made for, with the enemy in front of you, and the picture is drawn turned over (the old FLIP of the chapter 5 fight, k5Flip in chap5c.js), so you stand on the right of him and face left. The ground and the sky of the street are not turned over (they are drawn the way they are, from the real place), and the controls are turned over with the picture (the key that walks you towards him is always the way he is). It happens between two moves (never in the middle of a blow), also in the air.
 //   mS = 1: the fight is the way it is. mS = -1: it is turned over. A place x of the fight is x * mS + mT of the street (mirTrue; mirLogic is the way back).
 let mS = 1, mT = 0, mirFr = false, mirIn = false, mirDrawn = false, mirN = 0, mirAt = -1e9, mirTw = null;      // (mirFr: this frame is drawn turned over and the flip is still to come, mirIn: the street is being drawn right now, mirDrawn: the flip is done, so the numbers and the hit boxes that come after it are turned over, mirTw: v1.225b the floor of the skyscraper that is turned over in memory right now, see mirFloor)
@@ -21686,7 +21829,8 @@ function drawScene(now, dt) {
   comboEscape(now); flowTick(now); yuTick(now, dt); counterTick(now); domTick(now); bfTick(now); vsTick(now, dt); fearTick(now); ceTick(now, dt); netLeash(now); netWatch(now); if (!dom) { if (!(vs && vs.net)) { if (vs && vs.foe === 'verity') storyBattleTick(now, dt); else if (vs && vs.foe === 'cat') catTick(now, dt); } ultTick(now, dt); }      // (the DOMAIN freezes everyone: none of the enemy's own clocks run while it lasts)
   if (fatReq) {                                 // the FATALITY button: it starts the cutscene as soon as it is allowed (a press is remembered for half a second)
     const fs = fatState(now);
-    if (fs === 0 && vs.me === 'cu8') { fatReq = 0; if (ceSpend(CE_COST.fatal, now)) flFatBegin(now); }      // (v1.296 Flash's FATALITY: it costs half of the energy like the others' and starts his own scene)
+    if (fs === 0 && vs.me === 'cu7') { fatReq = 0; if (ceSpend(CE_COST.fatal, now)) gbFatBegin(now); }      // (v1.314 Gambit's FATALITY)
+    else if (fs === 0 && vs.me === 'cu8') { fatReq = 0; if (ceSpend(CE_COST.fatal, now)) flFatBegin(now); }      // (v1.296 Flash's FATALITY: it costs half of the energy like the others' and starts his own scene)
     else if (fs === 0 && vs.me === 'cu3') { if (suFatOk(now)) { fatReq = 0; suFatBegin(now); netFatSent(false, false); } }      // (v1.166 Sukuna's FINISHER: a scene of his own, see tools/sukuna.js; it is free, and a press while he is busy is kept for half a second)
     else if (fs === 0) { fatReq = 0; if (ceSpend(CE_COST.fatal, now)) { fatGo(now, dt, false); return; } }      // (his own FATALITY costs 50% cursed energy; the enemy's is free)
     if (now > fatReq) { fatReq = 0; if (fs === 1 || fs === 2) say(fs === 1 ? 'ENEMY BELOW 20%' : 'GET CLOSER', wx, '#ff8a7a', 8, now); }
@@ -23681,7 +23825,7 @@ function tick(t) {
   m1Tick(now); mvTick(now); ctTick(now, dt); rofTick(now, dt); twTick(now, dt); if (freePlay()) trainStep(now, dt); twBase(now);      // (v1.173 the skyscraper: what happened last frame is read before the training step gives the enemy his health back, and the new baseline is taken right after it)
   { const he = state === 'play' && !!vs && vs.me === HE_WHO; if (he !== heUI) { heUI = he; document.body.classList.toggle('he', he); } }
   { const fl = state === 'play' && !!vs && vs.me === FL_WHO; if (fl !== flUI) { flUI = fl; document.body.classList.toggle('fl', fl); if (!fl) { document.body.classList.remove('flm'); flFatClean(); } } }      // (v1.280 Flash has no moves: while he is the fighter every button is hidden, see the CSS of body.fl)
-  { const gb = state === 'play' && !!vs && vs.me === GB_WHO; if (gb !== gbUI) { gbUI = gb; document.body.classList.toggle('gb', gb); if (!gb && gbCd.on) gbCardsSet(false); if (!gb && gbRd.on) gbRodSet(false); } }      // (v1.271 Gambit only stands: while he is the fighter the whole pad is hidden, see the CSS of body.gb)      // (v1.223 Heian Sukuna only walks and stands: while he is the fighter every button but the stick is hidden, see the CSS of body.he)
+  { const gb = state === 'play' && !!vs && vs.me === GB_WHO; if (gb !== gbUI) { gbUI = gb; document.body.classList.toggle('gb', gb); if (!gb && gbCd.on) gbCardsSet(false); if (!gb && gbRd.on) gbRodSet(false); if (!gb) gbFatClean(); } }      // (v1.271 Gambit only stands: while he is the fighter the whole pad is hidden, see the CSS of body.gb)      // (v1.223 Heian Sukuna only walks and stands: while he is the fighter every button but the stick is hidden, see the CSS of body.he)
   { const ir = state === 'play' && !!vs && vs.me === IRON_WHO; if (ir !== ironUI) { ironUI = ir; document.body.classList.toggle('ir', ir); } }      // (v1.190 Iron Man has no powers: while he is the fighter the DOMAIN, FATAL and SENSE buttons are hidden, see the CSS of body.ir; v1.193 MODE is his repulsor mode and v1.194 BLUE his bear hug: both are shown)
   { const ry = state === 'play' && !!vs && vs.me === RYU_WHO; if (ry !== ryUI) { ryUI = ry; document.body.classList.toggle('ry', ry); } if (!ry && ryUl) ryUlEnd(now, true); }      // (v1.143 Ryu has no BLUE, MODE, DOMAIN or FATAL: while he fights those buttons are hidden, see the CSS of body.ry)
   ragTick(now);
@@ -29403,6 +29547,15 @@ $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
  {
+  "v": "1.314",
+  "t": "GAMBIT: THE FATALITY",
+  "n": [
+   "NEW: GAMBIT'S FATALITY, a cutscene. With the enemy at 20 % health or less and close, press the FATALITY button (key H; it costs half of the energy, free in Training; it works in his normal, Cards and Rod modes).",
+   "He punches the enemy in the face and pulls out his rod, slamming it into the face and lifting him up into the air. He pulls the rod back and pulls out his CARDS and throws six of them, each one slicing the enemy. He grabs the rod and cuts its tip to a point with a card while his purple aura powers it up, then STABS it through the enemy's head in slow motion. When he pulls the rod out, the enemy's BRAIN falls out. The enemy falls, the word FATALITY comes, the screen fades and it is a K.O.",
+   "The cutscene hides the buttons and the health bars, has cinema bars, a camera that zooms in and a slow motion for the stab. The blood and the brain follow the game's gore setting: FULL shows everything, CLEAN shows the blood but no brain, OFF shows none (the same scene with purple sparks)."
+  ]
+ },
+ {
   "v": "1.313",
   "t": "GAMBIT: ROD DASH, ROD M1 AND THE ULTIMATE",
   "n": [
@@ -33659,7 +33812,7 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
   const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 3 && g.atk.every(a => a.length === 6) && g.rdy.join() === '0,1,2' && g.an.join() === 'RIGHT HOOK,LEFT JAB,BACKFIST' && g.ev.every(l => l.length === 1 && l[0].d > 0) && g.bl.length === 6 && g.df.length === 8 && g.db.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE HAS A WALK BACK OR A CROUCH WALK)', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && vis('dom') === 'visible' && ['fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK, DASH, BLUE, MODE AND THE ULTIMATE (DOMAIN) SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && vis('dom') === 'visible' && vis('fat') === 'visible' && vis('sns') === 'hidden', label + ': THE STICK, ATTACK, BLOCK, DASH, BLUE, MODE, THE ULTIMATE (DOMAIN) AND THE FATALITY SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   const x0 = wx; let did = 0;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
@@ -34171,6 +34324,28 @@ async function scBm() {      // v1.309 BLOCK ON THE MOVE AND CROUCHED: Yuji, Ver
   }
   show('title'); return true;
 }
+async function scGf() {      // v1.314 GAMBIT'S FATALITY (the FATALITY button, key H): the rules of Flash's (the enemy at 20 % or less and close), any mode (it puts Rod and Cards away); a cutscene of about 10 s: the punch, the rod slam that lifts him, the cards (6 cuts), the sharpened rod, the stab, the brain, FATALITY, K.O.
+  const label = 'GAMBIT FATALITY'; SC.say = label; SET.gore = 0; const nog = window.__noGore; window.__noGore = false; Object.assign(TR, { beh: 0, ehp: 0, php: 1, pce: 0 });
+  try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); window.__noGore = nog; return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); window.__noGore = nog; return true; }
+  if (!(await scIntro())) { show('title'); window.__noGore = nog; return false; }
+  const d = dummy, G7 = CU_GAME[7], prep = (hp, ex) => { const d = dummy; d.ko = -1; d.max = 1000; d.hp = hp; d.x = wx + ex; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; d.flFrozen = false; TR.xHold = d.x; hurtAt = -1; hits.n = 0; hits.dmg = 0; hits.until = 0; };
+  const tap = async k => { scKey(k, true); await scFrames(2); scKey(k, false); };
+  scT(getComputedStyle($('fat')).visibility === 'visible', label + ': THE FATALITY BUTTON SHOULD SHOW FOR GAMBIT', ''); prep(1000, 40); if (!(await scFrames(4))) return false; await tap('KeyH'); if (!(await scFrames(10))) return false; scT(!gbS && gbFatState(pnow()) === 1, label + ': THE FATALITY STARTED WITH THE ENEMY AT FULL HEALTH', 'S ' + (gbS && gbS.kind) + ', STATE ' + gbFatState(pnow()));
+  prep(200, 100); if (!(await scFrames(4))) return false; await tap('KeyH'); if (!(await scFrames(10))) return false; scT(!gbS && gbFatState(pnow()) === 2, label + ': THE FATALITY STARTED WITH THE ENEMY TOO FAR AWAY', 'S ' + (gbS && gbS.kind));
+  await tap('KeyE'); await tap('KeyE'); if (!(await scFrames(6))) return false; const wasRod = gbRodOn();      // (Rod mode on: the fatality puts it away)
+  prep(200, 40); if (!(await scFrames(4))) return false; scT(wasRod && gbFatState(pnow()) === 0, label + ': THE FATALITY BUTTON IS NOT READY WITH THE ENEMY AT 20 % AND CLOSE (IN ROD MODE)', 'ROD ' + wasRod + ', STATE ' + gbFatState(pnow()));
+  const t0 = pnow(); let hitsN = 0, koSeen = false, maxZ = 1, padOk = false, liveLate = false, minHp = 1e9, maxAir = 0, rodSeen = 0, cardsMax = 0, cutsMax = 0, brain = false, sharp = false, hiTe = 0, hurtDuring = false; const S0 = {};
+  await tap('KeyH'); scT(!!gbS && gbS.kind === 'gbfat' && !gbRodOn() && G7.frames === G7.std.frames, label + ': THE FATALITY DID NOT START (OR DID NOT PUT THE ROD MODE AWAY)', 'S ' + (gbS && gbS.kind) + ', ROD ' + gbRodOn());
+  if (!(await scFrames(20))) return false; hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt < 0, label + ': THE ENEMY HURT HIM IN THE FATALITY', '');
+  let endAt = 0; if (!(await scFrames(260, () => { hitsN = Math.max(hitsN, hits.n); if (d.ko >= 0 && d.hp <= 0) koSeen = true; if (!gbS) { if (!endAt) endAt = pnow(); return; } const S = gbS, te = S.te; hiTe = Math.max(hiTe, te); maxZ = Math.max(maxZ, S.zZ || 1); if (te > 900 && te < 1300) padOk = $('pad').classList.contains('cine'); if (d.ko < 0) minHp = Math.min(minHp, d.hp); if (te > 5000 && te < 6600 && d.ko < 0) liveLate = true; maxAir = Math.max(maxAir, d.airH || 0); cardsMax = Math.max(cardsMax, S.cards.length); cutsMax = Math.max(cutsMax, S.cuts.length); if (S.brain) brain = true; if (S.hit.sp) sharp = true; hitsN = Math.max(hitsN, hits.n); if (te > 3990 && te < 4600 && gbFatRod(pnow(), 144)) rodSeen++; }))) return false;
+  scT(!gbS && endAt - t0 >= 8000 && endAt - t0 < 14500 && hiTe >= GF_END - 100, label + ': THE FATALITY DID NOT END (OR IT IS NOT ABOUT 10 S WITH THE SLOW MOTION)', 'S ' + (gbS && gbS.kind) + ', TOOK ' + (endAt - t0) + ', TE ' + hiTe);
+  scT(padOk && !$('pad').classList.contains('cine') && maxZ >= 2.4 && liveLate && koSeen && !d.flFrozen && hitsN === 1, label + ': THE FATALITY IS NOT A CUTSCENE (PAD HIDDEN, ZOOM, THE KNOCK-OUT ONLY AT THE END, THE PAD BACK AFTER)', 'PAD ' + padOk + ', PAD BACK ' + !$('pad').classList.contains('cine') + ', ZOOM ' + maxZ.toFixed(2) + ', ALIVE LATE ' + liveLate + ', KO ' + koSeen + ', HP ' + d.hp + ', HITS ' + hitsN);
+  scT(maxAir >= 25 && cardsMax === 6 && cutsMax >= 7 && brain && minHp >= 1 && rodSeen > 0, label + ': THE SCENE DID NOT LIFT HIM, CUT HIM WITH SIX CARDS, STAB HIM WITH THE ROD AND DROP THE BRAIN (OR HE DIED TOO SOON)', 'AIR ' + maxAir.toFixed(1) + ', CARDS ' + cardsMax + ', CUTS ' + cutsMax + ', BRAIN ' + brain + ', LOWEST HP ' + minHp + ', ROD FRAMES ' + rodSeen);
+  scT(sharp, label + ': THE ROD WAS NOT CUT TO A POINT', '');
+  window.__noGore = true; { if (!(await scUntil(() => vs.ph === 'fight', 400))) { window.__noGore = nog; return false; } prep(200, 40); if (!(await scFrames(24))) return false; await tap('KeyH'); let br = false, cuts = 0, died = false; if (!(await scFrames(260, () => { if (dummy.ko >= 0) died = true; if (gbS) { if (gbS.brain) br = true; cuts = Math.max(cuts, gbS.cuts.length); } }))) return false; scT(!br && !gbS && died, label + ': WITH THE GORE OFF THE FATALITY SHOWED A BRAIN (OR DID NOT END)', 'BRAIN ' + br + ', S ' + (gbS && gbS.kind) + ', KO ' + died + ', STATE ' + gbFatState(pnow()) + ', HP ' + d.hp + ', DX ' + (d.x - wx).toFixed(0) + ', PH ' + vs.ph + ', CE ' + ce); }
+  window.__noGore = nog; show('title'); return true;
+}
 async function scFighters() {
   SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -34181,6 +34356,7 @@ async function scFighters() {
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
   if (!(await scBm())) return;
+  if (!(await scGf())) return;
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;

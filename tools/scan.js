@@ -381,7 +381,7 @@ async function scGb() {      // v1.274 GAMBIT: 83 pictures (16 idle, 10 walk, 12
   const g = CU_GAME[7], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 200; d.vx = 0; TR.xHold = d.x;
   scT(!!g && g.frames.length === 16 && g.walk.length === 10 && g.jump.length === 12 && g.cr.length === 5 && g.ci.length === 12 && g.cj.length === 5 && g.jc.length === 5 && [].concat(g.frames, g.walk, g.jump, g.cr, g.ci, g.cj, g.jc).every(c => c.width === 64 && c.height === 64) && g.atk.length === 3 && g.atk.every(a => a.length === 6) && g.rdy.join() === '0,1,2' && g.an.join() === 'RIGHT HOOK,LEFT JAB,BACKFIST' && g.ev.every(l => l.length === 1 && l[0].d > 0) && g.bl.length === 6 && g.df.length === 8 && g.db.length === 0 && !g.wbk && !g.cwk && g.st.cw === 0, label + ': HIS PICTURES ARE NOT THERE (OR HE HAS A WALK BACK OR A CROUCH WALK)', '');
   const vis = i => getComputedStyle($(i)).visibility;
-  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && vis('dom') === 'visible' && ['fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK, ATTACK, BLOCK, DASH, BLUE, MODE AND THE ULTIMATE (DOMAIN) SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
+  scT(vs.me === 'cu7' && NAMES.cu7 === 'GAMBIT' && document.body.classList.contains('gb') && vis('pad') === 'visible' && vis('joy') === 'visible' && vis('atk') === 'visible' && vis('blk') === 'visible' && vis('dash') === 'visible' && vis('lap') === 'visible' && vis('ce') === 'visible' && vis('dom') === 'visible' && vis('fat') === 'visible' && vis('sns') === 'hidden', label + ': THE STICK, ATTACK, BLOCK, DASH, BLUE, MODE, THE ULTIMATE (DOMAIN) AND THE FATALITY SHOULD BE ON AND EVERY OTHER BUTTON HIDDEN', '');
   const x0 = wx; let did = 0;
   const walkFrames = async (key, n) => { scKey(key, true); const ok = await scFrames(n, () => { if (cuAtkAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand') did++; }); scKey(key, false); return ok; };
   if (!(await walkFrames('KeyD', 40))) return false; const x1 = wx; scT(x1 - x0 > 10, label + ': HE DID NOT WALK FORWARD', 'MOVED ' + (x1 - x0));
@@ -893,6 +893,28 @@ async function scBm() {      // v1.309 BLOCK ON THE MOVE AND CROUCHED: Yuji, Ver
   }
   show('title'); return true;
 }
+async function scGf() {      // v1.314 GAMBIT'S FATALITY (the FATALITY button, key H): the rules of Flash's (the enemy at 20 % or less and close), any mode (it puts Rod and Cards away); a cutscene of about 10 s: the punch, the rod slam that lifts him, the cards (6 cuts), the sharpened rod, the stab, the brain, FATALITY, K.O.
+  const label = 'GAMBIT FATALITY'; SC.say = label; SET.gore = 0; const nog = window.__noGore; window.__noGore = false; Object.assign(TR, { beh: 0, ehp: 0, php: 1, pce: 0 });
+  try { startPractice('cu7', 'gojo'); } catch (e) { scErr(e, label + ' START'); window.__noGore = nog; return true; }
+  if (state !== 'play' || !dummy) { scNote('fail', 'THE FIGHT DID NOT START: ' + label, 'STATE ' + state); show('title'); window.__noGore = nog; return true; }
+  if (!(await scIntro())) { show('title'); window.__noGore = nog; return false; }
+  const d = dummy, G7 = CU_GAME[7], prep = (hp, ex) => { const d = dummy; d.ko = -1; d.max = 1000; d.hp = hp; d.x = wx + ex; d.vx = 0; d.stunUntil = 0; d.air = null; d.down = 0; d.flFrozen = false; TR.xHold = d.x; hurtAt = -1; hits.n = 0; hits.dmg = 0; hits.until = 0; };
+  const tap = async k => { scKey(k, true); await scFrames(2); scKey(k, false); };
+  scT(getComputedStyle($('fat')).visibility === 'visible', label + ': THE FATALITY BUTTON SHOULD SHOW FOR GAMBIT', ''); prep(1000, 40); if (!(await scFrames(4))) return false; await tap('KeyH'); if (!(await scFrames(10))) return false; scT(!gbS && gbFatState(pnow()) === 1, label + ': THE FATALITY STARTED WITH THE ENEMY AT FULL HEALTH', 'S ' + (gbS && gbS.kind) + ', STATE ' + gbFatState(pnow()));
+  prep(200, 100); if (!(await scFrames(4))) return false; await tap('KeyH'); if (!(await scFrames(10))) return false; scT(!gbS && gbFatState(pnow()) === 2, label + ': THE FATALITY STARTED WITH THE ENEMY TOO FAR AWAY', 'S ' + (gbS && gbS.kind));
+  await tap('KeyE'); await tap('KeyE'); if (!(await scFrames(6))) return false; const wasRod = gbRodOn();      // (Rod mode on: the fatality puts it away)
+  prep(200, 40); if (!(await scFrames(4))) return false; scT(wasRod && gbFatState(pnow()) === 0, label + ': THE FATALITY BUTTON IS NOT READY WITH THE ENEMY AT 20 % AND CLOSE (IN ROD MODE)', 'ROD ' + wasRod + ', STATE ' + gbFatState(pnow()));
+  const t0 = pnow(); let hitsN = 0, koSeen = false, maxZ = 1, padOk = false, liveLate = false, minHp = 1e9, maxAir = 0, rodSeen = 0, cardsMax = 0, cutsMax = 0, brain = false, sharp = false, hiTe = 0, hurtDuring = false; const S0 = {};
+  await tap('KeyH'); scT(!!gbS && gbS.kind === 'gbfat' && !gbRodOn() && G7.frames === G7.std.frames, label + ': THE FATALITY DID NOT START (OR DID NOT PUT THE ROD MODE AWAY)', 'S ' + (gbS && gbS.kind) + ', ROD ' + gbRodOn());
+  if (!(await scFrames(20))) return false; hurtAt = -1; gojoHit(0, pnow()); scT(hurtAt < 0, label + ': THE ENEMY HURT HIM IN THE FATALITY', '');
+  let endAt = 0; if (!(await scFrames(260, () => { hitsN = Math.max(hitsN, hits.n); if (d.ko >= 0 && d.hp <= 0) koSeen = true; if (!gbS) { if (!endAt) endAt = pnow(); return; } const S = gbS, te = S.te; hiTe = Math.max(hiTe, te); maxZ = Math.max(maxZ, S.zZ || 1); if (te > 900 && te < 1300) padOk = $('pad').classList.contains('cine'); if (d.ko < 0) minHp = Math.min(minHp, d.hp); if (te > 5000 && te < 6600 && d.ko < 0) liveLate = true; maxAir = Math.max(maxAir, d.airH || 0); cardsMax = Math.max(cardsMax, S.cards.length); cutsMax = Math.max(cutsMax, S.cuts.length); if (S.brain) brain = true; if (S.hit.sp) sharp = true; hitsN = Math.max(hitsN, hits.n); if (te > 3990 && te < 4600 && gbFatRod(pnow(), 144)) rodSeen++; }))) return false;
+  scT(!gbS && endAt - t0 >= 8000 && endAt - t0 < 14500 && hiTe >= GF_END - 100, label + ': THE FATALITY DID NOT END (OR IT IS NOT ABOUT 10 S WITH THE SLOW MOTION)', 'S ' + (gbS && gbS.kind) + ', TOOK ' + (endAt - t0) + ', TE ' + hiTe);
+  scT(padOk && !$('pad').classList.contains('cine') && maxZ >= 2.4 && liveLate && koSeen && !d.flFrozen && hitsN === 1, label + ': THE FATALITY IS NOT A CUTSCENE (PAD HIDDEN, ZOOM, THE KNOCK-OUT ONLY AT THE END, THE PAD BACK AFTER)', 'PAD ' + padOk + ', PAD BACK ' + !$('pad').classList.contains('cine') + ', ZOOM ' + maxZ.toFixed(2) + ', ALIVE LATE ' + liveLate + ', KO ' + koSeen + ', HP ' + d.hp + ', HITS ' + hitsN);
+  scT(maxAir >= 25 && cardsMax === 6 && cutsMax >= 7 && brain && minHp >= 1 && rodSeen > 0, label + ': THE SCENE DID NOT LIFT HIM, CUT HIM WITH SIX CARDS, STAB HIM WITH THE ROD AND DROP THE BRAIN (OR HE DIED TOO SOON)', 'AIR ' + maxAir.toFixed(1) + ', CARDS ' + cardsMax + ', CUTS ' + cutsMax + ', BRAIN ' + brain + ', LOWEST HP ' + minHp + ', ROD FRAMES ' + rodSeen);
+  scT(sharp, label + ': THE ROD WAS NOT CUT TO A POINT', '');
+  window.__noGore = true; { if (!(await scUntil(() => vs.ph === 'fight', 400))) { window.__noGore = nog; return false; } prep(200, 40); if (!(await scFrames(24))) return false; await tap('KeyH'); let br = false, cuts = 0, died = false; if (!(await scFrames(260, () => { if (dummy.ko >= 0) died = true; if (gbS) { if (gbS.brain) br = true; cuts = Math.max(cuts, gbS.cuts.length); } }))) return false; scT(!br && !gbS && died, label + ': WITH THE GORE OFF THE FATALITY SHOWED A BRAIN (OR DID NOT END)', 'BRAIN ' + br + ', S ' + (gbS && gbS.kind) + ', KO ' + died + ', STATE ' + gbFatState(pnow()) + ', HP ' + d.hp + ', DX ' + (d.x - wx).toFixed(0) + ', PH ' + vs.ph + ', CE ' + ce); }
+  window.__noGore = nog; show('title'); return true;
+}
 async function scFighters() {
   SC.sec = 'FIGHTERS'; scCov('FIGHTERS', 0, SC_WHO.length + 6); SC.plan = (SC_WHO.length + 6) * 280; SC.done = 0; if (!(await scRound(0))) return;
   if (!(await scSeg('IRON MAN IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu5', 'gojo'); }, 100, 77))) return;      // (v1.190 Iron Man: walks and jumps in Training, nothing else; the enemy fights back and his health is normal, so he is hit and knocked out too)
@@ -903,6 +925,7 @@ async function scFighters() {
   scCov('FIGHTERS', 1, 0);
   if (!(await scGb())) return;
   if (!(await scBm())) return;
+  if (!(await scGf())) return;
   if (!(await scSeg('FLASH IN FREE PLAY', () => { SET.gore = 0; Object.assign(TR, { beh: 1, ehp: 0, php: 1, pce: 0 }); startPractice('cu8', 'gojo'); }, 100, 82))) return;      // (v1.280 Flash stands and walks in Training; the enemy fights back and his health is normal, so he is hit too)
   scCov('FIGHTERS', 1, 0);
   if (!(await scFl())) return;
