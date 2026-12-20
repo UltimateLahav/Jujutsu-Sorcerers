@@ -1,6 +1,7 @@
 // ================================================================ v1.316 THE DUEL TALK (this file is spliced into index.html right after the VS splash code, next to vsxGo; the strips of pictures, tools/duel_gojo.png and tools/duel_sukuna.png (drawn by tools/duel_art.py), go in as data URIs)
 // The user: "Make Gojo appear first and then Sukuna, add under Gojo a caption saying "You're the challenger here" and then we cut to Sukuna saying "You're just a fish on a cutting board", make their mouths move" and "add this interaction to the game when I choose Gojo against Sukuna or Sukuna against Gojo".
 // After the VS splash of a BATTLE between exactly these two (either side), a full-screen talk plays before ROUND 1: Gojo, a hard cut, Sukuna. A tap (or Enter, Space, Escape) skips it. REMATCH and NEXT do not play it (they call startMatch themselves).
+// v1.317 every typed letter makes a soft blip (snd('dtype', undefined, who): Gojo higher, Sukuna lower; none for a space).
 // Each strip is 24 hair-sway pictures wide (a loop of 0.8 s at 30 pictures a second) and 3 mouth states tall (0 shut, 1 half open, 2 wide open), every picture 64 x 64.
 const DUEL = { on: false, W: 256, H: 176, PIC: 128, LOOP: 24, FPS: 30, LEAD: 8, PER: 2, HOLD: 34, FADE: 250 };      // (the canvas is 256 x 176: the picture 128 high with the bust drawn 2 x in the middle, then a 48 high bar for the caption; LEAD frames of silence, one typed letter every PER frames, HOLD frames with the finished line on screen)
 const DUEL_LINES = [{ img: 0, text: "You're the challenger here", col: '#2fc3e6' }, { img: 1, text: "You're just a fish on a cutting board", col: '#c4121c' }];
@@ -33,9 +34,12 @@ function duelDebris(g, t, front) {
     g.closePath(); g.fill();
   }
 }
-function duelDraw(g, t, ms) {      // t = pictures (30 a second) since the talk began, ms = real milliseconds since it began
+function duelState(t) {      // t = pictures (30 a second) since the talk began: which line it is (shot), the picture number inside it (f) and how many letters are typed so far
   let shot = 0, local = t; for (let s = 0; s < DUEL_LINES.length; s++) { if (local < DUEL_LEN[s] || s === DUEL_LINES.length - 1) { shot = s; break; } local -= DUEL_LEN[s]; }
-  const L = DUEL_LINES[shot], f = Math.floor(local), typed = f < DUEL.LEAD ? 0 : Math.min(L.text.length, Math.floor((f - DUEL.LEAD) / DUEL.PER) + 1), mo = duelMouth(L.text, f), col = Math.floor(t) % DUEL.LOOP;
+  const f = Math.floor(local); return { shot, f, typed: f < DUEL.LEAD ? 0 : Math.min(DUEL_LINES[shot].text.length, Math.floor((f - DUEL.LEAD) / DUEL.PER) + 1) };
+}
+function duelDraw(g, t, ms) {      // t = pictures (30 a second) since the talk began, ms = real milliseconds since it began
+  const { shot, f, typed } = duelState(t), L = DUEL_LINES[shot], mo = duelMouth(L.text, f), col = Math.floor(t) % DUEL.LOOP;
   g.imageSmoothingEnabled = false;
   g.fillStyle = '#e9e4da'; g.fillRect(0, 0, DUEL.W, DUEL.PIC); g.fillStyle = '#f1ece2'; g.beginPath(); g.arc(DUEL.W / 2 - 1, 56, 48, 0, 6.2832); g.fill();      // (the pale stage with a lighter spot behind him)
   duelDebris(g, t, false); g.drawImage(DUEL_IM[L.img], col * 64, mo * 64, 64, 64, (DUEL.W - DUEL.PIC) / 2, 0, DUEL.PIC, DUEL.PIC); duelDebris(g, t, true);
@@ -63,6 +67,7 @@ function duelPlay(done) {      // plays the talk full screen, then calls done() 
   const skip = () => { if (performance.now() - t0 > 400) end(); };      // (a tap in the first 0.4 s is ignored: it is the tap that left the VS splash)
   el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); skip(); });
   addEventListener('resize', fit); addEventListener('keydown', key, true); fit();
-  const tick = () => { if (over) return; const ms = performance.now() - t0; if (ms >= DUEL_MS) { end(); return; } duelDraw(g, ms * DUEL.FPS / 1000, ms); raf = requestAnimationFrame(tick); };
+  let lastShot = 0, lastTyped = 0;      // (v1.317 the typing sound: a blip when a new letter appears, none for a space; Gojo's voice is the higher one)
+  const tick = () => { if (over) return; const ms = performance.now() - t0; if (ms >= DUEL_MS) { end(); return; } const t = ms * DUEL.FPS / 1000, st = duelState(t); if (st.shot !== lastShot) { lastShot = st.shot; lastTyped = 0; } if (st.typed > lastTyped) { lastTyped = st.typed; if (DUEL_LINES[st.shot].text[st.typed - 1] !== ' ') snd('dtype', undefined, st.shot); } duelDraw(g, t, ms); raf = requestAnimationFrame(tick); };
   tick();
 }

@@ -1177,6 +1177,9 @@ function makeSfx(ac) {
     fsmove(at) {                                         // v1.180 the cursor of the fighter screen moves: a short, soft blip
       const t = T(at), B = C.atk.soft; tone(B, t, { type: 'square', f: 1040, f2: 1240, dur: 0.045, gain: 0.025, atk: 0.002 });
     },
+    dtype(at, who) {                                     // v1.317 the DUEL TALK: one soft blip for every typed letter; Gojo (who 0) has the higher voice, Sukuna (who 1) the lower, and every letter is a little different
+      const t = T(at), B = C.atk.soft, f = (who ? 190 : 380) * (1 + 0.1 * Math.floor(R(0, 5))); tone(B, t, { type: 'square', f, f2: f * 0.96, dur: 0.04, gain: 0.03, atk: 0.002 });
+    },
     fsok(at) {                                           // v1.180 a fighter is chosen: a bright two-note rise over a short low thump
       const t = T(at), B = C.atk.soft; tone(B, t, { type: 'square', f: 660, dur: 0.07, gain: 0.04, atk: 0.003 }); tone(B, t + 0.07, { type: 'square', f: 990, dur: 0.12, gain: 0.04, atk: 0.003 }); tone(C.atk.deep, t, { type: 'triangle', f: 150, f2: 70, dur: 0.12, gain: 0.12, atk: 0.003 });
     },
