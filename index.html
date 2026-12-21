@@ -285,7 +285,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.320</small>
+    <small id="ver">V1.321</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -21521,15 +21521,17 @@ function flenReg() {      // the numbers of his blows (the tables gojoHit reads)
   g.ev.forEach((ev, k) => ev.forEach(e => { if (e.k !== 'i' || e.d === undefined || e.cb) return; const o = cuenMods(e); e.gk = cuenK++; cuenNum(e.gk, D[k], o.knock ? o.knock * 6 : Math.min(120, 9 + D[k] * 2), { nb: !!o.gb, heavy: !!o.launch }); if (k === 2) KICKS.cu8.push(e.gk); }));
   CUEN[8] = { chain: [0, 1, 2], far: [], farCd: 0, up: 4 };
   CUEN_X.flblitz = cuenK++; cuenNum(CUEN_X.flblitz, 14, 90, { heavy: true }); CUEN_X.flslide = cuenK++; cuenNum(CUEN_X.flslide, 8, 70, { heavy: true }); KICKS.cu8.push(CUEN_X.flslide);
-  flenOk = true; return true;
+  fl2Reg(); flenOk = true; return true;
 }
 function flenTry(now, ag, G) {      // his special moves (cuenSpecialTry asks every 0.35 - 0.8 s): the BLITZ from 60 - 320 px (grade 2 and up), the SLIDE KICK from 50 - 160 px
   const d = dummy, r = Math.random(); d.sp = d.sp || {};
+  if (fl2Try(now, ag, G)) return true;      // (v1.321 his other moves, tools/flash_en2.js)
   if (vs.gi >= 1 && ag >= 60 && ag <= 320 && now >= (d.sp.blitz || 0) && r < 0.35) { d.sp.blitz = now + 4500; cuenStart(0, now, 'flblitz'); return true; }
   if (ag >= 50 && ag <= 160 && now >= (d.sp.slide || 0) && r < 0.3) { d.sp.slide = now + 3500; cuenStart(0, now, 'flslide'); return true; }
   return false;
 }
 function flenAct(now, dt, gap, ag, toward, G, g, a, t) {      // what he does, every frame of the move (the enemy is on your right: his x is bigger than yours)
+  if (a.type !== 'flblitz' && a.type !== 'flslide') { fl2Act(now, dt, gap, ag, toward, G, g, a, t); return; }      // (v1.321)
   const d = dummy; if (a.x0 === undefined) { a.x0 = d.x; snd('dash', 0); puff(d.x, 4); }
   if (vs.ph !== 'fight') { cuenEnd(now); return; }
   if (a.type === 'flblitz') {
@@ -21545,6 +21547,7 @@ function flenAct(now, dt, gap, ag, toward, G, g, a, t) {      // what he does, e
   }
 }
 function flenLook(a, t, g, now) {      // the picture of his move by the time (his own pictures, the same ones as when you play him)
+  if (a.type !== 'flblitz' && a.type !== 'flslide') return fl2Look(a, t, g, now);      // (v1.321)
   const P = g.bz;
   if (a.type === 'flblitz') {
     if (t < 400) return { src: P.run[Math.floor(t / 40) % 4] };
@@ -21745,6 +21748,323 @@ function gbenWorld(now, dt, d, g, cx) {      // once a frame, after he is drawn:
     }
     ctx.globalAlpha = a0;
   }
+}
+// ================================================================ v1.321 FLASH'S OTHER MOVES AS THE ENEMY (this file is spliced into the page right after Gambit's enemy code; flenTry, flenAct and flenLook of the Flash enemy hand over to it)
+// The user: "Add everything that the enemies are missing that the user can do". The enemy Flash had his M1 chain, the UPPERCUT, the BLITZ and the SLIDE KICK. Here are the rest of what you can do when you play him, as the ENEMY's moves, with the same pictures (CU_GAME[8].bz: run, punch, bike, flurry, ak; the enemy faces left and drawDummy turns them over) and numbers close to yours:
+//   BICYCLE KICK (a backflip that kicks you: 6 and a throw back and up), AIR KICK (he jumps, hangs a moment and dives boots first: 14, thrown far back), AIR FLURRY (he jumps in your face and hangs there: eight bursts of punches, 24 in all, you cannot move while it lasts), the ULTIMATE (grade 3 and up, once in each round, after 10 s: six blows from the front and from behind that nothing blocks: 8, 8, 9, 9, 10 and the uppercut for 16: 60 in all) and the LAST RESORT mode (once in each round, at 15 % health, grade 3 and up: for 8 s his waits are short and he uses the BARRAGE (12 punches and the last one for 5), the TORNADO (you are thrown up and held for a second while he runs round you, then 20), the BACK BLITZ (6 and a throw) and the SLAM (8, you are put on the floor)).
+// Every blow reaches you through gbenHit (gojoHit: your guard, crouch, jump, dash and the grade's damage work on it, except what is marked as unblockable). The FATALITY is not here: it has a file of its own (tools/enfat.js).
+let fl2Ok = false;
+function fl2Reg() {      // the numbers of the blows (cuenNum: damage, knock-back on you, { nb: nothing blocks it, heavy: the big fall })
+  if (fl2Ok) return true; fl2Ok = true;
+  const X = (key, dm, kn, ex) => { CUEN_X[key] = cuenK++; cuenNum(CUEN_X[key], dm, kn, ex); };
+  X('flbike', 6, 50, {}); X('flak', 14, 95, { heavy: true }); X('flfu', 3, 6, {});
+  X('flu8', 8, 30, { nb: true }); X('flu9', 9, 30, { nb: true }); X('flu10', 10, 30, { nb: true }); X('flu16', 16, 110, { nb: true, heavy: true });
+  X('flmbar', 1, 8, { nb: true }); X('flmbarE', 5, 40, { nb: true, heavy: true }); X('fltor', 20, 60, { nb: true, heavy: true }); X('flmfwd', 6, 80, { heavy: true }); X('flmslam', 8, 6, { nb: true, heavy: true });
+  return true;
+}
+function fl2Try(now, ag, G) {      // which of his other moves starts now (true when one did); each has its own wait
+  const d = dummy, S = d.sp = d.sp || {}, gi = vs.gi, ok = (k, c0) => now >= (S[k] === undefined ? d.born + (c0 || 0) : S[k]);
+  if (d.flmUsed === undefined) { d.flmUsed = false; d.flmUntil = 0; d.flUlt = false; }
+  if (!d.flmUsed && gi >= 3 && d.hp > 0 && d.hp <= d.max * 0.15 && now - d.born > 4000) { d.flmUsed = true; d.flmUntil = now + 8000; flash(now, 180, 0.35); say('LAST RESORT!', d.x, '#ffd84a', 8, now); snd('cecrackle'); shakeAmp = 3; shakeUntil = now + 250; puff(d.x, 5); }
+  const mode = now < d.flmUntil, c = [];      // (the moves that can start now: [wait key, wait ms, type])
+  if (mode) {
+    if (ag <= 330 && ok('mbar')) c.push(['mbar', 900, 'flmbar']);
+    if (ag <= 300 && ok('mtor')) c.push(['mtor', 2200, 'flmtor']);
+    if (ag <= 330 && ok('mfwd')) c.push(['mfwd', 1300, 'flmfwd']);
+    if (ag <= 120 && ok('mslam')) c.push(['mslam', 1600, 'flmslam']);
+  } else {
+    if (gi >= 3 && !d.flUlt && now - d.born > 10000 && ag <= 330 && Math.random() < 0.3 && !dom && !fd && !ult) { d.flUlt = true; cuenStart(0, now, 'flult'); return true; }
+    if (gi >= 1 && ag <= 54 && ok('bike', 2000)) c.push(['bike', 5000, 'flbike']);
+    if (gi >= 1 && ag >= 70 && ag <= 300 && ok('ak', 2500)) c.push(['ak', 5500, 'flairkick']);
+    if (gi >= 2 && ag <= 56 && ok('fu', 3000)) c.push(['fu', 6500, 'flflurry']);
+  }
+  if (!c.length || Math.random() > (mode ? 0.85 : 0.4)) return false;
+  const [k, cd, type] = c[(Math.random() * c.length) | 0]; S[k] = now + cd; cuenStart(0, now, type); return true;
+}
+const FL2_UL = [[650, -1, 8, 'p', 'flu8'], [1000, 1, 8, 'p', 'flu8'], [1350, -1, 9, 'k', 'flu9'], [1700, 1, 9, 'p', 'flu9'], [2050, -1, 10, 'c', 'flu10'], [2650, -1, 16, 'u', 'flu16']];      // (the strikes of the ultimate: when it lands (ms), in front (-1) or behind (1) of you, damage, the kind of blow, its number)
+function fl2Act(now, dt, gap, ag, toward, G, g, a, t) {      // what he does, every frame of the move
+  const d = dummy, P = g.bz; if (a.init === undefined) { a.init = 1; a.x0 = d.x; a.side = d.x - wx >= 0 ? 1 : -1; if (a.type !== 'flult') { snd('dash', 0); puff(d.x, 3); } }
+  if (vs.ph !== 'fight') { cuenEnd(now); return; }
+  const side = a.side, front = gap * side > -4;      // (you are still in front of him)
+  if (a.type === 'flbike') {
+    const E1 = 100, E2 = 580, E3 = 700;
+    if (t >= E1 && t < E2) { const u = (t - E1) / 480, w = Math.max(0, (u - 0.3) / 0.7), f = u < 0.3 ? 10 * u / 0.3 : 10 - 44 * w * w * (3 - 2 * w); d.x = a.x0 - side * f; if (!a.hit && u >= 0.3) { a.hit = 1; if (ag <= 54 && front && gbenHit('flbike', now, { launch: 20, stun: 0.3 })) { shakeAmp = 3; shakeUntil = now + 180; hitStop(40); spark(wx, gy - 40, 14, ['#fff9b0', '#ffe14a', '#ffffff'], true, -side); } } }
+    else if (t >= E2) { d.x = a.x0 + side * 34; if (t >= E3) { snd('land', 1); puff(d.x, 3); cuenEnd(now); } }
+  } else if (a.type === 'flairkick') {
+    const RISE = 180, WIND = 250;
+    if (t < RISE) { /* (the jump: the lift is in fl2Look) */ }
+    else if (t < WIND) d.x = a.x0 + side * 4 * (t - RISE) / (WIND - RISE);
+    else {
+      if (a.td === undefined) { a.x1 = d.x; a.dist = Math.max(0, Math.min(208, Math.abs(d.x - wx) - 26)); a.td = Math.max(100, Math.min(260, a.dist / 800 * 1000)); }
+      const u = (t - WIND) / a.td;
+      if (u < 1) d.x = a.x1 - side * a.dist * Math.pow(Math.max(0, u), 1.35);
+      else {
+        if (a.t1 === undefined) { a.t1 = t; a.xi = d.x; a.hit = ag <= 52 && front && gbenHit('flak', now, { launch: 16, stun: 0.45 }); if (a.hit) { shakeAmp = 4; shakeUntil = now + 240; hitStop(65); flash(now, 90, 0.25); spark(wx, gy - 34, 22, ['#fff9b0', '#ffe14a', '#ffffff'], true, -side); } }
+        const r = t - a.t1;
+        if (a.hit) { if (r >= 60) { const u2 = Math.min(1, (r - 60) / 300); d.x = a.xi + side * 40 * (u2 * u2 * (3 - 2 * u2)); } if (r >= 460) { snd('land', 1); puff(d.x, 3); cuenEnd(now); } }
+        else if (r >= 250) { snd('land', 1); puff(d.x, 3); cuenEnd(now); }
+      }
+    }
+  } else if (a.type === 'flflurry') {
+    const UP = 120, HANG = 520, END = 700;
+    if (t < UP) { const goal = wx + side * 34; d.x += (goal - d.x) * Math.min(1, dt * 14); }
+    else if (t < HANG) { const i = Math.floor((t - UP) / 50); if ((a.n | 0) <= i && i < 8) { a.n = i + 1; if (ag <= 58 && front) { if (gbenHit('flfu', now, { stun: 0.4 })) { spark(wx, gy - 30 - (gojoLift || 0), 6, ['#fff9b0', '#ffffff'], false, -side); shakeAmp = 1; shakeUntil = now + 60; } } } }
+    else if (t >= END) { snd('land', 1); puff(d.x, 3); cuenEnd(now); }
+  } else if (a.type === 'flult') {
+    if (a.k === undefined) { a.k = 0; snd('cecrackle'); flash(now, 160, 0.3); say('ULTIMATE!', d.x, '#ffd84a', 8, now); }
+    if (t < 450) { shakeUntil = Math.max(shakeUntil, now + 70); shakeAmp = Math.max(shakeAmp, 1 + 2 * t / 450); }
+    for (let i = 0; i < FL2_UL.length; i++) {
+      const s = FL2_UL[i], tt = t - (s[0] - 120);
+      if (tt >= 0 && !(a['m' + i])) { a['m' + i] = 1; d.x = wx + (s[1] < 0 ? side : -side) * 28; snd('dash', 1); puff(d.x, 3); }      // (he blinks in front of you or behind you)
+      if (t >= s[0] && !(a['h' + i])) { a['h' + i] = 1; const u = s[3] === 'u'; if (gbenHit(s[4], now, u ? { launch: 16, stun: 0.6 } : { stun: 0.3 })) { hitStop(u ? 80 : 40); shakeAmp = u ? 5 : 3; shakeUntil = now + (u ? 320 : 200); flash(now, u ? 200 : 110, u ? 0.5 : 0.32); spark(wx, gy - 40, u ? 30 : 18, ['#fff9b0', '#ffe14a', '#ffffff'], true, s[1] < 0 ? -side : side); if (u) snd('concboom'); } }
+    }
+    if (t >= 3500) cuenEnd(now);
+  } else if (a.type === 'flmbar') {
+    if (a.ra === undefined) { a.ra = ag > 44 ? Math.min(250, ag * 1.6) : 0; a.xa = d.x; }
+    if (t < a.ra) d.x = a.xa + (wx + side * 30 - a.xa) * Math.pow(t / a.ra, 1.4);
+    else { const r = t - a.ra, n = Math.floor(r / 80); a.n = a.n | 0; if (r < 1000) { while (a.n < n && a.n < 12) { a.n++; gbenHit('flmbar', now, { stun: 0.25 }); spark(wx, gy - 20 - Math.random() * 30, 3, ['#fff9b0', '#ffffff'], false, -side); } if (r % 3 < 1) { shakeAmp = 1; shakeUntil = now + 60; } } else { if (!a.e) { a.e = 1; if (gbenHit('flmbarE', now, { launch: 14, stun: 0.5 })) { hitStop(60); shakeAmp = 4; shakeUntil = now + 260; flash(now, 150, 0.35); } } if (r >= 1150) cuenEnd(now); } }
+  } else if (a.type === 'flmtor') {
+    if (!a.fz) { a.fz = 1; d.x = wx + side * 40; gbenHit('flmbar', now, { launch: 18, stun: 1.05 }); }
+    if (t < 1000) { const ang = t / 1000 * Math.PI * 6; d.x = wx + side * 40 * Math.cos(ang); if (Math.random() < 0.4) puff(d.x, 1); }
+    else { if (!a.e) { a.e = 1; d.x = wx + side * 30; if (gbenHit('fltor', now, { stun: 0.4 })) { hitStop(60); shakeAmp = 4; shakeUntil = now + 260; flash(now, 150, 0.35); spark(wx, gy - 34, 26, ['#fff9b0', '#ffe14a', '#ffffff'], true, -side); } } if (t >= 1150) cuenEnd(now); }
+  } else if (a.type === 'flmfwd') {
+    const E1 = 200, E2 = 450, E3 = 550;
+    if (t < E1) { const u = t / E1; d.x = a.x0 + side * 36 * u * u * (3 - 2 * u); }
+    else { if (a.xb === undefined) a.xb = d.x; if (t < E2) { const u = (t - E1) / (E2 - E1); d.x = a.xb + (wx + side * FL_BZG - a.xb) * Math.pow(u, 1.5); } else if (t < E3) { d.x = wx + side * FL_BZG; if (!a.hit && t >= E2 + 25) { a.hit = 1; if (ag <= 60 && gbenHit('flmfwd', now, { launch: 30, stun: 0.6 })) { hitStop(40); shakeAmp = 3; shakeUntil = now + 180; spark(wx, gy - 44, 16, ['#fff9b0', '#ffe14a', '#ffffff'], true, -side); } } } else cuenEnd(now); }
+  } else if (a.type === 'flmslam') {
+    if (t < 90) d.x += (wx + side * 24 - d.x) * Math.min(1, dt * 24);
+    else { if (!a.hit) { a.hit = 1; if (ag <= 60 && gbenHit('flmslam', now, { stun: 0.5 })) { hitStop(50); shakeAmp = 3; shakeUntil = now + 200; spark(wx, gy - 20, 16, ['#fff9b0', '#ffe14a', '#ffffff'], true, -side); puff(wx, 5); } } if (t >= 350) cuenEnd(now); }
+  } else cuenEnd(now);
+}
+function fl2Look(a, t, g, now) {      // the picture (and the height) of the move by the time: his own pictures
+  const P = g.bz, ty = a.type, ease = u => u * u * (3 - 2 * u);
+  if (ty === 'flbike') {
+    if (t < 100) return { src: P.bike[0] };
+    if (t < 580) { const u = (t - 100) / 480; return { src: P.bike[1 + Math.min(P.bike.length - 2, Math.floor(u * (P.bike.length - 1)))], lift: Math.round(38 * 4 * u * (1 - u)) }; }
+    return { src: g.jump[t < 640 ? 10 : 11] };
+  }
+  if (ty === 'flairkick') {
+    if (t < 180) return { src: g.jump[Math.min(5, 1 + Math.floor(t / 36))], lift: Math.round(18 * ease(t / 180)) };
+    if (t < 250) return { src: P.ak[0], lift: 18 + Math.round(3 * Math.sin(Math.PI * (t - 180) / 70)) };
+    const td = a.td || 150, u = (t - 250) / td;
+    if (u < 1) return { src: P.ak[u < 0.3 ? 1 : 2], lift: 18 };
+    const r = t - (a.t1 === undefined ? t : a.t1);
+    if (a.hit) {
+      if (r < 60) return { src: P.ak[3], lift: 18 };
+      const u2 = Math.min(1, (r - 60) / 300);
+      if (u2 < 1) return { src: P.bike[5 + Math.min(2, Math.floor(u2 * 3))], lift: Math.max(0, Math.round(18 * (1 - u2) + 22 * Math.sin(Math.PI * u2))) };
+      return { src: g.jump[r < 410 ? 10 : 11] };
+    }
+    const u2 = Math.min(1, r / 150); if (u2 < 1) return { src: P.ak[3], lift: Math.round(18 * (1 - u2)) };
+    return { src: g.jump[r < 200 ? 10 : 11] };
+  }
+  if (ty === 'flflurry') {
+    if (t < 120) return { src: g.jump[Math.min(5, 1 + Math.floor(t / 24))], lift: Math.round(20 * ease(t / 120)) };
+    if (t < 520) return { src: P.flurry[Math.floor((t - 120) / 25) % P.flurry.length], lift: 20 };
+    const u = Math.min(1, (t - 520) / 180); return { src: g.jump[u < 0.6 ? 10 : 11], lift: Math.round(20 * (1 - u)) };
+  }
+  if (ty === 'flult') {
+    for (let i = FL2_UL.length - 1; i >= 0; i--) {
+      const s = FL2_UL[i], tt = t - s[0];
+      if (tt >= -120) {
+        if (tt < 0) return { src: P.run[Math.floor(t / 40) % 4] };
+        const k = s[3];
+        if (k === 'p') return { src: P.punch[Math.min(P.punch.length - 1, Math.floor(tt / 25))] };
+        if (k === 'k') return { src: P.ak[tt < 70 ? 1 : tt < 180 ? 2 : 3] };
+        if (k === 'c') return { src: tt < 350 ? g.atk[3][Math.floor(tt / 25) % g.atk[3].length] : P.punch[P.punch.length - 1] };
+        return { src: g.atk[4][Math.min(g.atk[4].length - 1, Math.floor(tt / 40))] };
+      }
+    }
+    return { src: P.run[Math.floor(t / 40) % 4] };
+  }
+  if (ty === 'flmbar') { const r = t - (a.ra || 0); return r < 0 ? { src: P.run[Math.floor(t / 40) % 4] } : { src: g.atk[3][Math.floor(r / 25) % g.atk[3].length] }; }
+  if (ty === 'flmtor') return { src: P.run[Math.floor(t / 40) % 4] };
+  if (ty === 'flmfwd') {
+    if (t < 200) return { src: g.walk[(((Math.floor(t / 25) * -1) % g.walk.length) + g.walk.length) % g.walk.length] };
+    if (t < 450) return { src: P.run[Math.floor(t / 40) % 4] };
+    return { src: P.punch[Math.min(P.punch.length - 1, Math.floor((t - 450) / 25))] };
+  }
+  if (ty === 'flmslam') return { src: t < 90 ? P.flurry[0] : P.flurry[1], lift: 20 };
+  return { src: g.frames[0] };
+}
+// ================================================================ v1.321 RYU'S OTHER MOVES AS THE ENEMY (this file is spliced into the page right after Flash's other moves; cuenSpecialTry, cuenSpecialAct, cuenActLook and cuenWorld of the shared enemy brain call it)
+// The user: "Add everything that the enemies are missing that the user can do". The enemy Ryu had his M1 chain (hooks, hard punch, front kick, leg kick, kick up), the POWER PUNCH, the 5-HIT COMBO, the DASH KICK, the hair BLAST and JUST THIS ONCE. Here is the rest of what you can do when you play him:
+//   DOWNSLAM (data: the blow k 5 of CU_GAME[4], played by the engine like the others: 8 and a hard fall), DIVE PUNCH (data too: he leaps over you and punches you down for 26, a 1.4 s stun) and the GRANITE BLAST mode (grade 3 and up, now and then, 9 - 12 s each, as when you play him: his attacks are blasts out of his hair): BLAST 1 and 2 (9, 11), the LOW BLAST at a crouching you (9), the AIR BLAST at a jumping you (10), the GRANITE BLAST (20 and a stun), the DOUBLE BLAST (12 + 13) and, from grade 4, the TRIPLE BLAST (10 + 10 + 16: a launch, and the last one throws you up).
+// The beams are the player's own (RY_GBS: the picture each leaves on, its thickness and size, RY_GB: where the tip of his hair is in every picture); they leave the front tip of the hair on that picture and what is in the way is hit at once: a guard stops them, a crouch passes under the ones that fly straight, a jump over. The enemy faces left: the beams run to the left and the tip of the hair is mirrored the same way as his picture (drawDummy turns it over).
+let ryenOk = false;
+function ryenReg() {      // the numbers of the beams (cuenNum: damage, knock-back on you, { nb, heavy }); a number in KICKS.cu4 hits a crouching you
+  if (ryenOk) return true; if (!RY_GBS || !CU_GAME[4] || !CU_GAME[4].atk) return false; ryenOk = true;
+  for (const k in RY_GBS) RY_GBS[k].forEach((sp, i) => { const key = 'rg' + k + '_' + i; CUEN_X[key] = cuenK++; cuenNum(CUEN_X[key], sp.dmg, (sp.kn || 6) * 6, { heavy: !!(sp.launch || sp.up || sp.big) }); if (sp.low) KICKS.cu4.push(CUEN_X[key]); });
+  return true;
+}
+function ryenTry(now, gap, ag, G, g) {      // which of his other moves starts now (true when one did)
+  const d = dummy, S = d.sp = d.sp || {}, gi = vs.gi, ok = (k, c0) => now >= (S[k] === undefined ? d.born + (c0 || 0) : S[k]);
+  if (d.rgbMode === undefined) { d.rgbMode = false; d.rgbAt = d.born + 7000 + Math.random() * 4000; d.rgbUntil = 0; }
+  if (d.rgbMode && now >= d.rgbUntil) { d.rgbMode = false; d.rgbAt = now + 6000 + Math.random() * 4000; snd('ceoff'); }
+  else if (!d.rgbMode && gi >= 3 && now >= d.rgbAt && Math.random() < 0.6) { d.rgbMode = true; d.rgbUntil = now + 9000 + Math.random() * 3000; snd('ceon'); flash(now, 140, 0.25); puff(d.x, 4); say('GRANITE!', d.x, '#17e3ff', 8, now); }
+  const c = [];      // (the moves that can start now: [wait key, wait ms, type, blow])
+  if (d.rgbMode) {
+    const low = stance === 'crouch' || stance === 'down', air = (gojoLift || 0) > 6;
+    if (ag >= 50 && ag <= 330) { if (air) { if (ok('b15')) c.push(['b15', 1400, 'rgb', 15]); } else if (low) { if (ok('b14')) c.push(['b14', 1400, 'rgb', 14]); } else { if (ok('b12')) c.push(['b12', 1200, 'rgb', 12]); if (ok('b13')) c.push(['b13', 1300, 'rgb', 13]); } }
+    if (ag >= 60 && ag <= 330 && ok('b16', 1500)) c.push(['b16', 3500, 'rgb', 16]);
+    if (ag >= 60 && ag <= 330 && ok('b17', 2500)) c.push(['b17', 5000, 'rgb', 17]);
+    if (gi >= 4 && ag >= 60 && ag <= 330 && ok('b18', 4000)) c.push(['b18', 8000, 'rgb', 18]);
+  } else {
+    if (gi >= 1 && ag <= 44 && ok('dsl', 2500)) c.push(['dsl', 6000, 'cu', 5]);
+    if (gi >= 1 && ag >= 60 && ag <= 170 && ok('dive', 3000)) c.push(['dive', 7000, 'cu', 9]);
+  }
+  if (!c.length || Math.random() > (d.rgbMode ? 0.8 : 0.35)) return false;
+  const [k, cd, type, blow] = c[(Math.random() * c.length) | 0]; S[k] = now + cd;
+  if (type === 'cu' && blow === 9) { const st = g.set[9], A = [0, 3, 7, 24, 30, 34, 34, 34, 31, 18, 8, 2, 0, 0, 0]; st.m = Math.max(0, Math.min(150, ag - 14)); g.al[9] = A; }      // (the dive: how far to fly is the way to just short of you; his height goes up over you and down to the floor)
+  if (type === 'rgb' && blow === 18) g.al[18] = [0, 3, 20, 24, 26, 26, 25, 24, 23, 22, 21, 16, 12, 4, 0];      // (the triple blast: he hangs a little in the air for the three beams)
+  cuenStart(blow, now, type); return true;
+}
+function ryenAct(now, dt, gap, ag, toward, G, g, a, t) {      // a beam move: the pictures of the blow at the speed of the blow, each beam leaves on its picture
+  const d = dummy; if (a.init === undefined) { a.init = 1; a.side = d.x - wx >= 0 ? 1 : -1; a.ms = 1000 / (g.set[a.k].v * G.spd); snd('concgather'); }
+  if (vs.ph !== 'fight') { cuenEnd(now); return; }
+  const n = g.atk[a.k].length, fi = Math.min(n, Math.floor(t / a.ms) + 1), specs = RY_GBS[a.k]; a.fired = a.fired || [];
+  specs.forEach((sp, i) => { if (!a.fired[i] && fi >= sp.f) { a.fired[i] = 1; ryenBeam(now, a, sp, i, g); } });
+  if (t >= n * a.ms) cuenEnd(now);
+}
+function ryenBeam(now, a, sp, i, g) {      // one beam leaves the hair: it is hit at once, and kept to be drawn (d.rb)
+  const d = dummy, row = RY_MV[a.k].r, T = RY_GB[row] && RY_GB[row][sp.f - 1]; if (!T) return;
+  const dir = wx - d.x >= 0 ? 1 : -1, lift = (g.al && g.al[a.k] ? g.al[a.k][Math.min(14, sp.f - 1)] : 0) || 0, ox = d.x + dir * (T[0] - 32), oh = 61 + lift - T[1];
+  let ang = sp.ang || 0; if (sp.aim) ang = Math.max(sp.aim[0], Math.min(sp.aim[1], Math.atan2(oh - (30 + (gojoLift || 0)), Math.max(14, Math.abs(wx - ox))) * 180 / Math.PI));
+  const b = { born: now, dur: sp.dur || 380, th: sp.th, gray: sp.gray || 0, ang, ox, oh, dir, big: !!sp.big, hit: false };
+  const dx = Math.abs(wx - ox), front = (wx - ox) * dir > -4, hb = oh - dx * Math.tan(ang * Math.PI / 180), cr = stance === 'crouch' || stance === 'down', ph = cr ? 14 : 30 + (gojoLift || 0), hh = cr ? 14 : 30;
+  if (front && dx <= 330 && (Math.abs(hb - ph) <= hh + sp.th / 2 + 2 || sp.low && cr)) {
+    if (gbenHit('rg' + a.k + '_' + i, now, { launch: sp.launch || (sp.up ? 18 : 0), stun: sp.st || 0 })) { b.hit = true; b.ix = wx; b.ih = hb; hitStop(sp.hs || 0); shakeAmp = Math.max(shakeAmp, sp.sh || 2); shakeUntil = Math.max(shakeUntil, now + 170); spark(wx, gy - Math.round(hb), sp.big ? 16 : 9, ['#ffffff', '#9ff3ff', '#17e3ff'], !!sp.big, -dir); }
+  }
+  snd('redfire'); if (sp.big) { snd('concboom'); flash(now, 120, 0.3); }
+  (d.rb = d.rb || []).push(b);
+}
+function ryenLook(a, t, g, now) {      // the picture (and the height) of the beam move by the time
+  const n = g.atk[a.k].length, ms = a.ms || 1000 / (g.set[a.k].v * GRADES[vs.gi].spd), fi = Math.min(n - 1, Math.floor(t / ms)), al = g.al && g.al[a.k];
+  return { src: g.atk[a.k][fi], lift: a.k === 18 && al ? al[Math.min(al.length - 1, fi)] : 0 };
+}
+function ryenWorld(now, dt, d, g, cx) {      // after he is drawn: the beams, turned over (the enemy faces left); the glow of the mode on his hair
+  if (d.rb) {
+    d.rb = d.rb.filter(b => now - b.born < b.dur);
+    for (const b of d.rb) {
+      const u = (now - b.born) / b.dur, tf = u < 0.1 ? 0.35 + 0.65 * (u / 0.1) : u < 0.5 ? 1 : Math.max(0, 1 - Math.pow((u - 0.5) / 0.5, 1.4)), fl = (Math.floor(now / 35) % 3) - 1, th = Math.max(1, Math.round(b.th * tf + (u < 0.5 ? fl * 0.5 : 0)));
+      const sx = Math.round(cx + b.ox - wx), sy = Math.round(gy - b.oh), co = ryCol(b.gray), sl = Math.tan(b.ang * Math.PI / 180), n = VW + 8, dir = b.dir;
+      ctx.globalAlpha = u > 0.75 ? Math.max(0, (1 - u) / 0.25) : 1;
+      for (const [tt, c] of [[th + 2, co.o], [th, co.m], [Math.max(1, Math.round(th * 0.45)), co.c]]) {      // (three layers: the outline, the beam, the white middle; the columns that share a row are drawn in one piece)
+        ctx.fillStyle = c; let ry = null, r0 = 0;
+        for (let i = 0; i <= n; i++) { const yy = i === n ? null : Math.round(sy + i * sl - tt / 2); if (yy !== ry) { if (ry !== null) { const L = i - r0; ctx.fillRect(dir > 0 ? sx + r0 : sx - r0 - L + 1, ry, L, tt); } ry = yy; r0 = i; } }
+      }
+      if (u < 0.28) { const R = Math.round((b.big ? 7 : 5) * (1 - u / 0.28)) + 1; ctx.fillStyle = co.m; for (let dy = -R; dy <= R; dy++) { const w = Math.round(Math.sqrt(R * R - dy * dy)); ctx.fillRect(sx - w, sy + dy, 2 * w + 1, 1); } ctx.fillStyle = co.c; const r2 = Math.max(1, R - 2); for (let dy = -r2; dy <= r2; dy++) { const w = Math.round(Math.sqrt(r2 * r2 - dy * dy)); ctx.fillRect(sx - w, sy + dy, 2 * w + 1, 1); } }
+      if (b.hit && u < 0.4) { const ix = Math.round(cx + b.ix - wx), iy = Math.round(gy - b.ih), R = Math.round((b.big ? 9 : 6) * Math.min(1, u / 0.12) * (1 - u / 0.4)) + 1; ctx.strokeStyle = co.m; ctx.lineWidth = 1; ctx.strokeRect(ix - R + 0.5, iy - R + 0.5, 2 * R, 2 * R); ctx.fillStyle = co.c; ctx.fillRect(ix - 1, iy - 1, 3, 3); }
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (d.rgbMode && vs.ph === 'fight' && d.ko < 0 && Math.random() < 0.35) { const sx = cx + Math.round(d.x - wx), face = wx - d.x >= 0 ? 1 : -1; ctx.fillStyle = Math.random() < 0.4 ? '#ffffff' : '#17e3ff'; ctx.fillRect(sx + face * 6 + Math.round(Math.random() * 6 - 3), gy - 62 - Math.round(Math.random() * 8), 1, 1); }      // (the sparks of the mode over his hair)
+}
+// ================================================================ v1.321 SUKUNA'S OTHER MOVES AS THE ENEMY (this file is spliced into the page right after Ryu's other moves; cuenSpecialTry, cuenSpecialAct, cuenActLook and cuenWorld of the shared enemy brain call it)
+// The user: "Add everything that the enemies are missing that the user can do". The enemy Sukuna had his M1 (R.JAB, L.JAB, FACE KICK), the flying slashes from afar, the AIR CUT, the flame ARROW and the MALEVOLENT SHRINE. Here is the rest of what you can do when you play him, with his own pictures (CU_GAME[3].atk: the move's row of 15, g.al: how high he is in each) and his own timings (SU_BLUE, SU_LEG, SU_DIS, SU_DASH, SU_CL, SU_FL), as the ENEMY's moves; the numbers are in health, not in percent of a full bar:
+//   CUT STORM (grade 3 and up: eight invisible slashes cut you wherever you stand in front of him, 2 each and a flinch, and you bleed), LEG CUT (low: 8, you are dropped to your knees for 0.8 s and bleed), DISMANTLE (grade 4 and up: he dashes back in the air and points, three cuts nothing can block: 5, 5, 8, and a long bleed; the game's clock is not stopped), DASH SLASH (grade 3 and up: he is behind you in 0.2 s, stands there a moment and the cut lands on your back for 20, nothing blocks it, and you bleed) and FUGA (grade 5, once in each round, after 20 s: the cast of the flame arrow, a big arrow of fire flies along the floor: 60 and an 8 s burn, nothing blocks it, a jump over it saves you).
+//   CLEAVE MODE (grade 3 and up, 9 - 12 s at a time, now and then): his M1 is the two HOOKS and the ELBOW (the pictures of his cleave mode), and he has the LIFT CLEAVE (a hand closes on your head and he cuts through it: 15), the DIVE CLEAVE (he plunges at you from above: 15 and you are knocked down) and the DASH CLEAVE (a fast step at you, then the cut: 15, a hop and a long knock-back).
+// Every blow reaches you through gbenHit (gojoHit: your guard, crouch, jump, dash and the grade's damage work on it, except what is marked as unblockable).
+let suenOk = false;
+function suenReg() {      // the numbers of the blows (cuenNum: damage, knock-back on you, { nb: nothing blocks it, heavy: the big fall }); a number in KICKS.cu3 hits a crouching you
+  if (suenOk) return true; if (!CU_GAME[3] || !CU_GAME[3].atk) return false; suenOk = true;
+  const X = (key, dm, kn, ex, low) => { CUEN_X[key] = cuenK++; cuenNum(CUEN_X[key], dm, kn, ex); if (low) KICKS.cu3.push(CUEN_X[key]); };
+  X('sucut', 2, 6, { nb: true }); X('sulegc', 8, 20, { nb: true }, true); X('sudisa', 5, 6, { nb: true }, true); X('sudisb', 8, 40, { nb: true, heavy: true }, true); X('sudashc', 20, 100, { nb: true, heavy: true }, true);
+  X('sulift', 15, 20, { nb: true }, true); X('sudivec', 15, 20, { nb: true, heavy: true }, true); X('sucdashc', 15, 140, { nb: true, heavy: true }); X('sufuga', 60, 120, { nb: true, heavy: true });
+  return true;
+}
+function suenTry(now, gap, ag, G, g) {      // which of his other moves starts now (true when one did)
+  const d = dummy, S = d.sp = d.sp || {}, gi = vs.gi, ok = (k, c0) => now >= (S[k] === undefined ? d.born + (c0 || 0) : S[k]);
+  if (d.suClAt === undefined) { d.suCl = false; d.suClAt = d.born + 8000 + Math.random() * 4000; d.suClUntil = 0; d.suFuga = false; }
+  if (d.suCl && now >= d.suClUntil) { d.suCl = false; d.suClAt = now + 6000 + Math.random() * 4000; snd('ceoff'); }
+  else if (!d.suCl && gi >= 3 && now >= d.suClAt && Math.random() < 0.6) { d.suCl = true; d.suClUntil = now + 9000 + Math.random() * 3000; snd('ceon'); flash(now, 120, 0.2); puff(d.x, 4); say('CLEAVE!', d.x, '#ffe9a0', 8, now); }
+  CUEN[3].chain = d.suCl ? [14, 15, 16] : [0, 1, 2];      // (in the cleave mode his M1 is the two hooks and the elbow)
+  const c = [];      // (the moves that can start now: [wait key, wait ms, type, blow])
+  if (d.suCl) {
+    if (ag <= 46 && ok('lift', 1500)) c.push(['lift', 5000, 'sulift', 19]);
+    if (ag >= 60 && ag <= 150 && ok('dive', 2000)) c.push(['dive', 6000, 'sudive', 20]);
+    if (ag >= 50 && ag <= 120 && ok('cdash', 2000)) c.push(['cdash', 5000, 'sucdash', 21]);
+  } else {
+    if (gi >= 4 && !d.suFuga && now - d.born > 20000 && ag <= 330 && Math.random() < 0.25 && !dom && !fd && !ult) { d.suFuga = true; cuenStart(22, now, 'sufuga'); return true; }
+    if (gi >= 3 && ag <= 300 && ok('storm', 3000)) c.push(['storm', 9000, 'sustorm', 10]);
+    if (gi >= 1 && ag <= 330 && ok('leg', 2500)) c.push(['leg', 6000, 'suleg', 11]);
+    if (gi >= 4 && ag <= 300 && ok('dis', 5000)) c.push(['dis', 14000, 'sudis', 12]);
+    if (gi >= 3 && ag >= 40 && ag <= 100 && ok('dash', 3000)) c.push(['dash', 8000, 'sudash', 13]);
+  }
+  if (!c.length || Math.random() > 0.35) return false;
+  const [k, cd, type, blow] = c[(Math.random() * c.length) | 0]; S[k] = now + cd; cuenStart(blow, now, type); return true;
+}
+const suenBleed = (now, ms) => { if (typeof dotStart === 'function' && dotStart('p', 'bleed', { until: now + ms, next: now + 100 }, now)) say('BLEEDING', wx, '#ff3a4a', 8, now + 90); };
+const suenCutFx = (now, n, big) => { spark(wx, gy - 20 - Math.random() * 30, big ? 12 : 4, ['#ffffff', '#ff2a3a', '#ffb0b8'], !!big, 1); snd('sukcut', n % 3); if (big) { shakeAmp = 4; shakeUntil = now + 220; hitStop(80); snd('smack', 3); } };
+function suenAct(now, dt, gap, ag, toward, G, g, a, t) {      // what he does, every frame of the move
+  const d = dummy, ty = a.type; if (a.init === undefined) { a.init = 1; a.x0 = d.x; a.side = d.x - wx >= 0 ? 1 : -1; a.spd = G.spd; }
+  if (vs.ph !== 'fight') { cuenEnd(now); return; }
+  const side = a.side, front = gap * side > -4, ease3 = u => 1 - Math.pow(1 - u, 3);
+  if (ty === 'sustorm') {
+    const ms = 1000 / (24 * a.spd); a.n = a.n | 0;
+    while (a.n < 8 && t >= (6 + a.n) * ms) { const i = a.n++; if (front && ag <= 330 && gbenHit('sucut', now, { stun: 0.25 })) { suenCutFx(now, i, false); if (i === 0 || i === 7) suenBleed(now, 1200); } }
+    if (t >= 15 * ms + 120) cuenEnd(now);
+  } else if (ty === 'suleg') {
+    const ms = 1000 / (45 * a.spd);
+    if (!a.hit && t >= 6 * ms) { a.hit = 1; if (front && ag <= 330 && gbenHit('sulegc', now, { stun: 0.8 })) { suenCutFx(now, 1, false); suenBleed(now, 1000); say('LEGS CUT', wx, '#ff3a4a', 8, now + 90); } }
+    if (t >= 15 * ms + 100) cuenEnd(now);
+  } else if (ty === 'sudis') {
+    const T0 = 250 + 150 + 120;      // (the dash back, the point, the hold: then the three cuts, 110 ms apart)
+    if (t < 250) d.x = a.x0 + side * 40 * ease3(t / 250);
+    a.n = a.n | 0; while (a.n < 3 && t >= T0 + a.n * 110) { const i = a.n++; if (ag <= 330 && gbenHit(i === 2 ? 'sudisb' : 'sudisa', now, { stun: 0.2 })) { suenCutFx(now, i, i === 2); if (i === 0) suenBleed(now, 2000); } }
+    if (t >= T0 + 2 * 110 + 140 + 200) cuenEnd(now);
+  } else if (ty === 'sudash') {
+    const D1 = 210, CUT = 520;
+    if (t < D1) d.x = a.x0 + (wx - side * 26 - a.x0) * ease3(t / D1);
+    else d.x = wx - side * 26;
+    if (!a.hit && t >= CUT) { a.hit = 1; if (gbenHit('sudashc', now, { stun: 0.6 })) { suenCutFx(now, 2, true); suenBleed(now, 1500); } }
+    if (t >= 900) cuenEnd(now);
+  } else if (ty === 'sulift') {
+    const T = SU_CL.lift.T, f = suPicAt(T, t);
+    if (t < T[5]) d.x = a.x0 - side * Math.max(0, Math.min(SU_CL.lift.step, ag - SU_CL.lift.stop)) * (1 - Math.pow(1 - Math.min(1, t / T[5]), 2));
+    if (!a.cut && f >= 9) { a.cut = 1; if (ag <= SU_CL.lift.reach + 14 && front && gbenHit('sulift', now, { stun: 0.7 })) suenCutFx(now, 0, true); else snd('swing', 3); }
+    if (t >= SU_CL.lift.end) cuenEnd(now);
+  } else if (ty === 'sudive') {
+    const D = SU_CL.dive;
+    if (a.ph === undefined) { a.ph = 'dive'; a.dx = Math.max(0, ag - D.stop); snd('dash', 1); }
+    if (a.ph === 'dive') { const k = Math.min(1, t / D.ms); d.x = a.x0 - side * a.dx * k; if (k >= 1) { a.ph = 'grab'; a.t1 = now; puff(d.x, 6); snd('land', 1.4); shakeAmp = 2; shakeUntil = now + 90; } }
+    else { const t1 = now - a.t1, i = suPicAt(D.T, t1); if (!a.cut && i >= 4) { a.cut = 1; if (ag <= D.stop + 40 && front && gbenHit('sudivec', now, { stun: 0.7 })) { suenCutFx(now, 2, true); puff(wx, 8); snd('land', 1.8); } } if (t1 >= D.end) cuenEnd(now); }
+  } else if (ty === 'sucdash') {
+    const D = SU_CL.dash;
+    if (a.ph === undefined) { a.ph = 'dash'; a.dx = Math.max(0, ag - D.stop); snd('dash', 1); }
+    if (a.ph === 'dash') { const k = Math.min(1, t / D.ms); d.x = a.x0 - side * a.dx * ease3(k); if (k >= 1) { a.ph = 'cut'; a.t1 = now; snd('swing', 3); if (ag <= D.stop + 30 && front && gbenHit('sucdashc', now, { launch: D.launch, stun: 0.6 })) suenCutFx(now, 2, true); } }
+    else if (now - a.t1 >= D.end) cuenEnd(now);
+  } else if (ty === 'sufuga') {
+    if (a.k0 === undefined) { a.k0 = 1; say('FUGA!', d.x, '#ffb040', 10, now); snd('slowin'); }
+    const FIRE = SU_FL.T[13];
+    if (t < FIRE) { shakeUntil = Math.max(shakeUntil, now + 70); shakeAmp = Math.max(shakeAmp, 1 + 2 * t / FIRE); if (Math.random() < 0.3) puff(d.x + Math.random() * 16 - 8, 1); }
+    if (!a.fired && t >= FIRE) { a.fired = 1; flash(now, 160, 0.3); snd('swing', 3); snd('concboom'); (d.cf = d.cf || []).push({ x: d.x, dir: -side, born: now, hit: false }); }
+    if (t >= SU_FL.end + 200) cuenEnd(now);
+  } else cuenEnd(now);
+}
+function suenLook(a, t, g, now) {      // the picture (and the height) of the move by the time: his own pictures
+  const ty = a.type, A = k => g.atk[k], al = k => g.al && g.al[k], fr = (k, f) => ({ src: A(k)[Math.max(0, Math.min(14, f))], lift: (al(k) || [])[Math.max(0, Math.min(14, f))] || 0 }), sp = (a.spd || GRADES[vs.gi].spd);
+  if (ty === 'sustorm') return fr(10, Math.floor(t * 24 * sp / 1000));
+  if (ty === 'suleg') return fr(11, Math.floor(t * 45 * sp / 1000));
+  if (ty === 'sudis') return fr(12, Math.floor(t / 880 * 15));
+  if (ty === 'sudash') return fr(13, Math.floor(t / 900 * 15));
+  if (ty === 'sulift') return { src: A(19)[suPicAt(SU_CL.lift.T, t)] };
+  if (ty === 'sudive') { const D = SU_CL.dive; if (a.ph !== 'grab') return { src: A(20)[Math.min(8, Math.floor(Math.min(1, t / D.ms) * 9))] }; return { src: A(17)[Math.min(14, 3 + suPicAt(D.T, now - a.t1))] }; }
+  if (ty === 'sucdash') { const D = SU_CL.dash; if (a.ph !== 'cut') return { src: A(3)[t < D.ms / 2 ? 8 : 9] }; return { src: A(3)[Math.min(12, 10 + Math.floor((now - a.t1) / 120))] }; }
+  if (ty === 'sufuga') return { src: A(22)[suPicAt(SU_FL.T, t)] };
+  return { src: g.frames[0] };
+}
+function suenWorld(now, dt, d, g, cx) {      // after he is drawn: the arrow of FUGA, a big one of fire flying along the floor; the red of the cast
+  const a = d.fa; if (a && a.type === 'sufuga' && vs.ph === 'fight') { const t = now - a.at, k = Math.min(1, t / 1500); ctx.fillStyle = 'rgba(40,0,6,' + (0.3 * k).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  if (!d.cf) return; const on = vs.ph === 'fight' && d.ko < 0;
+  for (const f of d.cf) {
+    if (!on) { f.done = 1; continue; } f.x += f.dir * 520 * dt; const sx = cx + Math.round(f.x - wx), y = gy - 36;
+    ctx.fillStyle = 'rgba(255,150,34,0.35)'; ctx.fillRect(sx - f.dir * 70 - 12, y - 10, 70, 20); ctx.fillStyle = '#ff9622'; ctx.fillRect(sx - 14, y - 8, 28, 16); ctx.fillStyle = '#fff0c0'; ctx.fillRect(sx - 8, y - 4, 16, 8);
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#ff7408' : '#ffd27a'; ctx.fillRect(sx - f.dir * (18 + i * 11), y - 6 + (((now / 60 + i) | 0) % 5) * 2, 9, 3); }
+    if (!f.hit && f.dir * (wx - f.x) < 12) { f.hit = true; f.done = 1; if ((gojoLift || 0) <= 16) { if (gbenHit('sufuga', now, { stun: 1 })) { spark(wx, gy - 34, 26, SU_FL.cols, true, -f.dir); flash(now, 120, 0.3); if (dotStart('p', 'fburn', { until: now + SU_FL.burn.ms, next: now + SU_FL.burn.gap }, now)) say('BURNING', wx, '#ff9a3a', 8, now + 120); } } }
+    else if (Math.abs(f.x - wx) > 460) f.done = 1;
+  }
+  d.cf = d.cf.filter(f => !f.done);
 }
 // ================================================================ v1.309 BLOCK ON THE MOVE, BLOCK CROUCHED (this file is spliced into the page by the build)
 // The user: "Add walking amimations to all blocks so when I move and add crouch animations when I block in any character" (asked: reuse each block picture, moved by code; half speed; every fighter that can block).
@@ -25195,6 +25515,8 @@ function cuenReg() {
   if (!cuenOk && !cuenReg34()) return false;
   if (vs && vs.foe === 'cu8') return flenReg();      // (v1.294 Flash as the enemy)
   if (vs && vs.foe === 'cu7') return gbenReg();      // (v1.319 Gambit as the enemy)
+  if (vs && vs.foe === 'cu4') return ryenReg();      // (v1.321 Ryu's other moves)
+  if (vs && vs.foe === 'cu3') return suenReg();      // (v1.321 Sukuna's other moves)
   return !(vs && vs.foe === 'cu5') || cuenIrOk || cuenRegIr();
 }
 function cuenReg34() {
@@ -25310,10 +25632,12 @@ function cuenSpecialTry(now, gap, ag, G, g, n) {
   const d = dummy; if (now < (d.spNext || 0) || gap < -4 || vs.ph !== 'fight' || now - d.born < 1500) return false; d.spNext = now + 350 + Math.random() * 450; const pm = aiPm(), r = pm === 'hunter' || pm === 'gambler' ? 0 : Math.random(), gi = vs.gi, S = CUEN_SP[n]; d.sp = d.sp || {};      // (v1.278 HUNTER and GAMBLER: r = 0, so the move is used the moment it is ready and in reach; HUNTER never uses the shrine)
   const ok = k => !(pm === 'hunter' && k === 'dom') && gi >= S[k][1] && now >= (d.sp[k] === undefined ? d.born + (k === 'dom' || k === 'beam' || k === 'uni' ? 15000 : 0) : d.sp[k]);
   if (n === 3) {
+    if (suenTry(now, gap, ag, G, g)) return true;      // (v1.321 his other moves, tools/suk_en2.js)
     if (ok('dom') && ag <= 200 && r < 0.25 && !dom && !fd && !ult) { d.sp.dom = now + S.dom[0]; cuenStart(0, now, 'dom'); return true; }
     if (ok('arrow') && ag >= 80 && ag <= 280 && r < 0.2) { d.sp.arrow = now + S.arrow[0]; cuenStart(22, now, 'arrow'); return true; }
     if (ok('aircut') && ag >= 30 && ag <= 220 && r < 0.4) { d.sp.aircut = now + S.aircut[0]; cuenStart(9, now, 'aircut'); return true; }
   } else if (n === 4) {
+    if (ryenTry(now, gap, ag, G, g)) return true;      // (v1.321 his other moves: DOWNSLAM, DIVE PUNCH, the GRANITE BLAST mode, tools/ryu_en2.js)
     if (ok('beam') && ag <= 300 && r < 0.2 && !dom && !fd && !ult) { d.sp.beam = now + S.beam[0]; cuenStart(16, now, 'beam'); return true; }
     if (ok('blast') && ag >= 90 && ag <= 320 && r < 0.3) { d.sp.blast = now + S.blast[0]; cuenStart(12, now, 'blast'); return true; }
   } else if (n === 8) {
@@ -25330,8 +25654,10 @@ function cuenActLook(now, g) {
   const a = dummy.fa, t = now - a.at;
   if (a.type === 'cu') { const m = cuenMove(g, a.k), ap = Math.min(0.999, t / (m.fr.length * m.ms)), fi = Math.min(m.fr.length - 1, Math.floor(ap * m.fr.length)), al = g.al && g.al[a.k] ? g.al[a.k] : g.ir && IR_BLOWS[a.k] ? IR_BLOWS[a.k].lift : null; return { src: m.fr[fi], lift: al ? al[Math.min(al.length - 1, Math.floor(ap * al.length))] : 0 }; }      // (v1.208 Iron Man's uppercut rises: his lifts are in IR_BLOWS)
   if (a.type === 'uni') return { src: cuenUniPic(g, t) };
-  if (a.type === 'flblitz' || a.type === 'flslide') return flenLook(a, t, g, now);
+  if (a.type.slice(0, 2) === 'fl') return flenLook(a, t, g, now);
   if (a.type.slice(0, 2) === 'gb') return gbenLook(a, t, g, now);      // (v1.319 Gambit)
+  if (a.type === 'rgb') return ryenLook(a, t, g, now);      // (v1.321 Ryu's beams)
+  if (a.type.slice(0, 2) === 'su') return suenLook(a, t, g, now);      // (v1.321 Sukuna's other moves)
   if (CUIR[a.type]) return CUIR[a.type].look(a, t, g, now);
   const fr = g.atk[a.k], N = fr.length;
   if (a.type === 'arrow') return { src: fr[suPicAt(SU_FL.T, Math.min(t, SU_FL.end - 1))] };
@@ -25341,8 +25667,10 @@ function cuenActLook(now, g) {
 }
 function cuenSpecialAct(now, dt, gap, ag, toward, G, g, n, a) {
   const d = dummy, t = now - a.at;
-  if (a.type === 'flblitz' || a.type === 'flslide') { flenAct(now, dt, gap, ag, toward, G, g, a, t); return; }
+  if (a.type.slice(0, 2) === 'fl') { flenAct(now, dt, gap, ag, toward, G, g, a, t); return; }
   if (a.type.slice(0, 2) === 'gb') { gbenAct(now, dt, gap, ag, toward, G, g, a, t); return; }      // (v1.319 Gambit)
+  if (a.type === 'rgb') { ryenAct(now, dt, gap, ag, toward, G, g, a, t); return; }      // (v1.321 Ryu's beams)
+  if (a.type.slice(0, 2) === 'su') { suenAct(now, dt, gap, ag, toward, G, g, a, t); return; }      // (v1.321 Sukuna's other moves)
   if (CUIR[a.type]) { CUIR[a.type].act(a, t, now, dt, gap, ag, toward, G, g); return; }      // (v1.211 Iron Man's other moves, tools/cuenir.js)
   if (a.type === 'aircut') {
     a.ms = 1000 / (30 * G.spd) * g.atk[9].length; if (!a.hit && t >= a.ms * SU_BLUE.cut.hit / g.atk[9].length) { a.hit = true; snd('swing', 9); const h = hurtAt; if (ag <= 230) gojoHit(CUEN_X.aircut, now); if (hurtAt !== h) { dotStart('p', 'bleed', { until: now + 2000, next: now + 100 }, now); spark(wx, gy - 30, 10, ['#ffffff', '#ff2a3a', '#ffb0b8'], false, -toward); } }
@@ -25415,6 +25743,8 @@ function cuenWorld(now, dt) {
   if (a && CUIR[a.type] && CUIR[a.type].draw) CUIR[a.type].draw(a, now, d, cx, g); cuirWorld(now, d, cx);      // (v1.211 the light and the beams of his other moves, and the cracks of the ground punch)
   if (a && a.type === 'beam') { const t = now - a.at; if (t < 1500) { ctx.fillStyle = 'rgba(0,0,0,' + (0.35 * Math.min(1, t / 700)).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); } else if (t < 2800) { const sx = cx + Math.round(d.x - wx), th = 22 + Math.round(Math.sin(now / 35) * 3); ctx.fillStyle = 'rgba(120,180,255,0.5)'; ctx.fillRect(0, gy - 31 - th / 2 - 3, sx - 8, th + 6); ctx.fillStyle = '#cfe6ff'; ctx.fillRect(0, gy - 31 - th / 2, sx - 8, th); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, gy - 31 - 4, sx - 8, 8); } }
   if (vs.foe === 'cu7') gbenWorld(now, dt, d, g, cx);      // (v1.319 Gambit's cards, wave, rod, sun and bursts)
+  if (vs.foe === 'cu4') ryenWorld(now, dt, d, g, cx);      // (v1.321 Ryu's beams)
+  if (vs.foe === 'cu3') suenWorld(now, dt, d, g, cx);      // (v1.321 Sukuna's FUGA arrow)
   if (vs.fburn) { const b = vs.fburn; if (vs.ph !== 'fight') vs.fburn = null; else { while (vs.fburn && b.next <= now && b.next <= b.until) { vsHurt(SU_FL.burn.dmg, b.next); b.next += SU_FL.burn.gap; } if (now >= b.until) vs.fburn = null; } }
   freBleed(now);
 }
@@ -29947,6 +30277,16 @@ function socFigPrev(g, k, x, ring) {      // a standing Gojo in the shirt k for 
 $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
+ {
+  "v": "1.321",
+  "t": "THE ENEMIES GET THEIR OTHER MOVES: FLASH, RYU AND SUKUNA",
+  "n": [
+   "ENEMY FLASH now has the rest of what you can do as Flash: the BICYCLE KICK, the AIR KICK (he jumps, hangs, dives boots first), the AIR FLURRY (eight bursts of punches in your face), his ULTIMATE (grade 3 and up, once a round: six blows from the front and the back that nothing blocks, 60 in all) and the LAST RESORT mode (at 15% health, 8 s: the BARRAGE, the TORNADO, the BACK BLITZ and the SLAM).",
+   "ENEMY RYU now has the DOWNSLAM, the DIVE PUNCH and the GRANITE BLAST mode (grade 4 and up, 9 - 12 s at a time): BLAST 1 and 2, the LOW BLAST at a crouching you, the AIR BLAST at a jumping you, the GRANITE BLAST, the DOUBLE BLAST and (grade 5) the TRIPLE BLAST, with the beams of his hair.",
+   "ENEMY SUKUNA now has the CUT STORM, the LEG CUT, DISMANTLE, the DASH SLASH, FUGA (grade 5, once a round: a big arrow of fire along the floor, jump over it) and the CLEAVE mode with its LIFT CLEAVE, DIVE CLEAVE and DASH CLEAVE.",
+   "Still to come for the enemies: the fatalities of Flash and Gambit on you, jumping, crouching and dashing, and the moves of the Gojo, Yuji, Verity, Cat and Freddy enemies."
+  ]
+ },
  {
   "v": "1.320",
   "t": "EVERY MOVE IS IN THE SHOP: JUMP, CROUCH MOVES, FLASH AND GAMBIT VARIANTS",
