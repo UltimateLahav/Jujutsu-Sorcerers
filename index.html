@@ -285,7 +285,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.323</small>
+    <small id="ver">V1.324</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -3501,6 +3501,8 @@ function hitFoe(k, now) {                     // called on the impact frame: a h
   if (isD2(k)) { dummyDiv2(now); return; }      // (DIVERGENT FIST's second impact, normal or RUSH, has its own rules: see above)
   const who = vs ? vs.me : 'gojo', hv = !!heavyAt && atkAt === heavyAt;      // (whose swing this is: the hit numbers are shared, see KICKS; hv: it is the HEAVY swing)
   if (dummy.vact && dummy.vact.type === 'crouch' && !isKick(who, k) && k !== 6 && k !== 7 && k !== 46) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // folded up he is below every swing except kicks and the crouching punches
+  if (eCrouching(dummy, now) && !isKick(who, k) && k !== 6 && k !== 7 && k !== 46) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // (v1.324 he ducked it)
+  if (eHigh(dummy, now) && (isKick(who, k) || k === 6 || k === 7)) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // (v1.324 he jumped it)
   if (now < (dummy.down || 0) && !isKick(who, k)) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // knocked to the floor (by a DOWNSLAM or a SWEEP): only a kick reaches him there
   if (dummy.cact && dummy.cact.flat) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // the Cat smashed flat is two pixels thin: every swing passes over him
   if (now < (dummy.dodgeUntil || 0)) { say('MISS', dummy.x, '#9fd8ff', 8, now); return; }      // the smart enemy stepped back out of the swing
@@ -3612,6 +3614,7 @@ function drawBar(bx, by) {                    // (in a match the big bars at the
 }
 function drawDummy(now, dt) {
   pendingGiants.length = 0; pendingEnemy = null; if (!dummy || dummy.gone) return; if (dummy.net) { drawRemote(now, dt); return; } if (dummy.curse) { drawCurse(dummy, now, dt); return; }
+  if (dummy.sx) eSpDraw(now);      // (v1.324 the orbs and beams of the enemy's moves)
   if (dummy.ko >= 0 && now - dummy.ko > 2300 && !vs) spawnDummy(now, dummy.mode);            // knocked out: a fresh one steps in after a moment
   airStepDummy(now);      // (an enemy in the air: his height and the frame of his reaction)
   if (dummy.mode === 'fighter' && !dom && !(dummy.vform && dummy.vform !== 'verity')) { if (vs) updateFighterVs(now, dt); else updateFighter(now, dt); if (vs) goreFoe(now); }      // (as the smiley ball he does nothing)
@@ -3651,6 +3654,8 @@ function drawDummy(now, dt) {
   if (vs && vs.foe === 'cat') { const L = catLook(now, reacting, hitT, kt); src = L.src; info = L.info; lift = L.lift; ox = L.ox; oy = L.oy; }      // the enemy is the Cartoon Cat
   if (freOn()) { const L = freFoeLook(now, reacting, hitT, kt); src = L.src; info = L.info; lift = L.lift; ox = L.ox; oy = L.oy; }      // the enemy is Freddy (tools/fred4.js)
   if (cuFoeOn() && cuFoeG()) { const L = cuenLook(now, reacting, hitT, kt); src = L.src; info = L.info; lift = L.lift; ox = L.ox; oy = L.oy; }      // the enemy is Sukuna or Ryu (tools/cuen.js)
+  if (dummy.sx && kt < 0 && !reacting) { const L = eSpLook(now); if (L && L.src) { src = hitT < 70 ? whiteOf(L.src) : L.src; info = L.info; lift = 0; ox = oy = 0; } }
+  if (dummy.mv && kt < 0 && !reacting) { const L = eMoveLook(now); if (L) { src = hitT < 70 ? whiteOf(L.src) : L.src; info = L.info; lift = L.lift; ox = oy = 0; } }      // (v1.324)
   if (vs && vs.foe === 'cat' && dummy.cact && dummy.cact.type === 'toon' && kt < 0) pendingGiants.push({ who: 'foe', sx, ff: dummy.cact.fi, dir: mirror ? -1 : 1, inv: !!vs.inv });      // (his CARTOON ATTACK: his giant is drawn after you, then he himself on top of it: see drawGiantNow)
   if (ult && ult.who === 'player' && ult.held && !ult.rel && kt < 0) { const o = ultVictimOff(now); lift += o.lift; ox += o.ox; if (o.flash) src = whiteOf(src); }      // (held up by the Cat's glove and kneed: lifted, shaking, flashing white)
   if (dummy.del && now - dummy.del > 1700) return;      // deleted: nothing of him is left
@@ -4372,6 +4377,8 @@ function updateFighterVs(now, dt) {            // the grade AI (see GRADES): rea
   if (now - d.rxAt < RX_DUR[d.rx]) { d.ai = 'hurt'; if (d.fa) freActEnd(now, true); return; }
   if (d.ai === 'hurt') { d.ai = 'think'; d.aiAt = now; d.chain = 0; d.held = null; }
   if (d.cact) return;      // (the Cat's own move runs: see catTick)
+  if (eSpBrain(now, dt, gap, ag, toward, G)) return;      // (v1.324 the other moves of Gojo, Yuji, Verity and the Cat, tools/enemy_special.js)
+  if (eMoveBrain(now, dt, gap, ag, toward, G)) return;      // (v1.324 jump, crouch and dash, tools/enemy_moves.js)
   if (atkAt >= 0 && vs.seenAtk !== atkAt) { vs.seenAtk = atkAt; vs.seenAt = now; vs.seenK = atkK; vs.hist.push(atkK); if (vs.hist.length > 8) vs.hist.shift(); vs.rolled = false; vs.defended = false; }       // Gojo started a swing
   if ((d.ai === 'block' || d.ai === 'dodge') && now >= d.until) { d.ai = 'think'; d.aiAt = now; }
   if (d.ai === 'dodge' || d.ai === 'block') return;      // (guard up / stepping back: nothing else until it is over)
@@ -4940,7 +4947,7 @@ const TQ = { range: 190, pierce: 40, shrine: 55, grab: 50, bleed: 4000, gap: 28,
 let tqStone = null;
 const tqBlood = (x, y, n, dir) => spark(x, y, n, ['#ff2a3a', '#c4121c', '#7a0f1e', '#ffb0a0'], true, dir);
 const tqOk = d => !!d && d.ko < 0 && !d.cap && !!vs && vs.ph === 'fight';      // (an enemy a technique can touch)
-const tqDuck = (d, now) => !!((d.vact && d.vact.type === 'crouch') || (d.cact && d.cact.flat)) || now < (d.dodgeUntil || 0);      // (crouching, flattened or dodging: the blood passes over him, the grab and the block miss)
+const tqDuck = (d, now) => !!((d.vact && d.vact.type === 'crouch') || (d.cact && d.cact.flat)) || eCrouching(d, now) || now < (d.dodgeUntil || 0);      // (crouching, flattened or dodging: the blood passes over him, the grab and the block miss)
 function techDmg(d, dmg, now, knock, heavy) {      // a technique lands: the damage (it counts in the combo), the push, a flinch, the numbers, the sparks and the energy
   dmg = ceDmg(dmg); d.hp = Math.max(0, d.hp - dmg); d.hitAt = now; d.vx += knock;
   hits.n++; hits.dmg += dmg; hits.until = now + COMBO_WIN; hits.last = now; hits.bonus = 0; if (vs) vs.bestCmb = Math.max(vs.bestCmb | 0, hits.n);
@@ -7983,7 +7990,7 @@ function cuHit(dmg, now, o, ax, rc, lo) {      // an IMPACT (or a shot) of a cus
   o = o || {}; dmg = o.free ? 0 : Math.max(1, Math.round(dmg * cuS.dm / 100));      // (the DAMAGE stat; v1.109 o.free: a hit that takes no health, the slash of Sukuna's counter)
   if (!dummy || dummy.ko >= 0 || dummy.cap || now - dummy.born < 600 || vs.ph !== 'fight') return false;
   if (dummy.vform && dummy.vform !== 'verity') { say('IMMUNE', dummy.x, '#ffe9a0', 8, now); return false; }
-  if ((!o.low && dummy.vact && dummy.vact.type === 'crouch') || now < (dummy.down || 0) || (dummy.cact && dummy.cact.flat) || now < (dummy.dodgeUntil || 0)) { say('MISS', dummy.x, '#9fd8ff', 8, now); return false; }
+  if ((!o.low && (dummy.vact && dummy.vact.type === 'crouch' || eCrouching(dummy, now))) || (o.low && eHigh(dummy, now)) || now < (dummy.down || 0) || (dummy.cact && dummy.cact.flat) || now < (dummy.dodgeUntil || 0)) { say('MISS', dummy.x, '#9fd8ff', 8, now); return false; }
   const gap = dummy.x - (ax === undefined ? wx : ax); if (gap > (rc === undefined ? CU_REACH : rc) || gap < (lo === undefined ? -3 : lo)) return false;
   if (dummy.net) { netCuSend(dmg, o); return true; }      // (v1.219 Wi-Fi: the other phone decides what the blow does to him, see tools/wifi.js)
   const blk = dBlocks() && gap > 0 && now - dummy.rxAt >= RX_DUR[dummy.rx] && now >= (dummy.heHeld || 0);      // (v1.233 an enemy held in Heian Sukuna's GRAB cannot block the kick that follows)
@@ -21587,8 +21594,10 @@ function gbenInit(a) {      // the first time a move of his is asked for (its pi
   if (GAP !== undefined) { const c = a.type === 'gbcharge'; a.A = Math.max(c ? 140 : 80, Math.min(c ? 420 : 300, (gap0 - GAP) / 0.52)); a.tx = a.x0 - a.side * Math.max(0, gap0 - GAP); }
   if (a.type === 'gbcharge') { snd('dash', 0); puff(d.x, 4); } else if (a.type === 'gbrip' || a.type === 'gbkick' || a.type === 'gbleap') { snd('dash', 0); puff(d.x, 3); } else if (a.type === 'gbult') { snd('cecrackle'); gbFx.push({ t0: pnow(), ms: 520, x: d.x, y: gy - 30, big: true }); }
 }
+let gbenLastA = null;
 function gbenHit(key, now, o) {      // one blow on you through the engine's own rules: true when it hurt you; o: { launch, stun (s) }
-  o = o || {}; const h = hurtAt; gojoHit(CUEN_X[key], now); if (hurtAt === h) return false;
+  o = o || {}; const a = dummy && dummy.fa; if (a && a === gbenLastA) { hurtAt = -1; hurtEnd = -1e9; }      // (v1.324 the next blow of the SAME move lands too: without this a reel from the first one made every follow-up miss)
+  const h = hurtAt; gojoHit(CUEN_X[key], now); if (hurtAt === h) return false; gbenLastA = a;
   if (o.launch && !gAir) { gAir = airMake(now, 0, Math.sqrt(2 * AIR_G * o.launch), AIR_G, 'up'); hurtK = AIR_RX; }
   if (o.stun) pStun = Math.max(pStun, now + o.stun * 1000);
   return true;
@@ -22425,6 +22434,145 @@ NAMES[MG_WHO] = 'MAGNETO'; CEC[MG_WHO] = ['#2a0a14', '#ff3a4a', '#ffd0d4', '#ff7
   };
   a.src = MG_PNG;
 })();
+// ================================================================ v1.324 EVERY ENEMY JUMPS, CROUCHES AND DASHES (this file is spliced into the page right before Freddy's spin; updateFighterVs, drawDummy and the hit functions call it)
+// The user, asked whether the enemies should also jump, crouch and dash like you can: "Yes: jump, crouch and dash too". All the enemies of a fight (Gojo, Yuji, Verity, the Cat, Freddy, Sukuna, Ryu, Iron Man, Flash, Gambit), with their own pictures:
+//   CROUCH: under a high swing of yours (your kicks and low blows still reach him, and an arrow or a beam that flies along the floor does too). JUMP: over a low blow, or forward to close the gap (while he is high your low blows miss him). DASH: forward to close the gap, or back out of your reach (the back dash also dodges for its first moment).
+// How often: by the grade (Grade 4 rarely, Special Grade often), never while another move of his is going on, and there is a short wait after each one. d.mv = { t, at, dur, ... } is the move going on.
+const EMV = { jump: { dur: 640, h: 30 }, crouch: { dur: 420 }, dash: { dur: 260, v: 320 }, bdash: { dur: 240, v: 270 }, p: [0.04, 0.12, 0.2, 0.3, 0.38, 0.46] };
+const eMv = (d, t, now) => !!d && !!d.mv && d.mv.t === t && now - d.mv.at < d.mv.dur;
+const eCrouching = (d, now) => eMv(d, 'crouch', now) && now - d.mv.at > 60;      // (folded down: your high blows pass over him)
+const eJumpLift = (d, now) => { if (!eMv(d, 'jump', now)) return 0; const u = (now - d.mv.at) / d.mv.dur; return u < 0.12 || u > 0.92 ? 0 : Math.round(EMV.jump.h * 4 * ((u - 0.12) / 0.8) * (1 - (u - 0.12) / 0.8)); };
+const eHigh = (d, now) => eJumpLift(d, now) > 12;      // (up in the air: your low blows pass under him)
+function eMoveStart(d, t, now, dx) { d.mv = { t, at: now, dur: EMV[t].dur, dx: dx || 0 }; d.ai = 'think'; d.aiAt = now; d.held = null; if (t === 'jump') snd('jump'); else if (t === 'dash' || t === 'bdash') { snd('dash', t === 'dash' ? 0 : 1); puff(d.x, 4); } if (t === 'bdash') d.dodgeUntil = now + 130; }
+function eMoveEnd(d, now) { if (d.mv && d.mv.t === 'jump') snd('land', 0); d.mv = null; const p = EMV.p[Math.max(0, Math.min(5, vs.gi))]; d.mvNext = now + 700 + Math.random() * 1500 * (1.4 - p); d.ai = 'think'; d.aiAt = now; }
+function eMoveFree(d) { return !d.fa && !d.vact && !d.cact && !d.cap && !(d.vform && d.vform !== 'verity') && !d.pull && !d.air && !d.kneel; }
+function eMoveBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before the fighter's own brain: true while (or when) he jumps, crouches or dashes
+  const d = dummy;
+  if (vs.story || vs.k5 || vs.tn) return false;      // (the story's fights are scripted: they stay as they were)
+  if (d.mv) {
+    const m = d.mv, t = now - m.at;
+    if (!eMoveFree(d) || now - d.rxAt < RX_DUR[d.rx] || t >= m.dur) { eMoveEnd(d, now); return false; }
+    if (m.t === 'dash') { if (ag > 30) d.x += toward * Math.min(EMV.dash.v * dt, ag - 30); }
+    else if (m.t === 'bdash') d.x -= toward * EMV.bdash.v * dt;
+    else if (m.t === 'jump' && m.dx && ag > 28) d.x += toward * m.dx * dt;
+    return true;
+  }
+  if (d.ai === 'attack' || d.ai === 'block' || d.ai === 'dodge' || !eMoveFree(d) || dom || fd || ult || now < (d.mvNext || 0) || now - d.born < 1200 || gap < -4) return false;
+  const gi = Math.max(0, Math.min(5, vs.gi)), p = EMV.p[gi];
+  // 1. your swing is coming: once for each one he may duck it, hop it or dash out of it
+  const swingAt = atkAt >= 0 ? atkAt : typeof cuAtkAt === 'number' && cuAtkAt >= 0 ? cuAtkAt : -1;
+  if (swingAt >= 0 && d.mvSeen !== swingAt && ag <= 64 && now - swingAt >= Math.min(120, (G.react || 200) * 0.4)) {
+    d.mvSeen = swingAt; if (Math.random() < p * 0.7) { if (stance === 'crouch' || stance === 'down') eMoveStart(d, 'jump', now); else if (Math.random() < 0.65) eMoveStart(d, 'crouch', now); else eMoveStart(d, 'bdash', now); return true; }
+  }
+  // 2. moving: dash in from far, jump in from the middle distance, dash back when you have just hit him up close
+  if (ag > 100 && Math.random() < p * dt * 1.6) { eMoveStart(d, 'dash', now); return true; }
+  if (ag >= 52 && ag <= 110 && Math.random() < p * dt * 0.7) { eMoveStart(d, 'jump', now, 90); return true; }
+  if (ag < 34 && now - d.hitAt < 700 && Math.random() < p * dt * 3) { eMoveStart(d, 'bdash', now); return true; }
+  return false;
+}
+function eMoveLook(now) {      // drawDummy: the picture of the move with the pictures of the enemy of this fight ({ src, info, lift }, or null: not one of these)
+  const d = dummy, m = d.mv; if (!m || !vs) return null; const t = now - m.at, u = Math.max(0, Math.min(0.999, t / m.dur)), jk = m.t === 'jump', dk = m.t === 'dash' || m.t === 'bdash', lift = eJumpLift(d, now), F = (a, i) => a && a.length ? a[Math.max(0, Math.min(a.length - 1, Math.floor(i)))] : null, inv = src => src && vs.inv && src.width ? invOf(src) : src;
+  const out = (src, info) => src && src !== EMPTY ? { src, info, lift } : null;
+  if (vs.foe === 'yuji') { const ys = vs.inv ? YUF.inv : YUF.norm; if (jk) return out(F(ys.jump, u * ys.jump.length), YU.jump); if (dk) { const j = m.t === 'dash' ? 0 : 1; return out(F(ys.dash[j], u * ys.dash[j].length), YU['dash' + j]); } return out(F(ys.cidle, (now / 90) % ys.cidle.length), YU.cidle); }
+  if (vs.foe === 'verity') { const name = jk ? 'jump' : dk ? 'run' : 'crouch', fi = jk ? u * 14 : dk ? (now / 40) % 15 : Math.min(14, t / 12); return out(vfr(name, fi, dk, !!vs.inv), { w: 64, h: 64, cx: 32, x0: 0, top: 0 }); }
+  if (vs.foe === 'cat') { const name = jk ? 'jump' : m.t === 'dash' ? 'dashf' : m.t === 'bdash' ? 'dashb' : 'flat', I = CAT_CELL[name]; if (!I) return null; const fi = jk || dk ? u * 14 : Math.min(14, t / 16); return out(cfr(name, fi, false, !!vs.inv), { w: I[0], h: I[1], cx: I[2], x0: 0, top: I[3] }); }
+  if (vs.foe === 'freddy') { const src = jk ? fredJ(Math.floor(u * 39)) : dk ? fredD(Math.floor(u * 15) % 15) : fredC(0, Math.min(14, Math.floor(t / 10))); return out(inv(src), FRED_INFO); }
+  if (cuFoeOn()) { const g = cuFoeG(); if (!g) return null; const src = jk ? F(g.jump, u * g.jump.length) : dk ? F(m.t === 'dash' ? (g.df && g.df.length ? g.df : g.walk) : (g.db && g.db.length ? g.db : g.walk), u * 8) : F(g.ci && g.ci.length ? g.ci : g.cr, (now / 90) % ((g.ci && g.ci.length) || 1)); return out(inv(src), CUEN_INFO); }
+  const P = jk ? jumpF : dk ? jumpF : crF.idle, I = jk || dk ? D.jump : D.cidle, i = jk ? u * P.length : dk ? (m.t === 'dash' ? 2 : 11) : (now / 90) % P.length; let src = F(P, i); if (!src) return null; if (!vs || vs.inv) src = invOf(src); return out(src, I);
+}
+// ================================================================ v1.324 THE OTHER MOVES OF THE ENEMIES GOJO, YUJI, VERITY AND THE CARTOON CAT (this file is spliced into the page right after tools/enemy_moves.js; updateFighterVs and drawDummy call it)
+// The user: "Add everything that the enemies are missing that the user can do". The enemy Freddy and the fighters of the custom engine got theirs; these four had only their blows (and Verity and the Cat some of theirs). With their own pictures, and the game's own glowing orbs:
+//   GOJO: LAPSE BLUE (grade 2: a blue orb in front of you drags you into it and bursts, 10), REVERSAL RED (grade 3: a red orb flies at you, 18, and hurls you back; a guard stops it, a jump over it), TELEPORT (grade 3: gone, behind you, and a blow at once), HOLLOW PURPLE (grade 5, once a round: after 1.4 s of charge a great purple orb crosses the street, 45, nothing blocks it; hit him during the charge to stop it, or dash through it) and UNLIMITED VOID (grade 6, once a round: you are held 2 s in the void while he walks in).
+//   YUJI: BLACK FLASH (grade 3: he lunges and his punch cracks with black lightning, 24), PIERCING BLOOD (grade 4: a thin beam of blood, 14 and you bleed; a crouch passes under it) and SHRINE SLASHES (grade 5: four cuts across you, 5 each).
+//   VERITY: RIP AND THROW (grade 3: she lunges, seizes you and flings you away, 16).
+//   THE CAT: GIANT SMASH (grade 3: it swells up and pounds the ground: a shock near it throws you up, 18; a jump clears it).
+// Each is a timeline d.sx = { type, at, ... }; a blow of yours that lands stops it (as for every enemy).
+let eSpK = null;
+const ESP = { blue: { cd: 9000, gi: 1, dur: 1100 }, red: { cd: 8000, gi: 2, dur: 900 }, tp: { cd: 10000, gi: 2, dur: 520 }, purple: { cd: 1e9, gi: 4, dur: 1900 }, void: { cd: 1e9, gi: 5, dur: 2200 }, bflash: { cd: 8000, gi: 2, dur: 700 }, pierce: { cd: 9000, gi: 3, dur: 800 }, slash: { cd: 12000, gi: 4, dur: 1000 }, rip: { cd: 10000, gi: 2, dur: 1000 }, smash: { cd: 10000, gi: 2, dur: 900 } };
+function eSpReg() {      // the numbers of the new blows, made the first time (cuenNum: damage, knock-back on you, { nb, heavy })
+  if (eSpK) return eSpK; eSpK = {}; const X = (k, dm, kn, ex) => { eSpK[k] = cuenK++; cuenNum(eSpK[k], dm, kn, ex); };
+  X('blue', 10, 20, {}); X('red', 18, 130, { heavy: true }); X('purple', 45, 160, { nb: true, heavy: true }); X('bflash', 24, 120, { heavy: true }); X('pierce', 14, 40, {}); X('slash', 5, 8, {}); X('rip', 16, 150, { nb: true, heavy: true }); X('smash', 18, 80, { nb: true, heavy: true });
+  return eSpK;
+}
+let eSpLastS = null;
+function eSpHit(k, now) { const S = dummy && dummy.sx; if (S && S === eSpLastS) { hurtAt = -1; hurtEnd = -1e9; } const h = hurtAt; gojoHit(eSpReg()[k], now); if (hurtAt === h) return false; eSpLastS = S; return true; }      // (the next cut of the same move lands too)
+const eSpLaunch = (away, v, h) => { wxv = away * v; if (!gAir) { gAir = airMake(pnow(), 0, Math.sqrt(2 * AIR_G * h), AIR_G, 'up'); hurtK = AIR_RX; } };      // (you are flung: a slide and a flight)
+function eSpStart(d, type, now) {
+  d.sx = { type, at: now, fired: false }; d.spT = d.spT || {}; d.spT[type] = now + ESP[type].cd; d.spNext = now + ESP[type].dur + 1500; d.ai = 'think'; d.aiAt = now; d.held = null; d.vx = 0; eSpReg();
+  if (type === 'tp') { puff(d.x, 8); snd('vanish'); } else if (type === 'purple') { snd('charge'); say('HOLLOW PURPLE', d.x, '#c78bff', 8, now); } else if (type === 'void') { snd('slowin'); say('UNLIMITED VOID', d.x, '#9fd8ff', 8, now); } else if (type === 'blue') snd('charge'); else if (type === 'red') snd('redfire'); else snd('swing', 3);
+}
+function eSpEnd(d, now) { d.sx = null; d.ai = 'rest'; d.aiAt = now; d.restFor = 450 / (0.45 + GRADES[vs.gi].aggr * 0.9); }
+function eSpPick(d, now, ag, gap) {      // which move may start now (each has its grade, its distance and its wait)
+  const gi = Math.max(0, Math.min(5, vs.gi)), ok = t => gi >= ESP[t].gi && now >= ((d.spT && d.spT[t]) || (t === 'purple' || t === 'void' ? d.born + 12000 : d.born + 4000)), r = Math.random, c = [];
+  if (vs.foe === 'gojo') { if (ok('blue') && ag <= 220) c.push('blue'); if (ok('red') && ag >= 20 && ag <= 280) c.push('red'); if (ok('tp') && ag >= 40) c.push('tp'); if (ok('purple') && ag >= 30 && ag <= 320 && r() < 0.5) return 'purple'; if (ok('void') && ag <= 260 && r() < 0.35) return 'void'; }
+  else if (vs.foe === 'yuji') { if (ok('bflash') && ag <= 110 && ag >= 16) c.push('bflash'); if (ok('pierce') && ag >= 70 && ag <= 300) c.push('pierce'); if (ok('slash') && ag <= 260) c.push('slash'); }
+  else if (vs.foe === 'verity') { if (ok('rip') && ag <= 90) c.push('rip'); }
+  else if (vs.foe === 'cat') { if (ok('smash') && ag <= 90) c.push('smash'); }
+  return c.length ? c[(r() * c.length) | 0] : null;
+}
+function eSpBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before the fighter's own brain: true while one of these moves is running
+  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || (vs.foe !== 'gojo' && vs.foe !== 'yuji' && vs.foe !== 'verity' && vs.foe !== 'cat') || vs.ph !== 'fight') return false;
+  const S = d.sx;
+  if (!S) {
+    if (now < (d.spNext || d.born + 4000) || d.ai === 'attack' || d.vact || d.cact || d.mv || d.cap || d.air || (d.vform && d.vform !== 'verity') || dom || fd || ult || gap < -4) return false;
+    d.spNext = now + 500 + Math.random() * 600; if (Math.random() > 0.25 + G.aggr * 0.3) return false; const t = eSpPick(d, now, ag, gap); if (!t) return false; eSpStart(d, t, now); return true;
+  }
+  const t = now - S.at, away = gap > 0 ? -1 : 1;      // (away: the direction from him to you)
+  if (now - d.rxAt < RX_DUR[d.rx] && d.rxAt > S.at) { eSpEnd(d, now); return false; }      // (your blow stopped it)
+  const hand = d.x + (gap > 0 ? -16 : 16);
+  if (S.type === 'blue') {
+    if (t >= 260 && !S.ox) { S.ox = wx + (gap > 0 ? 22 : -22); S.born = now; }
+    if (S.ox && !S.fired) { const pull = S.ox - wx; if (Math.abs(pull) > 2 && !(dgAt >= 0)) wx += Math.sign(pull) * Math.min(Math.abs(pull), 80 * dt); shakeUntil = Math.max(shakeUntil, now + 60); shakeAmp = Math.max(shakeAmp, 1);
+      if (t >= 880) { S.fired = true; if (Math.abs(wx - S.ox) <= 26) eSpHit('blue', now); snd('concboom'); spark(S.ox, gy - 32, 18, ['#9fd8ff', '#ffffff', '#4a8cff'], true, 1); } }
+  } else if (S.type === 'red') {
+    if (t >= 320 && !S.rx) { S.rx = hand; S.rdir = away; snd('redfire'); }
+    if (S.rx && !S.fired) { S.rx += S.rdir * 330 * dt; if (Math.abs(S.rx - wx) < 12) { S.fired = true; if ((gojoLift || 0) <= 22 && eSpHit('red', now)) { eSpLaunch(S.rdir, 380, 22); flash(now, 90, 0.2); shakeUntil = now + 220; shakeAmp = 4; } spark(S.rx, gy - 32, 16, ['#ff5a5a', '#ffd0d0', '#ffffff'], true, S.rdir); } else if (Math.abs(S.rx - d.x) > 420) S.fired = true; }
+  } else if (S.type === 'tp') {
+    if (t >= 220 && !S.fired) { S.fired = true; d.x = wx - (gap > 0 ? 24 : -24); puff(d.x, 8); snd('arrive'); }
+    if (t >= ESP.tp.dur) { d.sx = null; d.ai = 'think'; d.aiAt = now; d.nextDecide = now; return false; }      // (and his own brain swings at once)
+  } else if (S.type === 'purple') {
+    if (t < 1400) { shakeUntil = Math.max(shakeUntil, now + 80); shakeAmp = Math.max(shakeAmp, 1 + 2 * t / 1400); if (Math.random() < 0.3) puff(d.x + Math.random() * 16 - 8, 1); }
+    else if (!S.px) { S.px = hand; S.pdir = away; flash(now, 160, 0.3); snd('concboom'); }
+    if (S.px) { S.px += S.pdir * 300 * dt; if (!S.fired && Math.abs(S.px - wx) < 26) { S.fired = true; if (!(dgAt >= 0) && eSpHit('purple', now)) { eSpLaunch(S.pdir, 420, 30); flash(now, 160, 0.4); shakeUntil = now + 450; shakeAmp = 6; } } }
+  } else if (S.type === 'void') {
+    if (!S.fired && t >= 200) { S.fired = true; pStun = Math.max(pStun, now + 2000); say('...', wx, '#9fd8ff', 8, now); }
+    if (ag > 34) d.x += toward * 60 * dt;
+  } else if (S.type === 'bflash') {
+    if (t >= 120 && t < 360 && ag > 22) d.x += toward * 300 * dt;
+    if (!S.fired && t >= 360) { S.fired = true; if (ag <= 40 && eSpHit('bflash', now)) { S.bolt = now; hitStop(120); flash(now, 120, 0.3); shakeUntil = now + 300; shakeAmp = 5; say('BLACK FLASH!', wx, '#ff4a5a', 9, now); } snd('concboom'); }
+  } else if (S.type === 'pierce') {
+    if (!S.fired && t >= 380) { S.fired = true; S.beam = now; S.bdir = away; S.bx = hand; snd('redfire'); if (ag <= 330 && stance === 'stand' && (gojoLift || 0) < 12 && eSpHit('pierce', now)) { if (dotStart('p', 'bleed', { until: now + 1500, next: now + 100 }, now)) say('BLEEDING', wx, '#ff4a5a', 8, now + 90); } }
+  } else if (S.type === 'slash') {
+    S.n = S.n | 0; if (S.n < 4 && t >= 300 + S.n * 130) { S.n++; if (ag <= 280 && eSpHit('slash', now)) { spark(wx, gy - 20 - Math.random() * 30, 8, ['#ffffff', '#ff2a3a'], false, away); snd('sukcut', S.n % 3); (S.cuts = S.cuts || []).push({ x: wx, y: gy - 16 - Math.random() * 34, a: Math.random() * 1.2 - 0.6, at: now }); } }
+  } else if (S.type === 'rip') {
+    if (t >= 100 && t < 420 && ag > 22) d.x += toward * 220 * dt;
+    if (!S.fired && t >= 420) { S.fired = true; if (ag <= 36 && !(dgAt >= 0) && (gojoLift || 0) < 18) { S.got = true; pStun = Math.max(pStun, now + 420); say('SEIZED!', wx, '#ffd34d', 8, now); snd('smack', 2); } }
+    if (S.got && !S.thrown && t >= 800) { S.thrown = true; if (eSpHit('rip', now)) { eSpLaunch(away, 440, 36); shakeUntil = now + 260; shakeAmp = 4; snd('concboom'); say('THROWN!', wx, '#ffd34d', 9, now); } }
+  } else if (S.type === 'smash') {
+    if (!S.fired && t >= 450) { S.fired = true; S.wave = now; snd('land', 2); shakeUntil = now + 380; shakeAmp = 6; puff(d.x, 10); gritAt(d.x, 14, 130, 0); shockAt(d.x, 220, 90, 0.9); if (ag <= 80 && (gojoLift || 0) <= 10 && eSpHit('smash', now)) eSpLaunch(away, 260, 34); }
+  }
+  if (d.sx && t >= ESP[S.type].dur) eSpEnd(d, now);
+  return !!d.sx;
+}
+function eSpLook(now) {      // drawDummy: the picture of the move ({ src, info }), or null
+  const d = dummy, S = d.sx; if (!S || !vs) return null; const t = now - S.at, inv = src => src && vs.inv && src.width ? invOf(src) : src;
+  if (vs.foe === 'gojo') { if (S.type === 'tp') { const src = teleF[Math.min(teleF.length - 1, Math.floor((t % 260) / 260 * teleF.length))]; return { src: vs.inv ? invOf(src) : src, info: D.tele }; } const k = S.type === 'red' || (S.type === 'purple' && t > 700) ? 1 : 0, set = lapseF[k], info = D['atk' + (4 + k)], fi = Math.min(set.length - 1, Math.floor((S.type === 'purple' ? t / 100 : t / 45))); const src = set[Math.min(set.length - 1, Math.max(0, fi < 9 ? fi : 9))]; return { src: vs.inv ? invOf(src) : src, info }; }      // (the enemy Gojo is drawn in the colours of foeSet: inverted when you are Gojo too)
+  if (vs.foe === 'yuji') { const ys = vs.inv ? YUF.inv : YUF.norm, k = S.type === 'bflash' ? 9 : S.type === 'pierce' ? 11 : 4, fi = Math.max(0, Math.min(14, Math.floor(t / (S.type === 'bflash' ? 45 : 55)))); return { src: ys.atk[k][fi], info: YU.atk[k] }; }
+  if (vs.foe === 'verity') { const fi = Math.min(14, Math.floor(t / 60)); return { src: vfr(S.got ? 'seize' : 'scare_grab', fi, false, !!vs.inv), info: { w: 64, h: 64, cx: 32, x0: 0, top: 0 } }; }
+  if (vs.foe === 'cat') { const I = CAT_CELL.pound; return { src: cfr('pound', Math.min(14, Math.floor(t / 60)), false, !!vs.inv), info: { w: I[0], h: I[1], cx: I[2], x0: 0, top: I[3] } }; }
+  return null;
+}
+function eSpOrb(X, Y, r, core, mid, glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(X, Y, 1, X, Y, r * 1.8); g.addColorStop(0, core); g.addColorStop(0.45, mid); g.addColorStop(1, glow); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r * 1.8, 0, 6.3); ctx.fill(); ctx.restore(); }
+function eSpDraw(now) {      // drawDummy, first: the orbs, beams, cuts and the void
+  const d = dummy, S = d && d.sx; if (!S || !vs) return; const cx = Math.round(VW / 2), t = now - S.at, X = x => Math.round(cx + x - wx), dir = d.x >= wx ? -1 : 1;
+  if (S.type === 'blue' && S.ox && !S.fired) { const r = 6 + 6 * Math.min(1, (now - S.born) / 500) + Math.sin(now / 50); eSpOrb(X(S.ox), gy - 32, r, 'rgba(235,250,255,0.95)', 'rgba(70,140,255,0.7)', 'rgba(20,60,200,0)'); ctx.fillStyle = '#9fd8ff'; for (let i = 0; i < 14; i++) { const a = i * 2.4 + now / 130, q = 30 - ((now / 6 + i * 23) % 26); ctx.fillRect(X(S.ox) + Math.round(Math.cos(a) * q), gy - 32 + Math.round(Math.sin(a) * q * 0.6), 1, 1); } }
+  else if (S.type === 'red' && S.rx && !S.fired) eSpOrb(X(S.rx), gy - 32, 7, 'rgba(255,240,240,0.95)', 'rgba(255,60,60,0.75)', 'rgba(160,0,0,0)');
+  else if (S.type === 'purple') { if (t < 1400) { ctx.fillStyle = 'rgba(30,0,50,' + (0.35 * Math.min(1, t / 700)).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); eSpOrb(X(d.x + dir * 18), gy - 36, 3 + 12 * t / 1400, 'rgba(255,240,255,0.95)', 'rgba(170,80,255,0.75)', 'rgba(80,0,160,0)'); } else if (S.px) eSpOrb(X(S.px), gy - 32, 22 + Math.sin(now / 40) * 2, 'rgba(255,240,255,0.98)', 'rgba(150,60,255,0.85)', 'rgba(70,0,150,0)'); }
+  else if (S.type === 'void' && t > 120) { const a = Math.min(0.7, (t - 120) / 400) * (t > 1900 ? Math.max(0, 1 - (t - 1900) / 300) : 1); ctx.fillStyle = 'rgba(4,2,20,' + a.toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(220,240,255,' + Math.min(1, a * 1.4).toFixed(2) + ')'; for (let i = 0; i < 90; i++) { const h = Math.imul(i * 7919 + 13, 2246822519) >>> 0, q = ((now / 30 + (h % 97)) % 90) / 90, ang = (h % 628) / 100, rr = 6 + q * 190; ctx.fillRect(Math.round(cx + Math.cos(ang) * rr), Math.round(gy - 40 + Math.sin(ang) * rr * 0.55), q > 0.6 ? 2 : 1, 1); } }
+  else if (S.type === 'bflash' && S.bolt) { const u = (now - S.bolt) / 260; if (u < 1) { ctx.globalAlpha = 1 - u; const bx = X(wx), by = gy - 34; for (let i = 0; i < 7; i++) yfBolt(bx, by, i * 0.9 + (now / 40 | 0), 14 + (i % 3) * 8); ctx.globalAlpha = 1; } }
+  else if (S.type === 'pierce' && S.beam) { const u = (now - S.beam) / 260; if (u < 1) { const sx = X(S.bx), ex = S.bdir < 0 ? 0 : VW, y = gy - 36; ctx.globalAlpha = 1 - u * u; ctx.fillStyle = '#7a0a14'; ctx.fillRect(Math.min(sx, ex), y - 2, Math.abs(ex - sx), 4); ctx.fillStyle = '#ff2a3a'; ctx.fillRect(Math.min(sx, ex), y - 1, Math.abs(ex - sx), 2); ctx.fillStyle = '#ffd0d0'; ctx.fillRect(Math.min(sx, ex), y, Math.abs(ex - sx), 1); ctx.globalAlpha = 1; } }
+  else if (S.type === 'slash' && S.cuts) for (const c of S.cuts) { const u = (now - c.at) / 220; if (u >= 1) continue; ctx.globalAlpha = 1 - u; const x0 = X(c.x) - 14, ca = Math.cos(c.a), sa = Math.sin(c.a); ctx.fillStyle = '#ff2a3a'; for (let i = 0; i < 28; i++) ctx.fillRect(Math.round(x0 + ca * i), Math.round(c.y + sa * i), 1, 2); ctx.fillStyle = '#ffffff'; for (let i = 2; i < 26; i++) ctx.fillRect(Math.round(x0 + ca * i), Math.round(c.y + sa * i), 1, 1); ctx.globalAlpha = 1; }
+}
 // ================================================================ v1.323 FREDDY'S AIR SPIN GRAB (this file is spliced into the page right before Magneto's moves)
 // The user: "add to freddy Kruger that when he uses his special which jumping he will spin with his arms stretching and if he is in range of the enemy then he will grab the enemy and throw him far away".
 // BLUE in the air (a skill of the shop, f_spin, 20 energy, 2.5 s wait): he hangs where he is, both arms shoot out (the pictures of his stretched punch, one arm each way) and he whirls round. If the enemy is within FSP.reach he is caught: he is swung once round him and thrown far away (16 damage, a launch and a long slide; nothing blocks it). If nobody is near, he just spins and falls on. A blow on him ends it.
@@ -30703,6 +30851,16 @@ function socFigPrev(g, k, x, ring) {      // a standing Gojo in the shirt k for 
 $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
+ {
+  "v": "1.324",
+  "t": "ENEMIES JUMP, CROUCH AND DASH; GOJO, YUJI, VERITY AND THE CAT FIGHT BACK",
+  "n": [
+   "EVERY ENEMY NOW JUMPS, CROUCHES AND DASHES, like you: they duck under your high swings, jump over your low ones, jump in, dash in from far and dash back out of your reach. More often at the higher grades. (The story fights stay as they were.)",
+   "ENEMY GOJO got moves: LAPSE BLUE, REVERSAL RED, TELEPORT, HOLLOW PURPLE (top grades, once a round: hit him during the charge or dash through it) and UNLIMITED VOID (top grade, once a round).",
+   "ENEMY YUJI: BLACK FLASH, PIERCING BLOOD and SHRINE SLASHES. ENEMY VERITY: RIP AND THROW. ENEMY CARTOON CAT: GIANT SMASH (jump it).",
+   "FIXED: the enemy combo moves (Flash's flurry and ultimate, Sukuna's cuts, Ryu's beams, Gambit's kicks and charge) only landed their first blow, because you were still reeling. Every blow of a move lands now, unless you block or get out of the way."
+  ]
+ },
  {
   "v": "1.323",
   "t": "MAGNETO FIGHTS: METAL DASH, M1, TRUCK ROOF, COUNTER. FREDDY'S SPIN GRAB",

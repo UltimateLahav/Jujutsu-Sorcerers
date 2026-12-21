@@ -21,8 +21,10 @@ function gbenInit(a) {      // the first time a move of his is asked for (its pi
   if (GAP !== undefined) { const c = a.type === 'gbcharge'; a.A = Math.max(c ? 140 : 80, Math.min(c ? 420 : 300, (gap0 - GAP) / 0.52)); a.tx = a.x0 - a.side * Math.max(0, gap0 - GAP); }
   if (a.type === 'gbcharge') { snd('dash', 0); puff(d.x, 4); } else if (a.type === 'gbrip' || a.type === 'gbkick' || a.type === 'gbleap') { snd('dash', 0); puff(d.x, 3); } else if (a.type === 'gbult') { snd('cecrackle'); gbFx.push({ t0: pnow(), ms: 520, x: d.x, y: gy - 30, big: true }); }
 }
+let gbenLastA = null;
 function gbenHit(key, now, o) {      // one blow on you through the engine's own rules: true when it hurt you; o: { launch, stun (s) }
-  o = o || {}; const h = hurtAt; gojoHit(CUEN_X[key], now); if (hurtAt === h) return false;
+  o = o || {}; const a = dummy && dummy.fa; if (a && a === gbenLastA) { hurtAt = -1; hurtEnd = -1e9; }      // (v1.324 the next blow of the SAME move lands too: without this a reel from the first one made every follow-up miss)
+  const h = hurtAt; gojoHit(CUEN_X[key], now); if (hurtAt === h) return false; gbenLastA = a;
   if (o.launch && !gAir) { gAir = airMake(now, 0, Math.sqrt(2 * AIR_G * o.launch), AIR_G, 'up'); hurtK = AIR_RX; }
   if (o.stun) pStun = Math.max(pStun, now + o.stun * 1000);
   return true;
