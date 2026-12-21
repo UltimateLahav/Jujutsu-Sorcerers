@@ -285,7 +285,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.319</small>
+    <small id="ver">V1.320</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -2255,6 +2255,12 @@ function drawHero(i) {
 // You start as Gojo with walking, jumping and punches only. Everything else is a SKILL you buy with the money from beating curses (and Versus / Story wins); the other characters are bought too.
 const PROG = (() => { const OLD = ['grub', 'stalker', 'wisp', 'ogre', 'imp']; try { const p = JSON.parse(localStorage.getItem('js_prog') || '{}'), r = p.rush || {}, P = { m: Math.max(0, +p.m || 0), fbEq: p.fbEq === 'red' || p.fbEq === 'eyes' || p.fbEq === 'inf' ? p.fbEq : 'blue', own: p.own || {}, beat: p.beat || {}, once: p.once || {}, ach: Object.fromEntries(Object.entries(p.ach && typeof p.ach === 'object' && !Array.isArray(p.ach) ? p.ach : {}).filter(([k, v]) => v === 1 && k.length < 24)), rush: { best: +r.best || 0, clears: +r.clears || 0, rb: +r.rb || 0, rc: +r.rc || 0 }, hunt: Object.fromEntries(Object.entries(p.hunt && typeof p.hunt === 'object' ? p.hunt : {}).filter(([k, v]) => typeof v === 'string' && v.length === 1 && 'CBAS'.includes(v))) }; for (const k of Object.keys(P.beat)) { const m = /^c(\d)(h?)$/.exec(k); if (m && OLD[+m[1]]) { P.beat['c:' + OLD[+m[1]] + m[2]] = 1; delete P.beat[k]; } } return P; } catch (e) { return { m: 0, own: {}, beat: {}, once: {}, ach: {}, rush: { best: 0, clears: 0, rb: 0, rc: 0 }, hunt: {} }; } })();      // (v1.00 saved the curses you beat as c0..c4; they are called by name now so the ladder can grow)      // saved on the device: money, what you own (skills and characters), which challenges you beat
 const saveProg = () => { try { localStorage.setItem('js_prog', JSON.stringify(PROG)); } catch (e) { /* storage blocked */ } };
+(() => {      // v1.320 ONCE: the JUMP, the CROUCH WALK and the CROUCH JUMP (and Flash's mode moves and Gambit's card and rod moves) became skills of the shop; whoever already owned a fighter (Gojo is everybody's) keeps the moves he had: nothing is taken away, a new player buys them
+  if (PROG.once.m320) return; const own = PROG.own, give = (ch, list) => { if (ch && !own[ch]) return; for (const [id, need] of list) if (!need || own[need]) own[id] = true; };
+  give(null, [['jump'], ['cwalk', 'crouch'], ['cjump', 'crouch']]); give('yuji', [['y_jump'], ['y_cwalk', 'y_crouch'], ['y_cjump', 'y_crouch']]); give('verity', [['v_jump']]); give('cat', [['k_jump'], ['k_cwalk', 'k_crouch']]); give('sukuna', [['s_jump'], ['s_cwalk', 's_crouch']]); give('freddy', [['f_jump'], ['f_cwalk', 'f_crouch'], ['f_cjump', 'f_crouch']]); give('ryu', [['r_jump'], ['r_cwalk', 'r_crouch']]); give('iron', [['i_jump'], ['i_cwalk', 'i_crouch']]);
+  give('flash', [['fl_jump'], ['fl_cwalk', 'fl_crouch'], ['fl_cjump', 'fl_crouch'], ['fl_mbar', 'fl_mode'], ['fl_mtor', 'fl_mode'], ['fl_mfwd', 'fl_mode'], ['fl_mslam', 'fl_mode']]); give('gambit', [['gb_jump'], ['gb_cjump', 'gb_crouch'], ['gb_ccharge', 'gb_cards'], ['gb_cfan', 'gb_cards'], ['gb_cspin', 'gb_cards'], ['gb_ckick', 'gb_cards'], ['gb_cride', 'gb_cards'], ['gb_vault', 'gb_rod']]);
+  PROG.once.m320 = 1; try { localStorage.setItem('js_prog', JSON.stringify(PROG)); } catch (e) { /* storage blocked */ }
+})();
 // ---- v1.11 MOBILE: the options (kept in js_set), vibration, the assist levels, the pause flag and the margin a camera notch needs
 const SET = (() => { const D = { hap: 1, sz: 100, op: 78, up: 0, lh: 0, fps: 0, lite: 0, ap: 1, assist: 0, pace: 1, hb: 0, gore: 0, shk: 100, fl: 100, dn: 1, hs: 100, br: 100, ct: 100, sat: 100, scan: 0, cb: 0, fpsc: 0, edm: 100, pdm: 100, reg: 0, ien: 0, ihp: 0, ohk: 0, sub: 1, nf: 0, hc: 0, th: 0, pt: 3, bgd: 3, au: 2, ov: 2, glow: 0, trl: 0, shd: 0, zoom: 100, smooth: 0, retro: 0 }, R = { hap: [0, 2], sz: [70, 120], op: [30, 100], up: [0, 20], lh: [0, 1], fps: [0, 999], lite: [0, 1], ap: [0, 1], assist: [0, 3], pace: [0, 3], hb: [0, 1], gore: [0, 2], shk: [0, 150], fl: [0, 100], dn: [0, 1], hs: [0, 150], br: [70, 130], ct: [80, 140], sat: [0, 150], scan: [0, 2], cb: [0, 3], fpsc: [0, 2], edm: [25, 200], pdm: [50, 300], reg: [0, 5], ien: [0, 1], ihp: [0, 1], ohk: [0, 1], sub: [0, 1], nf: [0, 1], hc: [0, 1], th: [0, 5], pt: [0, 4], bgd: [0, 3], au: [0, 2], ov: [0, 2], glow: [0, 3], trl: [0, 3], shd: [0, 3], zoom: [75, 125], smooth: [0, 1], retro: [0, 1] }; try { const p = JSON.parse(localStorage.getItem('js_set') || '{}'); for (const k in D) if (typeof p[k] === 'number' && isFinite(p[k])) D[k] = Math.max(R[k][0], Math.min(R[k][1], Math.round(p[k]))); } catch (e) { /* storage blocked: the defaults */ } if (![0, 30, 45, 60, 72, 90, 120, 144, 999].includes(D.fps)) D.fps = 0; if (![75, 90, 100, 110, 125].includes(D.zoom)) D.zoom = 100;
   try { if (!localStorage.getItem('js_look')) { localStorage.setItem('js_look', '1'); const up = { pt: 3, bgd: 3, au: 2, ov: 2 }, ch = []; for (const k in up) if (D[k] < up[k]) { D[k] = up[k]; ch.push(k); } if (ch.length) { const q = JSON.parse(localStorage.getItem('js_set') || '{}'); for (const k of ch) q[k] = D[k]; localStorage.setItem('js_set', JSON.stringify(q)); window.__lookBack = ch.join(','); } } } catch { /* storage blocked: nothing to put back */ }      // (v1.230 ONCE: the flames, the lightning, the rings, the auras and the sparks of every fighter are drawn only with AURA on ALL, PARTICLES on NORMAL, BACKGROUND on FULL and SCREEN TINTS on FULL (SETTINGS > GRAPHICS; the automatic phone test or a preset can turn them down). Any of the four that is lower than the way the game came is put back, once, and the title screen says so; after that the options are yours again)
@@ -2460,6 +2466,40 @@ const SK_GAMBIT = [      // (v1.319 GAMBIT IN THE SHOP: he is bought in CHARACTE
   ['gb_ult', 'ULTIMATE', 'THE DOMAIN BUTTON IN HIS NORMAL MODE, ONCE A FIGHT: A PURPLE SUN ON THE ROD, THEN A WAVE THAT RUNS ALONG THE FLOOR FOR 70 DAMAGE (YOU CAN JUMP IT)', 2500, ['gb_rod']],
   ['gb_fatal', 'FATALITY', 'THE FATAL BUTTON: FINISH A WEAK ENEMY (20% HEALTH OR LESS, CLOSE) IN A CUTSCENE (50% ENERGY)', 1500, ['gb_rip']]
 ];
+// ---- v1.320 EVERY OTHER MOVE OF A FIGHTER IS A NODE TOO (the user: "add EVERY move or variant that the characters have that are not in the shop other than the M1 and moving forward and back"): JUMP, the CROUCH WALK, the CROUCH JUMP where the fighter has one, Flash's four LAST RESORT moves and Gambit's card and rod moves. In BATTLE only (see battleGate: Training, the story and the challenges stay free) the move is not there until it is bought; whoever already owned a fighter keeps what he had (the one-time migration after PROG)
+SK_GOJO.push(['jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['crouch']],
+  ['cjump', 'CROUCH JUMP', "JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)", 80, ['crouch', 'jump']]);
+SK_YUJI.push(['y_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['y_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['y_crouch']],
+  ['y_cjump', 'CROUCH JUMP', "JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)", 80, ['y_crouch', 'y_jump']]);
+SK_VERITY.push(['v_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []]);
+SK_CAT.push(['k_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['k_cwalk', 'FLAT WALK', "WALK WHILE FLATTENED (THE STICK DOWN AND SIDEWAYS)", 50, ['k_crouch']]);
+SK_SUKUNA.push(['s_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['s_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['s_crouch']]);
+SK_FREDDY.push(['f_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['f_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['f_crouch']],
+  ['f_cjump', 'CROUCH JUMP', "JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)", 80, ['f_crouch', 'f_jump']]);
+SK_RYU.push(['r_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['r_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['r_crouch']]);
+SK_IRON.push(['i_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['i_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['i_crouch']]);
+SK_FLASH.push(['fl_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['fl_cwalk', 'CROUCH WALK', "WALK WHILE CROUCHED (THE STICK DOWN AND SIDEWAYS)", 50, ['fl_crouch']],
+  ['fl_cjump', 'CROUCH JUMP', "JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)", 80, ['fl_crouch', 'fl_jump']],
+  ['fl_mbar', 'MODE BARRAGE', "LAST RESORT MODE, BLUE STANDING STILL OR IN THE AIR: A BARRAGE OF PUNCHES", 300, ['fl_mode']],
+  ['fl_mtor', 'MODE TORNADO', "LAST RESORT MODE, BLUE WHILE WALKING BACK: A TORNADO", 300, ['fl_mode']],
+  ['fl_mfwd', 'MODE BACK BLITZ', "LAST RESORT MODE, BLUE WHILE WALKING FORWARD: A BLITZ THROUGH THE ENEMY", 300, ['fl_mode']],
+  ['fl_mslam', 'MODE SLAM', "LAST RESORT MODE, ATTACK IN THE AIR: HE BLINKS TO THE ENEMY AND PUNCHES HIM DOWN FOR 8", 300, ['fl_mode']]);
+SK_GAMBIT.push(['gb_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP", 80, []],
+  ['gb_cjump', 'CROUCH JUMP', "JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)", 80, ['gb_crouch', 'gb_jump']],
+  ['gb_ccharge', 'CARD CHARGE', "CARDS MODE, THE ARM STICK HELD DOWN FOR 2 S: ALL TEN CARDS ARE CHARGED", 300, ['gb_cards']],
+  ['gb_cfan', 'CARD FAN', "CARDS MODE, THROWN FROM BELOW (WIND UP BACK, SWING FORWARD LOW): THREE CARDS IN A FAN (4 S WAIT)", 300, ['gb_cards']],
+  ['gb_cspin', 'CARD SPIN', "CARDS MODE, A FAST CIRCLE WITH THE ARM STICK: A CARD IS HELD OUT SPINNING (5 S WAIT)", 250, ['gb_cards']],
+  ['gb_ckick', 'CARD TOSS + KICK', "FLICK THE STICK UP WHILE THE CARD SPINS: IT FLIES UP, JUMP TO IT AND HE KICKS IT AT THE ENEMY (16 DAMAGE, 22 CHARGED)", 350, ['gb_cspin']],
+  ['gb_cride', 'CARD RIDE', "CARDS MODE, A CARD THROWN IN THE AIR: HE GRABS IT AND IS DRAGGED ALONG BEHIND IT, STEERED WITH THE ARM STICK", 350, ['gb_cards', 'gb_jump']],
+  ['gb_vault', 'ROD VAULT + PERCH', "ROD MODE, JUMP: HE PLANTS THE ROD AND VAULTS UP IT TO PERCH ON TOP, CROUCHED, FOR AS LONG AS YOU LIKE", 300, ['gb_rod', 'gb_jump']]);
 const SKN = {}; for (const s of [].concat(SK_GOJO, SK_YUJI, SK_VERITY, SK_CAT, SK_SUKUNA, SK_FREDDY, SK_RYU, SK_IRON, SK_FLASH, SK_GAMBIT, SK_CHAR)) SKN[s[0]] = s[1];
 const GATE = {      // for each fighter the skill each button needs (a button that is not listed is free): cr crouch, dash, blk block, cp crouched punches, ce MODE, dom DOMAIN, fat FATALITY, bl BLUE (Verity and the Cat; Gojo's and Yuji's BLUE depends on the mode, the air and the stance: gateBlue)
   g: { cr: 'crouch', dash: 'dash', blk: 'block', cp: 'cpunch', ce: 'ce', dom: 'domain', fat: 'fatal', hv: 'heavy', cn: 'cancel', sn: 'sense' },
@@ -2471,9 +2511,11 @@ const GATE = {      // for each fighter the skill each button needs (a button th
   i: { cr: 'i_crouch', dash: 'i_dash', blk: 'i_block', cp: 'i_jabs', ce: 'i_mode', dom: 'i_uni', fat: 'i_fatal' },
   fl: { cr: 'fl_crouch', dash: 'fl_dash', blk: 'fl_block', ce: 'fl_mode', dom: 'fl_ult', fat: 'fl_fatal' },      // (v1.319 Flash and Gambit: the buttons; the moves of BLUE are looked at where they start, see flBzTry and gbSpTry; Gambit's MODE button is looked at in gbCardsToggle and his rod moves in gbRodM1 and gbRodDash)
   gb: { cr: 'gb_crouch', dash: 'gb_dash', blk: 'gb_block', dom: 'gb_ult', fat: 'gb_fatal' } };
+Object.assign(GATE.g, { jmp: 'jump', cw: 'cwalk', cj: 'cjump' }); Object.assign(GATE.y, { jmp: 'y_jump', cw: 'y_cwalk', cj: 'y_cjump' }); Object.assign(GATE.v, { jmp: 'v_jump' }); Object.assign(GATE.k, { jmp: 'k_jump', cw: 'k_cwalk' }); Object.assign(GATE.f, { jmp: 'f_jump', cw: 'f_cwalk', cj: 'f_cjump' }); Object.assign(GATE.r, { jmp: 'r_jump', cw: 'r_cwalk' }); Object.assign(GATE.i, { jmp: 'i_jump', cw: 'i_cwalk' }); Object.assign(GATE.fl, { jmp: 'fl_jump', cw: 'fl_cwalk', cj: 'fl_cjump' }); Object.assign(GATE.gb, { jmp: 'gb_jump', cj: 'gb_cjump' });      // (v1.320 jmp = the JUMP, cw = the CROUCH WALK, cj = the CROUCH JUMP: looked at by gateSkills in BATTLE only, see battleGate)
 const BLUES = { g: ['blue', 'tele', 'mblue'], y: ['y_div', 'y_sweep', 'y_rush', 'y_conc', 'y_elbow', 'y_upper', 'y_flash'], v: ['v_bite'], k: ['k_toon', 'k_kick', 'k_lift'], f: ['f_water', 'f_slam'], r: ['r_power', 'r_dive', 'r_combo', 'r_blast', 'r_double', 'r_triple'], i: ['i_hug', 'i_gpunch', 'i_blast', 'i_laser', 'i_spin'], fl: ['fl_blitz', 'fl_slide', 'fl_bike', 'fl_airkick', 'fl_flurry'], gb: ['gb_rip', 'gb_kick', 'gb_charge'] };
 const gateK = () => vs && vs.me === 'freddy' ? 'f' : vs && vs.me === 'cu4' ? 'r' : vs && vs.me === 'cu5' ? 'i' : vs && vs.me === 'cu8' ? 'fl' : vs && vs.me === 'cu7' ? 'gb' : meK();      // (v1.215 the key of the fighter in GATE and BLUES: meK() stays what it was, the three fighters of the shop have their own)
 const lacks = key => { if (vs && vs.me === 'cu3') { const need = SUK_GATE[key]; return !!need && !suOwn(need); } const need = GATE[gateK()][key]; return !!need && !owns(need); };      // (v1.131 Sukuna: his own skills, bought for real even in free play, see tools/sukuna.js)      // true when the fighter you play has not bought what this button needs
+const battleGate = () => !!vs && !vs.practice && !vs.story && !vs.k5 && !vs.tn && !vs.net && !vs.cv && !vs.hunt && !vs.rush;      // (v1.320 a plain BATTLE: the only place the jump and the crouch moves have to be bought; Training, the story, the challenges, the hunts and Wi-Fi keep them free)
 let lockSayAt = -1e9;
 function lockPop(now) { if (vs && vs.k5) return; if (now - lockSayAt > 1200) { lockSayAt = now; say('LOCKED: BUY IT IN SKILLS', wx, '#ff8a7a', 8, now); } }
 function gateSkills(now) {                    // every frame, before the controls are read: a move you do not own is simply not there (any fighter)
@@ -2482,6 +2524,11 @@ function gateSkills(now) {                    // every frame, before the control
   if (stickDown && lacks('cr') && !gbPerchOn()) stickDown = false;
   if ((crReq || stickDown) && stance === 'stand' && !hg && vs && !fredMe() && ce < CE_COST.crouch && !gbPerchOn()) { if (crReq) ceDeny(now); crReq = false; stickDown = false; }      // (a crouch costs 3% of the energy)
   if (dashReq && lacks('dash')) { dashReq = false; lockPop(now); }
+  if (battleGate()) {      // (v1.320 the JUMP, the CROUCH JUMP and the CROUCH WALK are skills of the shop in a Battle)
+    if (jumpReq && lacks('jmp')) { jumpReq = false; lockPop(now); }
+    else if (jumpReq && stance === 'crouch' && lacks('cj')) { jumpReq = false; lockPop(now); }
+    if (stance === 'crouch' && (keyL || keyR || padL || padR) && lacks('cw')) { keyL = keyR = padL = padR = false; if (now - lockSayAt > 4000) lockPop(now); }
+  }
   if (blockHeld && lacks('blk')) { blockHeld = false; lockPop(now); }
   if (atkReq && stance !== 'stand' && lacks('cp')) { atkReq = false; lockPop(now); }
   if (ceReq && lacks('ce')) { ceReq = false; lockPop(now); }
@@ -2802,20 +2849,20 @@ let skTab = 'g', skFb = false, skFrom = 'modes';      // (v1.255 the tab you are
 const SK_TABS = [['g', 'skTabG', SK_GOJO], ['y', 'skTabY', SK_YUJI], ['v', 'skTabV', SK_VERITY], ['k', 'skTabK', SK_CAT], ['s', 'skTabS', SK_SUKUNA], ['f', 'skTabF', SK_FREDDY], ['r', 'skTabR', SK_RYU], ['i', 'skTabI', SK_IRON], ['l', 'skTabL', SK_FLASH], ['m', 'skTabM', SK_GAMBIT], ['c', 'skTabC', SK_CHAR]], SK_OF = { y: 'yuji', v: 'verity', k: 'cat', s: 'sukuna', f: 'freddy', r: 'ryu', i: 'iron', l: 'flash', m: 'gambit' };      // (the moves of a fighter need the fighter first)
 // ---------------------------------------------------------------- v1.25 THE SKILL TREE: the SKILLS page draws every fighter as a tree. The root is the fighter (Gojo is free, the others are bought like before), every skill is a node, and a line joins a node to the skills it needs: buy a node and the nodes after it open. A tap on a node shows it on the right, UNLOCK buys it. A skill with nothing in front of it hangs on the root.
 const SK_LAY = {      // where every node sits, [column, row] (the root is column 0): a line runs from the right edge of a skill a node needs to the left edge of the node, so the cells in between have to be empty
-  g: { _root: [0, 2.5], crouch: [1, 0], cpunch: [2, 0], blue: [1, 1], mblue: [2, 1], dash: [1, 2], tele: [2, 2], purple: [3, 2.5], simple: [3, 4], block: [1, 3], ce: [1, 4], red: [2, 4], fatal: [1, 5], domain: [2, 5], heavy: [1, 6], cancel: [2, 3], sense: [1, 7], rct1: [2, 6], rct2: [3, 6], rct3: [4, 6] },
-  y: { _root: [0, 3], y_crouch: [1, 0.5], y_cpunch: [2, 0], y_sweep: [2, 1], y_dash: [1, 1.5], y_upper: [2, 2], y_block: [1, 2.5], y_ce: [1, 3.5], y_conc: [2, 3], y_elbow: [2, 4], y_zone: [2, 5], y_flash: [3, 5], y_inherit: [4, 4.5], y_pierce: [5, 3], y_shrine: [5, 4], y_cleave: [5, 5], y_simple: [5, 6], y_ult: [4, 5.7], y_fatal: [4, 6.7], y_div: [1, 6], y_rush: [2, 6], y_heavy: [1, 4.7], y_cancel: [3, 1.5], y_sense: [1, 7], y_hometown: [6, 3.5], y_rct1: [5, 7.5], y_rct2: [6, 7.5], y_rct3: [7, 7.5] },
-  v: { _root: [0, 1.7], v_crouch: [1, 0], v_bite: [1, 1], v_tele: [1, 2.2], v_block: [1, 3.4], v_drag: [2, 0.5], v_fatal: [2, 1.7], v_ball: [2, 3.4], v_scare: [3, 2.5], v_heavy: [1, 4.5], v_cancel: [3, 0.8], v_air: [2, 4.5], v_pounce: [3, 3.5], v_sense: [1, 5.6], v_rip: [3, 4.6], v_lag: [3, 5.7], v_rct1: [3, 6.9], v_rct2: [4, 6.9], v_rct3: [5, 6.9], v_rct4: [6, 6.9] },
-  k: { _root: [0, 1], k_crouch: [1, 0], k_fatal: [3, 0], k_dash: [1, 1], k_toon: [2, 1], k_stomp: [3, 1], k_kick: [3, 3], k_lift: [3, 4], k_hang: [2, 3], k_block: [1, 2], k_ult: [3, 2], k_heavy: [1, 3], k_cancel: [2, 0], k_sense: [1, 4], k_rct1: [4, 0], k_rct2: [5, 0], k_rct3: [6, 0] },
-  s: { _root: [0, 4], s_crouch: [1, 0], s_slash: [1, 1], s_air: [1, 2], s_cleave: [1, 6.5], s_cpunch: [2, 0], s_leg: [2, 1], s_dashslash: [2, 2], s_storm: [2, 3], s_dismantle: [2, 4], s_lift: [2, 5.5], s_dive: [2, 6.5], s_dcleave: [2, 7.5], s_flame: [2, 8.5], s_domain: [2, 9.5], s_fuga: [3, 9], s_rct1: [1, 11], s_rct2: [2, 11], s_rct3: [3, 11], s_fatal: [2, 12] },
-  f: { _root: [0, 2], f_crouch: [1, 0], f_slam: [2, 0], f_dash: [1, 1], f_far: [1, 2], f_block: [1, 3], f_water: [1, 4], f_dream: [2, 4], f_pierce: [1, 5], f_fatal: [2, 5] },
-  r: { _root: [0, 5.5], r_crouch: [1, 0], r_leg: [2, 0], r_dash: [1, 1], r_block: [1, 2], r_down: [1, 3], r_hard: [1, 4], r_front: [1, 5], r_power: [1, 6], r_dive: [2, 6], r_combo: [2, 7], r_fatal: [3, 7], r_dkick: [2, 8], r_mode: [1, 9.5], r_blast: [2, 9.5], r_double: [3, 9], r_triple: [3, 10], r_once: [2, 11] },
-  i: { _root: [0, 4.5], i_crouch: [1, 0], i_jabs: [2, 0], i_dash: [1, 1], i_charge: [2, 1], i_fatal: [3, 1], i_flip: [2, 2], i_block: [1, 3], i_upper: [1, 4], i_down: [1, 5], i_hug: [1, 6], i_gpunch: [2, 6], i_mode: [1, 7.5], i_blast: [2, 7.5], i_laser: [3, 7], i_spin: [3, 8], i_uni: [2, 9] },
-  l: { _root: [0, 3.5], fl_crouch: [1, 0], fl_dash: [1, 1], fl_block: [1, 2], fl_blitz: [1, 3.5], fl_slide: [2, 2.5], fl_bike: [2, 3.5], fl_airkick: [2, 4.5], fl_flurry: [2, 5.5], fl_ult: [2, 6.5], fl_fatal: [3, 2.5], fl_mode: [1, 7.5] },
-  m: { _root: [0, 4], gb_crouch: [1, 0], gb_dash: [1, 1], gb_block: [1, 2], gb_rip: [1, 3.5], gb_fatal: [2, 2.5], gb_kick: [2, 3.5], gb_charge: [2, 4.5], gb_cards: [1, 6], gb_rod: [1, 7], gb_rodm1: [2, 6.5], gb_roddash: [2, 7.5], gb_ult: [2, 8.5] },
+  g: { _root: [0, 2.5], crouch: [1, 0], cpunch: [2, 0], blue: [1, 1], mblue: [2, 1], dash: [1, 2], tele: [2, 2], purple: [3, 2.5], simple: [3, 4], block: [1, 3], ce: [1, 4], red: [2, 4], fatal: [1, 5], domain: [2, 5], heavy: [1, 6], cancel: [2, 3], sense: [1, 7], rct1: [2, 6], rct2: [3, 6], rct3: [4, 6], jump: [1, 8.3], cwalk: [2, 8.3], cjump: [2, 9.4] },
+  y: { _root: [0, 3], y_crouch: [1, 0.5], y_cpunch: [2, 0], y_sweep: [2, 1], y_dash: [1, 1.5], y_upper: [2, 2], y_block: [1, 2.5], y_ce: [1, 3.5], y_conc: [2, 3], y_elbow: [2, 4], y_zone: [2, 5], y_flash: [3, 5], y_inherit: [4, 4.5], y_pierce: [5, 3], y_shrine: [5, 4], y_cleave: [5, 5], y_simple: [5, 6], y_ult: [4, 5.7], y_fatal: [4, 6.7], y_div: [1, 6], y_rush: [2, 6], y_heavy: [1, 4.7], y_cancel: [3, 1.5], y_sense: [1, 7], y_hometown: [6, 3.5], y_rct1: [5, 7.5], y_rct2: [6, 7.5], y_rct3: [7, 7.5], y_jump: [1, 8.8], y_cwalk: [2, 8.8], y_cjump: [2, 9.9] },
+  v: { _root: [0, 1.7], v_crouch: [1, 0], v_bite: [1, 1], v_tele: [1, 2.2], v_block: [1, 3.4], v_drag: [2, 0.5], v_fatal: [2, 1.7], v_ball: [2, 3.4], v_scare: [3, 2.5], v_heavy: [1, 4.5], v_cancel: [3, 0.8], v_air: [2, 4.5], v_pounce: [3, 3.5], v_sense: [1, 5.6], v_rip: [3, 4.6], v_lag: [3, 5.7], v_rct1: [3, 6.9], v_rct2: [4, 6.9], v_rct3: [5, 6.9], v_rct4: [6, 6.9], v_jump: [1, 8.2] },
+  k: { _root: [0, 1], k_crouch: [1, 0], k_fatal: [3, 0], k_dash: [1, 1], k_toon: [2, 1], k_stomp: [3, 1], k_kick: [3, 3], k_lift: [3, 4], k_hang: [2, 3], k_block: [1, 2], k_ult: [3, 2], k_heavy: [1, 3], k_cancel: [2, 0], k_sense: [1, 4], k_rct1: [4, 0], k_rct2: [5, 0], k_rct3: [6, 0], k_jump: [1, 5.3], k_cwalk: [2, 5.3] },
+  s: { _root: [0, 4], s_crouch: [1, 0], s_slash: [1, 1], s_air: [1, 2], s_cleave: [1, 6.5], s_cpunch: [2, 0], s_leg: [2, 1], s_dashslash: [2, 2], s_storm: [2, 3], s_dismantle: [2, 4], s_lift: [2, 5.5], s_dive: [2, 6.5], s_dcleave: [2, 7.5], s_flame: [2, 8.5], s_domain: [2, 9.5], s_fuga: [3, 9], s_rct1: [1, 11], s_rct2: [2, 11], s_rct3: [3, 11], s_fatal: [2, 12], s_jump: [1, 13.3], s_cwalk: [2, 13.3] },
+  f: { _root: [0, 2], f_crouch: [1, 0], f_slam: [2, 0], f_dash: [1, 1], f_far: [1, 2], f_block: [1, 3], f_water: [1, 4], f_dream: [2, 4], f_pierce: [1, 5], f_fatal: [2, 5], f_jump: [1, 6.3], f_cwalk: [2, 6.3], f_cjump: [2, 7.4] },
+  r: { _root: [0, 5.5], r_crouch: [1, 0], r_leg: [2, 0], r_dash: [1, 1], r_block: [1, 2], r_down: [1, 3], r_hard: [1, 4], r_front: [1, 5], r_power: [1, 6], r_dive: [2, 6], r_combo: [2, 7], r_fatal: [3, 7], r_dkick: [2, 8], r_mode: [1, 9.5], r_blast: [2, 9.5], r_double: [3, 9], r_triple: [3, 10], r_once: [2, 11], r_jump: [1, 12.3], r_cwalk: [2, 12.3] },
+  i: { _root: [0, 4.5], i_crouch: [1, 0], i_jabs: [2, 0], i_dash: [1, 1], i_charge: [2, 1], i_fatal: [3, 1], i_flip: [2, 2], i_block: [1, 3], i_upper: [1, 4], i_down: [1, 5], i_hug: [1, 6], i_gpunch: [2, 6], i_mode: [1, 7.5], i_blast: [2, 7.5], i_laser: [3, 7], i_spin: [3, 8], i_uni: [2, 9], i_jump: [1, 10.3], i_cwalk: [2, 10.3] },
+  l: { _root: [0, 3.5], fl_crouch: [1, 0], fl_dash: [1, 1], fl_block: [1, 2], fl_blitz: [1, 3.5], fl_slide: [2, 2.5], fl_bike: [2, 3.5], fl_airkick: [2, 4.5], fl_flurry: [2, 5.5], fl_ult: [2, 6.5], fl_fatal: [3, 2.5], fl_mode: [1, 7.5], fl_mbar: [2, 8.8], fl_mtor: [2, 9.9], fl_mfwd: [2, 11.0], fl_mslam: [2, 12.1], fl_jump: [1, 8.8], fl_cwalk: [2, 13.2], fl_cjump: [2, 14.3] },
+  m: { _root: [0, 4], gb_crouch: [1, 0], gb_dash: [1, 1], gb_block: [1, 2], gb_rip: [1, 3.5], gb_fatal: [2, 2.5], gb_kick: [2, 3.5], gb_charge: [2, 4.5], gb_cards: [1, 6], gb_rod: [1, 7], gb_rodm1: [2, 6.5], gb_roddash: [2, 7.5], gb_ult: [2, 8.5], gb_ccharge: [2, 9.8], gb_cfan: [2, 10.9], gb_cspin: [2, 12.0], gb_ckick: [3, 12.0], gb_cride: [2, 13.1], gb_vault: [2, 14.2], gb_jump: [1, 9.8], gb_cjump: [2, 15.3] },
   c: { _root: [0, 3.5], yuji: [1, 0], verity: [1, 1], cat: [1, 2], sukuna: [1, 3], freddy: [1, 4], ryu: [1, 5], iron: [1, 6], flash: [1, 7], gambit: [1, 8] } };
 const SK_ALL = { y: 'y_hometown' };      // (v1.50 the node of a tab that needs every other node of it: no routed lines, a web of thin straight lines from every node instead)
 const SKI = {}; for (const [t, , rows] of SK_TABS) for (const r of rows) SKI[r[0]] = { r, t };
-const SK_GROOT = ['_gojo', 'GOJO', 'THE FIGHTER YOU START WITH. WALKING, JUMPING AND THE M1 COMBO ARE FREE. EVERY OTHER MOVE IS A NODE OF THE TREE: TAP A NODE TO READ IT AND UNLOCK IT, AND THE NODES AFTER IT OPEN', 0, []];
+const SK_GROOT = ['_gojo', 'GOJO', 'THE FIGHTER YOU START WITH. WALKING AND THE M1 COMBO ARE FREE. EVERY OTHER MOVE, THE JUMP INCLUDED, IS A NODE OF THE TREE: TAP A NODE TO READ IT AND UNLOCK IT, AND THE NODES AFTER IT OPEN', 0, []];
 let skSel = null, skPop = null, skNew = null;      // the node you tapped, the node you just bought, the nodes that just opened
 const skRow = id => id === '_gojo' ? SK_GROOT : id === '_fb' ? SK_FBROOT : SKI[id].r, skHas = id => id === '_gojo' || id === '_fb' || owns(id);
 const skNeeds = id => { const f = id === '_gojo' || id === '_fb' ? null : SK_OF[SKI[id].t]; return (f ? [f] : []).concat(skRow(id)[4]); }, skMiss = id => skNeeds(id).filter(r => !skHas(r));      // (the fighter and every skill in front of a node; skMiss = the ones you do not have yet)
@@ -8463,7 +8510,7 @@ NAMES[SUK_WHO] = 'SUKUNA'; CEC[SUK_WHO] = ['#2a0a12', '#d02a3a', '#ffb0b8', '#ff
 const suOwn = id => !!window.__suAll || !!PROG.own[id] || !!(vs && vs.net), suHas = () => !!window.__suAll || !!PROG.own.sukuna || !!(vs && vs.net);      // (v1.219 everything is unlocked in a Wi-Fi fight)
 const SU_HUR = ['h0', 'h1', 'h2', 'h5', 'h4', 'h5', 'h6', 'h8', 'h8', 'h9'], SU_HUR_RX = { h0: 0, h1: 1, h2: 2, h5: 5, h6: 6, h8: 8, h9: 9, h4: 9 };      // v1.154 his hit reactions: the picture row for each of the ten the game picks from (Yuji's own: the spin (3), the fall (4) and the hop (7) need more room than a 64 x 64 picture has, so 3 is the doubled-over 5, 4 (a heavy blow) the kneeling 9 and 7 the sway 8) and which of Yuji's ten each row is, for how fast it plays (15 pictures at 1.5 times the game's reaction speed, like Yuji's)
 const suHus = set => SU_HUR.map(k => { const r = k === 'h4' ? 'h9' : k; return { f: set[r], ms: 1000 / RXF15[SU_HUR_RX[k]] }; });
-const SUK_GATE = { cr: 's_crouch', cp: 's_cpunch', ce: 's_cleave', dom: 's_domain', fat: 's_fatal' };      // (the buttons lacks() asks about for him, see template.html)
+const SUK_GATE = { cr: 's_crouch', cp: 's_cpunch', ce: 's_cleave', dom: 's_domain', fat: 's_fatal', jmp: 's_jump', cw: 's_cwalk' };      // (the buttons lacks() asks about for him, see template.html)
 const SU_BLUE_ID = { 9: 's_air', 10: 's_storm', 11: 's_leg', 12: 's_dismantle', 13: 's_dashslash', 18: 's_cleave', 19: 's_lift', 20: 's_dive', 21: 's_dcleave', 22: 's_flame' };      // (the skill each BLUE move needs)
 (() => {
   const im = new Image();
@@ -20584,6 +20631,7 @@ function gbRodSet(on, now) {
   if (on) gbFx.push({ t0: now, ms: 380, x: wx + 14, y: gy - 34, big: false, small: true });
 }
 function gbRodTry(now, ctl) {      // customScene: a jump was pressed in Rod mode (the generic jump is off): the vault, from standing
+  if (gbVReq && !owns('gb_vault')) { gbVReq = false; lockPop(now); return; }      // (v1.320 the VAULT is a skill)
   const v = gbVReq, a = gbAReq, dh = gbDReq; gbVReq = gbAReq = gbDReq = false; if ((!v && !a && !dh) || !ctl || !gbRodOn() || gbS || gbDOn() || vs.ph !== 'fight' || stance !== 'stand' || cuJumpAt >= 0 || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
   if (a) { gbRodM1(now); return; } if (dh) { gbRodDash(now); return; }
   cuJumpC = cuLC = false; gbS = { kind: 'gbvault', t0: now, x0: wx, vs, A: 0, pin: null, hit: {}, lift: 0, last: now, h: 0, rx: wx + 15 }; snd('jump'); gbRings.push({ t0: now, x: wx, big: true });
@@ -20712,10 +20760,10 @@ function gbSelfHit(now, c) {      // a card hits him: 6 (10 charged), like an en
 }
 function gbCardSelf(now, c) {      // a card thrown in the air is caught 0.12 s after the throw; any card that reaches him later (after 0.3 s) is caught when he is in the air and hurts him on the ground; true when the card is gone
   if (c.spd || gbSOn() || gbDOn() || !vs || vs.ph !== 'fight') return false;
-  if (c.air && now - c.t0 >= 120) { gbRideStart(now, c); return true; }
+  if (c.air && now - c.t0 >= 120 && owns('gb_cride')) { gbRideStart(now, c); return true; }      // (v1.320 the CARD RIDE is a skill)
   if (now - c.t0 < 300) return false;
   const lift = gojoLift || 0; if (Math.abs(c.x - wx) > 9 || c.y < gy - lift - 60 || c.y > gy - lift) return false;
-  if (c.air || cuJumpAt >= 0 || lift > 3) { gbRideStart(now, c); return true; }
+  if ((c.air || cuJumpAt >= 0 || lift > 3) && owns('gb_cride')) { gbRideStart(now, c); return true; }
   if (hurtAt >= 0 && now - hurtAt < 500) return false; gbSelfHit(now, c); return true;
 }
 function gbRideStart(now, c) {      // he grabs the card with the hand that threw it: the card flies on (steered by the arm stick), he hangs from it by the arm and is dragged along behind it
@@ -20747,7 +20795,7 @@ function gbFallStep(g, S, e, d, now) {      // after the ride: he lets go and fa
 }
 function gbRelease(now) {      // the swerve forward is done: a swing that came from below (the stick was in the lower half after the wind-up) throws ALL the cards of the hand as a fan, any other swing throws one
   const C = gbCd, ya = C.hist.length ? C.hist.reduce((t, h) => t + h.y, 0) / C.hist.length : 0; C.pend = 0;
-  if (now - C.lowAt < 500 && C.hand.length >= 2 && now >= C.fanAt) gbFan(now); else gbThrow(now, ya);
+  if (now - C.lowAt < 500 && C.hand.length >= 2 && now >= C.fanAt && owns('gb_cfan')) gbFan(now); else gbThrow(now, ya);      // (v1.320 the FAN is a skill)
 }
 function gbFan(now) {      // thrown from below (wind up back, swing forward low): 3 cards leave in a fan (about 17 degrees apart); the arm stick steers all three together; 4 s wait
   const C = gbCd, cx = Math.round(VW / 2), x0 = wx + (C.hx - cx), grp = now, air = cuJumpAt >= 0 && (gojoLift || 0) > 3, n = Math.min(3, C.hand.length), mid = Math.floor(n / 2);
@@ -20777,7 +20825,7 @@ function gbDrop(now, c) {      // a card that missed (4 s up, or it hit the floo
 }
 function gbTossCard(now, c, dt) {      // a tossed card: gravity; beside him in the air = the kick; on the floor = a fallen card
   c.vy += 520 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.rv * dt; const lift = gojoLift || 0;
-  if (!gbSOn() && !gbDOn() && vs.ph === 'fight' && lift > 4 && now - c.t0 > 120 && Math.abs(c.x - wx) < 24 && c.y > gy - lift - 100 && c.y < gy - lift + 4) { gbKick(now, c); c.gone = true; return; }
+  if (!gbSOn() && !gbDOn() && vs.ph === 'fight' && lift > 4 && now - c.t0 > 120 && Math.abs(c.x - wx) < 24 && c.y > gy - lift - 100 && c.y < gy - lift + 4 && owns('gb_ckick')) { gbKick(now, c); c.gone = true; return; }
   if (c.y >= gy - 2) { c.y = gy - 2; c.toss = false; c.fall = true; c.rest = false; c.f0 = now; }
 }
 function gbFallCard(now, c, dt) {      // a fallen card: gravity, bounces (a third of the speed back), slides to a stop; walk over it to take it back into the row; gone after 12 s
@@ -20815,13 +20863,13 @@ function gbCdStep(now, cx, src) {      // every frame of the mode (gbAura): the 
   if (m >= 0.55) {      // a fast circle (4.4 rad of turning, about 250 degrees, within 1.6 s, the stick out at the edge) = hold a card out, spinning
     const th = Math.atan2(ay, ax); if (C.cth !== null) { let d = th - C.cth; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) <= 1.6) C.cum += d; else C.cah = []; /* a jump of the stick is not a turn */ }
     C.cth = th; C.cah.push({ t: now, a: C.cum }); while (C.cah.length > 1 && now - C.cah[0].t > 1600) C.cah.shift(); C.ca = C.cum - C.cah[0].a;
-    if (Math.abs(C.ca) >= 4.4) { C.cah = [{ t: now, a: C.cum }]; C.ca = 0; C.pend = 0; C.wind = 0; if (!C.spin && now >= C.spinAt && vs.ph === 'fight' && !gbSOn() && !gbDOn()) gbSpinStart(now); }
+    if (Math.abs(C.ca) >= 4.4) { C.cah = [{ t: now, a: C.cum }]; C.ca = 0; C.pend = 0; C.wind = 0; if (!C.spin && now >= C.spinAt && vs.ph === 'fight' && !gbSOn() && !gbDOn() && owns('gb_cspin')) gbSpinStart(now); }      // (v1.320 the CARD SPIN is a skill)
   } else { C.cth = null; C.cah = []; C.ca = 0; }
   if (C.spin) {      // the held card: flick the stick up (after it came back down) to toss it; 4 s and he puts it back
     if (ay > -0.4) C.spin.ok = true;
-    if (now - C.spin.t0 > 4000 || vs.ph !== 'fight') { C.hand.push(C.spin.q); C.spin = null; } else if (C.spin.ok && ay < -0.8 && now - C.spin.t0 > 250 && C.arm) gbToss(now);
+    if (now - C.spin.t0 > 4000 || vs.ph !== 'fight') { C.hand.push(C.spin.q); C.spin = null; } else if (C.spin.ok && ay < -0.8 && now - C.spin.t0 > 250 && C.arm && owns('gb_ckick')) gbToss(now);
   }
-  if (down) { if (C.restAt < 0) C.restAt = now; C.chgP = Math.min(1, (now - C.restAt) / 2000); if (C.chgP >= 1 && !C.chgDone) { C.chgDone = true; gbCharge(now); } }
+  if (down) { if (C.restAt < 0) C.restAt = now; C.chgP = Math.min(1, (now - C.restAt) / 2000); if (C.chgP >= 1 && !C.chgDone) { C.chgDone = true; if (owns('gb_ccharge')) gbCharge(now); else lockPop(now); } }      // (v1.320 the CARD CHARGE is a skill)
   else { C.restAt = -1; C.chgP = 0; C.chgDone = false; }
   if (rest && now - C.wind > 700) C.wind = 0;      // (the stick may cross the middle or the bottom on the swing: the wind-up is kept for 0.7 s)
   if (!C.wind) C.pend = 0;
@@ -20994,14 +21042,15 @@ const flBzKind = () => {      // what BLUE would start now. In the LAST RESORT m
   return dr < 0 ? 'bike' : dr > 0 ? 'slide' : 'blitz';
 };
 const flBzLift = () => flBzOn() && (flB.kind === 'bike' || flB.kind === 'airkick' || flB.kind === 'ult') ? (flB.lift || 0) : null;      // (customScene: the height of the backflip, null = not mine)
-const FL_BZ_OWN = { blitz: 'fl_blitz', slide: 'fl_slide', bike: 'fl_bike', flurry: 'fl_flurry', airkick: 'fl_airkick' };      // (v1.319 the skill each BLUE move needs)
+const FL_BZ_OWN = { blitz: 'fl_blitz', slide: 'fl_slide', bike: 'fl_bike', flurry: 'fl_flurry', airkick: 'fl_airkick' }, FL_MODE_OWN = { mbar: 'fl_mbar', mtor: 'fl_mtor', mfwd: 'fl_mfwd', mslam: 'fl_mslam' };      // (v1.320 and the four moves of the LAST RESORT mode)      // (v1.319 the skill each BLUE move needs)
 const FL_BZ_SAY = { blitz: 'BLITZ!', bike: 'BICYCLE KICK!', flurry: 'FLURRY!', slide: 'SLIDE KICK!', airkick: 'AIR KICK!', mbar: 'BARRAGE!', mtor: 'TORNADO!', mfwd: 'BLITZ!', mslam: 'SLAM!' }, FL_BZ_LAB = { blitz: 'BLITZ', bike: 'BICYCLE<br>KICK', flurry: 'AIR<br>FLURRY', slide: 'SLIDE<br>KICK', airkick: 'AIR<br>KICK', mbar: 'BARRAGE', mtor: 'TORNADO', mfwd: 'BLITZ' };
 function flBzTry(now, ctl) {      // customScene: BLUE was pressed (lpr): it starts when he is free, in a fight and the cooldown of that move is over (a press in the cooldown says WAIT); the BLITZ needs the enemy in front of him
   if (!ctl || flB || !flMe() || !dummy || dummy.ko >= 0 || dummy.cap || vs.ph !== 'fight') return;
   if (stance !== 'stand' || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
   const kind = flBzKind();
   if (kind === 'blitz' && dummy.x - wx < 8) { say('NO TARGET', wx, '#9a9aa8', 8, now); return; }
-  if (!flMOn() && !owns(FL_BZ_OWN[kind])) { lockPop(now); return; }      // (v1.319 each BLUE move of his is a skill of the shop; in the LAST RESORT mode the mode is the skill)
+  if (!flMOn() && !owns(FL_BZ_OWN[kind])) { lockPop(now); return; }
+  if (flMOn() && !owns(FL_MODE_OWN[kind])) { lockPop(now); return; }      // (v1.320)      // (v1.319 each BLUE move of his is a skill of the shop; in the LAST RESORT mode the mode is the skill)
   if (!flMOn() && !mvOk('p', kind, now)) { say('WAIT', wx, '#9a9aa8', 8, now); return; }
   if (!flMOn()) mvUse('p', kind, now); flB = { air: cuJumpAt >= 0, kind, t0: now, x0: wx, vs, hit: false, xf: null, last: now, lift: 0, pinned: false, pin: 0, done: 0, stop: false };
   if (kind === 'airkick') { flB.h0 = gojoLift || 0; flB.lift = flB.h0; cuJumpAt = -1; cuJumpC = cuLC = false; }      // (the AIR KICK takes over the jump: the script gives the height)
@@ -21395,6 +21444,7 @@ function flMSlamStep(g, P, e, d, now, dt) {      // the SLAM (in the air, ATTACK
 }
 function flSlamTry(now, ctl) {      // customScene: ATTACK was pressed in the air in the mode
   if (!ctl || flB || !flMOn() || !dummy || dummy.ko >= 0 || cuJumpAt < 0 || stance !== 'stand' || cuAtkAt >= 0 || cuDash || blkAt >= 0) return;
+  if (!owns('fl_mslam')) { lockPop(now); return; }      // (v1.320)
   flB = { kind: 'mslam', air: true, t0: now, x0: wx, vs, hit: false, last: now, lift: 0 }; say('SLAM!', wx + 14, '#ffd84a', 8, now); snd('dash', 1);
 }
 function flMStepKind(g, P, e, d, now, dt) { const k = flB.kind; return k === 'mbar' ? flMBarStep(g, P, e, d, now, dt) : k === 'mtor' ? flMTorStep(g, P, e, d, now, dt) : k === 'mfwd' ? flMFwdStep(g, P, e, d, now, dt) : flMSlamStep(g, P, e, d, now, dt); }
@@ -29897,6 +29947,17 @@ function socFigPrev(g, k, x, ring) {      // a standing Gojo in the shirt k for 
 $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
+ {
+  "v": "1.320",
+  "t": "EVERY MOVE IS IN THE SHOP: JUMP, CROUCH MOVES, FLASH AND GAMBIT VARIANTS",
+  "n": [
+   "NEW IN THE SHOP: every move that was still free is a node now, except the M1 combo and walking. Each fighter's tree has a JUMP, and a CROUCH WALK and a CROUCH JUMP for the fighters that have them. In a BATTLE a jump you have not bought is simply not there (a locked message shows); Training, the story, the challenges and Wi-Fi stay free.",
+   "FLASH: the four moves of his LAST RESORT mode are nodes now: MODE BARRAGE, MODE TORNADO, MODE BACK BLITZ and MODE SLAM (each needs the mode).",
+   "GAMBIT: his card and rod moves are nodes now: CARD CHARGE, CARD FAN, CARD SPIN, CARD TOSS + KICK, CARD RIDE and the ROD VAULT + PERCH (each needs its mode).",
+   "Nothing you had is taken away: if you already owned a fighter (Gojo is everybody's), you get the new nodes of his that match what you could already do for free. New players buy them (the jump is $80, the crouch moves $50 and $80, the mode moves $250 - $350).",
+   "Heian Sukuna and Magneto are left as they are for now (Training only, no shop)."
+  ]
+ },
  {
   "v": "1.319",
   "t": "FLASH AND GAMBIT IN BATTLE, GAMBIT AS AN ENEMY, A SCROLLING SHOP",
