@@ -139,7 +139,7 @@ function erHand(ff, sc) {      // where the giant's glove is on his picture ff (
 }
 const erGiant = (S, d, cx, ff, fa) => pendingGiants.push({ who: 'foe', sx: Math.round(cx + S.x0 - wx), ff, fa: fa === undefined ? 1 : fa, dir: S.dir, inv: !!vs.inv, strip: 'hugegrab' });
 erAdd('cthrow', { who: 'cat', gi: 3, cd: 20000, dur: 1250, p: 0.3, armor: true, ok: (d, ag) => ag >= 60 && ag <= 240,      // CARTOON THROW: his giant picks him up and throws him down on you (25; dash out of the way)
-  start(S, d) { S.x0 = d.x; S.dir = d.x >= wx ? -1 : 1; snd('boing'); say('CARTOON THROW', d.x, '#ff8fb0', 8, pnow()); },
+  start(S, d) { S.x0 = d.x; S.dir = d.x >= wx ? -1 : 1; S.tx = wx - S.dir * 6; snd('boing'); say('CARTOON THROW', d.x, '#ff8fb0', 8, pnow()); },
   tick(S, d, c) {
     const ff = c.t * CT.tossFps / 1000;
     if (ff < TOSS_REL) { S.tx = wx - S.dir * 6; d.x = S.x0; } else { const u = Math.min(1, (ff - TOSS_REL) / (TOSS_HIT - TOSS_REL)); d.x = S.x0 + (S.tx - S.x0) * (u * u * (3 - 2 * u)); S.u = u; }
