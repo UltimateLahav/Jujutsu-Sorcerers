@@ -12,8 +12,9 @@ const mgFoe = () => { const d = dummy; return d && vs && vs.ph === 'fight' && d.
 const mgAhead = () => { const d = mgFoe(); return d && d.x - wx > -4 ? d : null; };
 const mgHand = () => ({ x: wx + 24, y: gy - 46 - (gojoLift || 0) });
 const mgEase = u => 1 - (1 - u) * (1 - u), mgIn = u => u * u, mgBack2 = u => { const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); }, mgU = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-function mgReset() { if (mgS && (mgS.kind === 'grab' || mgS.kind === 'ult')) mgRelease();  mgS = null; mgM = null; mgBits.length = 0; mgTruck = null; mgPlate = null; mgSh = null; mgQ = 0; mgStormP = null; mgRod = null; mgDrops.length = 0; mgWait = { dash: 0, roof: 0, counter: 0, storm: 0, pull: 0, grab: 0 }; }
+function mgReset() { if (mgS && (mgS.kind === 'grab' || mgS.kind === 'ult' || mgS.kind === 'fat')) mgRelease();  mgS = null; mgM = null; mgBits.length = 0; mgTruck = null; mgPlate = null; mgSh = null; mgQ = 0; mgStormP = null; mgRod = null; mgDrops.length = 0; mgWait = { dash: 0, roof: 0, counter: 0, storm: 0, pull: 0, grab: 0 }; }
 function mgCancel(now) {      // a blow landed on him: he loses hold of the metal (what flies flies on, what hangs in the air falls)
+  if (mgFatOn()) return;      // (nothing stops a finisher)
   if (mgS && (mgS.kind === 'grab' || mgS.kind === 'ult')) { mgRelease(); mgRod = null; }
   if (mgM && mgM.state !== 'fly') mgDrop(now); if (mgM && mgM.state === 'fly') mgM.loose = true;
   if (mgStormP) { for (const q of mgStormP) if (q.state !== 'done') { q.state = 'fall'; q.vx = (Math.random() - 0.5) * 40; q.vy = 0; } }
@@ -129,7 +130,8 @@ function mgStep(g, now, dt) {      // customScene (the `sp` of the picture): the
   if (mgBits.length) { const pn = performance.now(); for (const b of mgBits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; if (b.y > gy + 1) { b.y = gy + 1; b.vy *= -0.3; b.vx *= 0.6; b.vr *= 0.5; } } mgBits = mgBits.filter(b => pn - b.born < 900); }
   if (hurtAt >= 0 && hurtAt !== mgSeenHurt) { mgSeenHurt = hurtAt; mgCancel(now); }      // (a blow landed: he has no hurt pictures, so hurtAt tells it)
   mgPieceStep(now, dt); mgShieldStep(now, dt); mgTruckStep(now, dt); mgStormStep(now, dt);
-  const S = mgS; if (!S) return null; if (S.vs !== vs || vs.ph !== 'fight') { mgCancel(now); return null; }
+  const S = mgS; if (!S) return null; if (S.kind === 'fat') { if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { mgRelease(); mgS = null; return null; } return mgFatStep(g, now, S); }
+  if (S.vs !== vs || vs.ph !== 'fight') { mgCancel(now); return null; }
   const t = now - S.t0, F = (a, i) => a[Math.max(0, Math.min(a.length - 1, Math.floor(i)))];
   if (S.kind === 'm1') {
     if (S.step === 0) { if (t >= 470) { mgS = null; return null; } return F(g.bl, t / 17); }      // (the hand rises and opens)
@@ -261,6 +263,7 @@ function mgFrontDraw(now, cx) {      // customScene, after him: the plate under 
     if (P.state === 'fly') { ctx.globalAlpha = 0.45; ctx.fillStyle = '#c6cfdd'; const dir = P.kind === 'pull' ? 1 : -1; if (P.kind !== 'slam') for (let i = 0; i < 4; i++) ctx.fillRect(X + dir * (13 + i * 5), Y - 4 + i * 3, 6, 1); else if (now - P.t0 > 380) for (let i = -2; i < 3; i++) ctx.fillRect(X + i * 5, Y - 26 - (i & 1) * 4, 1, 12); ctx.globalAlpha = 1; } }
   if (mgSh) { const P = mgSh, X = Math.round(cx + P.x - wx); if (P.state === 'up') { const h2 = Math.round(P.h); mgGlow(X, gy - h2 / 2, Math.round(h2 / 3), 0.18); mgPoly([[-5, 0], [-6, -h2], [-1, -h2 - 4], [6, -h2 + 2], [5, 0]], MG_C.edge, X, gy + 2, 0); mgPoly([[-3, -1], [-4, -h2 + 2], [-1, -h2 - 1], [4, -h2 + 3], [3, -1]], MG_C.mid, X, gy + 2, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 3, gy - h2 + 4, 1, Math.max(0, h2 - 6)); for (let i = 8; i < h2; i += 11) { ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 1, gy - i, 2, 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 1, gy - i + 4, 2, 1); } mgArcLine(HX, HY, X, gy - h2 * 0.6, now, 0.8); } else { mgGlow(X, gy - 30, 12, 0.18); mgMetal([[-5, -18], [6, -15], [5, 18], [-6, 14]], X, gy - 30, P.rot || 0, 1); } }
   mgStormDraw(now, cx); mgPullDraw(now, cx); mgGripDraw(now, cx); mgRodDraw(now, cx);
+  if (mgFatOn()) mgFatFront(now, cx);
   mgRoofDraw(now, cx); if (mgTruck && mgTruck.roof && !mgTruck.roof.thrown && !mgTruck.roof.fall && now - mgTruck.t0 > 120) { const R = mgTruck.roof; mgArcLine(HX, HY, Math.round(cx + R.x - wx), Math.round(R.y), now, 0.7); }
   for (const b of mgBits) mgPoly([[-b.r, -b.r * 0.6], [b.r, -b.r * 0.2], [b.r * 0.3, b.r * 0.8], [-b.r * 0.7, b.r * 0.4]], b.r > 3.5 ? MG_C.lite : MG_C.mid, Math.round(cx + b.x - wx), Math.round(b.y), b.rot);
 }
@@ -283,7 +286,7 @@ function mgPin(d, now, x, h, spin, zm) {      // the enemy is where the metal ha
   d.x = x; d.vx = 0; d.stunUntil = now + 400; d.heHeld = now + 400; d.ai = 'rest'; d.aiAt = now; d.spin = spin; d.zm = zm;
   if (h > 0.5) { if (!d.air || !d.air.hover) d.air = { at: now, h0: h, v0: 0, g: 0, kind: 'up', T: 1e9, hover: true }; d.air.h0 = h; d.airH = h; } else { d.air = null; d.airH = 0; }
 }
-function mgRelease() { const d = dummy; if (!d) return; d.spin = 0; d.zm = 0; d.heHeld = 0; if (d.air && d.air.hover) { d.air = null; d.airH = 0; } }
+function mgRelease() { const d = dummy; if (!d) return; d.flFrozen = false; d.tip = 0; d.spin = 0; d.zm = 0; d.heHeld = 0; if (d.air && d.air.hover) { d.air = null; d.airH = 0; } }
 function mgGrabTry(now) {
   if (now < mgWait.grab) { say('WAIT', wx, '#9a9aa8', 8, now); return; }
   mgWait.grab = now + 5000; mgS = { kind: 'grab', t0: now, vs, lift: 0, caught: false, thrown: false }; snd('dash', 1); gritAt(wx + 20, 8, 70, 0);
@@ -383,4 +386,108 @@ function mgRodDraw(now, cx) {      // the water pipe: the burst main in the grou
   for (const x of [-22, -2]) mgPoly([[x, -5], [x + 4, -5], [x + 4, 5], [x, 5]], MG_C.mid, X, Y, R.a);      // (the pipe's collars)
   mgPoly([[-27, -3], [-25, -3], [-25, 3], [-27, 3]], '#0c0e13', X, Y, R.a);      // (the open end)
   if (R.cut && now - R.cut < 90) { ctx.fillStyle = '#ffffff'; for (let i = -9; i <= 9; i++) ctx.fillRect(Math.round(cx + R.x + e - 8 - wx + i), Y - i, 2, 1); }
+}
+// ---------------- v1.327 MAGNETO's FATALITY (the FATAL button, key H: the others' rules, the enemy at 20 % health or less and close, half of the energy)
+// The user: "he pull the enemy up into the air and then as he looks at the user then magneto pulls all the iron in the enemy's blood make it into 3 balls and while the enemy is still in the air he mixes the 3 balls into one big ball and then throws it at the enemy opening his stomach wide open killing the enemy"
+// (asked: "looks at the user" = a close-up of his face as it is (no new picture of him). Gore as set: FULL = the stomach wide open with what is inside, CLEAN = a bloody wound, OFF = sparks only.)
+//  0.25 s he pulls the enemy up | 1.15 CLOSE-UP on his face, his eye flashes | 2.5 the iron streams out of the enemy into 3 balls | 4.2 they circle into one big ball | 5.9 THROW | 6.15 it goes through the stomach (slow motion) | 7.4 the enemy falls | 8.4 FATALITY | 9.7 K.O.
+const MF_END = 9700, MF_TITLE = 8400, MF_HIT = 6150, MF_BALLS = [[-24, -4], [22, -14], [25, 14]];      // (all kept low enough to stay on the screen: it is only 130 px high)
+const MF_Z = [[0, 1], [900, 1.2], [1150, 1.2], [1550, 4.6], [2250, 4.6], [2650, 1.2], [4200, 1.25], [5900, 1.2], [6150, 1.2], [6600, 1.2], [7400, 1.2], [8400, 1.5], [9700, 1.35]];      // (the camera: [script ms, factor])
+const mfTip = te => 1.45 * flSm(te, 7800, 8350) ** 2;
+const mfRate = te => te > MF_HIT && te < MF_HIT + 350 ? 0.3 : 1;      // (slow motion as it goes through)
+function mgFatOn() { return !!mgS && mgS.kind === 'fat' && mgS.vs === vs; }
+function mgFatState(now) {      // the FATALITY button: 0 = ready; 1 = the enemy is above 20 % health; 2 = too far away; 3 = not possible right now
+  const d = dummy; if (!vs || vs.ph !== 'fight' || mgBusy() || dom || !d || d.ko >= 0 || d.cap || d.mode !== 'fighter' || (d.vform && d.vform !== 'verity') || now - spawnAt < 900) return 3;
+  if (!(d.hp <= d.max * FAT_LOW)) return 1;
+  if (Math.abs(d.x - wx) > FAT_RANGE) return 2;
+  return hurtAt >= 0 || cuJumpAt >= 0 || cuDash || blkAt >= 0 || stance !== 'stand' || now < pStun ? 3 : 0;
+}
+function mgFatBegin(now) {      // (fatState said 0 and the energy was paid): everything else stops, the cutscene starts
+  const d = dummy; cineClear(); closeSettings(); mgReset(); mgSeize(d, now); cuAtkQ = cuLpQ = 0; cuAtkAt = cuJumpAt = -1; cuDash = null; stickCr = stickDown = false; slowAt = -1e9; slowFin = false; stopMs = 0; snd('fatalstart');
+  mgS = { kind: 'fat', t0: now, last: now, te: 0, vs, lift: 0, hit: {}, ex0: d.x, iron: [], n: 0, drops: [], splats: [] };
+}
+const mfH = () => mgFatOn() && mgS.h || 0;      // (how high he holds them)
+const mfStomach = d => [d.x, gy - mfH() - 26];      // (world place of the enemy's stomach)
+function mfBall(i, te, d) {      // where ball i is (world): beside the enemy, then circling in to the meeting point in front of him
+  const c = [d.x, gy - 30 - mfH()], M = [wx + 36, gy - 56], p = flSm(te, 4200, 5000), a = i * 2.094 + te / 110, r = 13 * (1 - p) * mgU(te, 4200, 4400);
+  return [(c[0] + MF_BALLS[i][0]) * (1 - p) + M[0] * p + Math.cos(a) * r, (c[1] + MF_BALLS[i][1]) * (1 - p) + M[1] * p + Math.sin(a) * r + Math.sin(te / 170 + i * 2) * 1.5 * (1 - p)];
+}
+function mfBig(te, d) {      // where the big ball is: it waits, is drawn back, flies into the stomach and goes on behind
+  const M = [wx + 36, gy - 56], T = mfStomach(d), back = flSm(te, 5550, 5880);
+  const A = [M[0] - 12 * back, M[1] - 3 * back];
+  if (te < 5900) return [A[0], A[1] + Math.sin(te / 140) * 1.5];
+  if (te < MF_HIT) { const u = mgIn(mgU(te, 5900, MF_HIT)); return [A[0] + (T[0] - A[0]) * u, A[1] + (T[1] - A[1]) * u]; }
+  return [T[0] + (te - MF_HIT) * 0.42, T[1] + (te - MF_HIT) * 0.02];
+}
+function mgFatStep(g, now, S) {      // the cutscene: moves the enemy and the metal, returns his picture
+  const d = dummy, dms = Math.min(50, Math.max(0, now - S.last)); S.last = now; S.te += dms * mfRate(S.te); const te = S.te, dts = dms * mfRate(te) / 1000, F = (a, i) => a[Math.max(0, Math.min(a.length - 1, Math.floor(i)))];
+  popups.length = 0; if (d.hp < flFloor(d)) d.hp = flFloor(d);
+  const up = flSm(te, 250, 1150), k = mgU(te, 7400, 7800), h = 13 * up * (1 - k * k), jit = te > 2500 && te < 4100 ? (Math.floor(te / 40) % 2 ? 1 : -1) : 0;
+  mgPin(d, now, S.ex0 + (wx + 70 - S.ex0) * up + jit + 7 * flSm(te, MF_HIT, MF_HIT + 160), 0, 0, 0); S.h = h; d.rxAt = -9999; d.flFrozen = true; d.tip = mfTip(te);      // (drawDummy lifts them by S.h, still standing; once they are down they tip over onto their back)
+  const once = (id, at) => !S.hit[id] && te >= at && (S.hit[id] = 1);
+  if (once('lift', 250)) { snd('charge'); puff(d.x, 6); gritAt(d.x, 8, 60, 0); }
+  if (once('eye', 1700)) { snd('ceon'); S.eyeAt = now; }
+  if (once('iron', 2500)) { snd('cecrackle'); snd('hurt', 3); }
+  if (once('iron2', 3200)) snd('hurt', 1);
+  if (te >= 2500 && te < 3950 && now - (S.sp || 0) > 30) { S.sp = now; for (let i = 0; i < 2; i++) S.iron.push({ t0: te, b: S.n++ % 3, x: d.x + Math.random() * 14 - 7, y: gy - h - 6 - Math.random() * 46, bend: Math.random() * 2 - 1 }); if (Math.random() < 0.25) gfBlood(S, now, d.x + Math.random() * 8 - 4, gy - h - 12 - Math.random() * 36, 2, 1, false); }
+  S.iron = S.iron.filter(q => te - q.t0 < 420);
+  if (once('mix', 4200)) { snd('charge'); snd('cecrackle'); }
+  if (once('big', 5000)) { const p = mfBig(te, d); snd('concboom'); snd('twbreak', 2); spark(p[0], p[1], 26, ['#ffffff', '#c6cfdd', '#ff5a5a'], true, 1); spark(p[0], p[1], 18, ['#ffffff', '#c6cfdd'], true, -1); shakeAmp = 3; shakeUntil = now + 220; flash(now, 90, 0.25); }
+  if (once('throw', 5900)) { snd('swing', 3); snd('dash', 1); }
+  if (once('through', MF_HIT)) { const p = mfStomach(d); S.open = true; S.hitNow = now; S.pool = now; snd('concboom'); snd('smack', 3); snd('splat'); hitStop(130); shakeAmp = 8; shakeUntil = now + 500; flash(now, 140, 0.5); gfBlood(S, now, p[0] + 5, p[1], 34, 1, true); gfBlood(S, now, p[0] - 5, p[1] + 2, 16, -1, true); }
+  if (S.open && te < 7400 && now - (S.bl || 0) > 110) { S.bl = now; const p = mfStomach(d); gfBlood(S, now, p[0] + Math.random() * 6 - 3, p[1] + 6, 2, Math.random() < 0.5 ? 1 : -1, false); }
+  if (once('land', 7800)) { snd('land', 1.6); puff(d.x, 9); shakeAmp = 4; shakeUntil = now + 260; gfBlood(S, now, d.x, gy - 4, 10, 1, true); }
+  if (once('title', MF_TITLE)) { S.titleNow = now; snd('finisher'); }
+  for (const p of S.drops) { p.vy += 380 * dts; p.x += p.vx * dts; p.y += p.vy * dts; if (p.y >= gy + 1) { p.dead = true; if (S.splats.length < 90) S.splats.push({ x: p.x, w: p.w + 1 }); } } S.drops = S.drops.filter(p => !p.dead);
+  if (te >= MF_END) { const left = Math.max(0, d.hp); mgRelease(); hits.n++; hits.dmg = Math.round(hits.dmg + left); d.hp = 0; blackUntil = now + 300; d.air = null; d.airH = 0; koDummy(now); d.koAt = now - 20000; mgS = null; return null; }
+  if (te < 250) return F(g.frames, te / 83);
+  if (te < 1150) return F(g.bl, (te - 250) / 55);
+  if (te < 2500) return F(g.bl, 14);
+  if (te < 4200) return F(g.bl, 13 + Math.sin(te / 70));
+  if (te < 5550) return F(g.bl, 12 + Math.sin(te / 90) * 2);
+  if (te < 5900) return F(g.bl, 14 - (te - 5550) / 45);
+  if (te < 7000) return F(g.bl, 7 + (te - 5900) / 30);
+  return F(g.frames, (te / 83) % g.frames.length);
+}
+function mgZoom(now) {      // customScene, at the start of the world's drawing: the camera of the FATALITY (his face at 2 s, the two of them, then the enemy)
+  if (!mgFatOn()) return; const S = mgS, te = S.te, d = dummy; let a = MF_Z[0], Z = MF_Z[MF_Z.length - 1][1]; for (const b of MF_Z) { if (te < b[0]) { Z = a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); break; } a = b; } if (Z <= 1.001 || !d) return;
+  const cx = Math.round(VW / 2), face = flSm(te, 1150, 1550) * (1 - flSm(te, 2250, 2650)), late = flSm(te, 6900, 7900) * 0.7, mid = cx + (d.x - wx) / 2, pairX = mid + (cx + d.x - wx - mid) * late, pairY = gy - 36 + 8 * late;
+  const fx = pairX + (cx + 8 - pairX) * face, fy = pairY + (gy - 49 - pairY) * face, p = Math.min(1, (Z - 1) / 1.2);
+  let px = fx + (VW / 2 - fx) * p, py = fy + (VH / 2 - 4 - fy) * p; px = Math.max(VW - Z * (VW - fx), Math.min(Z * fx, px)); py = Math.max(VH - Z * (VH - fy), Math.min(Z * fy, py));
+  ctx.translate(px, py); ctx.scale(Z, Z); ctx.translate(-fx, -fy);
+}
+function mfBallDraw(X, Y, r, now) {      // a ball of iron pixels: dark rim, a red-brown body, a moving highlight
+  if (r < 1) return; const iron = gfBloodOn() ? ['#5a2a30', '#8c4a50', '#c89094'] : ['#3a4150', '#6d778a', '#c6cfdd'];
+  for (let y = -r - 1; y <= r + 1; y++) { const w = Math.floor(Math.sqrt(Math.max(0, (r + 1) * (r + 1) - y * y))); ctx.fillStyle = '#120a0e'; ctx.fillRect(X - w, Y + y, 2 * w + 1, 1); }
+  for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); ctx.fillStyle = y > r / 3 ? iron[0] : iron[1]; ctx.fillRect(X - w, Y + y, 2 * w + 1, 1); }
+  const a = now / 160; ctx.fillStyle = iron[2]; ctx.fillRect(X - Math.round(r / 2), Y - Math.round(r / 2), Math.max(1, r >> 1), Math.max(1, r >> 2)); ctx.fillStyle = '#ffffff'; ctx.fillRect(X + Math.round(Math.cos(a) * r * 0.6), Y + Math.round(Math.sin(a) * r * 0.35), 1, 1);
+}
+function mfWound(X, Y, te) {      // the stomach wide open: a ragged red rim, the dark inside, and (FULL gore) what hangs out of it
+  if (!gfBloodOn()) return; const full = gfGore() === 0, open = Math.min(1, (te - MF_HIT) / 140), R = Math.max(2, Math.round((full ? 9 : 6) * open)), W = Math.max(2, Math.round((full ? 8 : 5) * open));
+  for (let y = -R; y <= R; y++) { const w = Math.floor(W * Math.sqrt(Math.max(0, 1 - y * y / (R * R + 1)))) + (y & 1); ctx.fillStyle = '#c21020'; ctx.fillRect(X - w, Y + y, 2 * w + 1, 1); if (w > 2 && Math.abs(y) < R - 1) { ctx.fillStyle = full ? '#1c0206' : '#7a0a10'; ctx.fillRect(X - w + 2, Y + y, 2 * w - 3, 1); } }
+  ctx.fillStyle = '#7a0a10'; ctx.fillRect(X - 3, Y + R, 1, Math.round(Math.min(14, (te - MF_HIT) / 60))); ctx.fillRect(X + 2, Y + R - 1, 1, Math.round(Math.min(9, (te - MF_HIT) / 90)));
+  if (!full) return; const hang = Math.min(1, (te - MF_HIT) / 600);
+  for (let s = 0; s < 3; s++) { const n = Math.round((8 + s * 4) * hang); for (let i = 0; i < n; i++) { const x = X - 4 + s * 3 + Math.round(Math.sin(i * 0.8 + s * 2) * 2), y = Y + 2 + i; ctx.fillStyle = '#7a2f3a'; ctx.fillRect(x - 1, y, 4, 1); ctx.fillStyle = i % 3 ? '#e8a0b0' : '#c4707f'; ctx.fillRect(x, y, 2, 1); } }
+}
+function mgFatFront(now, cx) {      // in the world (zoomed with the camera), in front of the sprites: the blood, the wound, the iron, the balls and the flash of his eye
+  const S = mgS, te = S.te, d = dummy; if (!d) return; const a0 = ctx.globalAlpha, X = x => Math.round(cx + x - wx), blood = gfBloodOn(), h = mgHand();
+  if (blood) { ctx.fillStyle = '#7a0a10'; for (const p of S.splats) ctx.fillRect(X(p.x), gy + 1 + (p.w & 1), p.w, 1); if (S.pool) { const pr = Math.round(Math.min(18, (now - S.pool) / 110)); ctx.fillStyle = '#5c070c'; ctx.fillRect(X(d.x) - pr - 2, gy + 2, 2 * pr + 4, 2); ctx.fillStyle = '#8c0e16'; ctx.fillRect(X(d.x) - pr, gy + 2, 2 * pr, 1); } }
+  if (te >= 250 && te < 5000) { const c = [d.x, gy - 30 - mfH()]; if (te < 2500) { mgGlow(X(c[0]), Math.round(c[1]), 16, 0.16 + 0.06 * Math.sin(now / 80)); mgArcLine(X(h.x), Math.round(h.y), X(c[0]) - 5, Math.round(c[1]), now, 0.7); } }
+  if (S.open) { const p = mfStomach(d); ctx.save(); ctx.translate(X(p[0]), gy - 3); ctx.rotate(mfTip(te)); mfWound(0, Math.round(p[1]) - gy + 3, te); ctx.restore(); }
+  for (const q of S.iron) { const u = (te - q.t0) / 420, B = mfBall(q.b, te, d); for (let j = 0; j < 4; j++) { const v = Math.max(0, u - j * 0.05), x = q.x + (B[0] - q.x) * v + Math.sin(v * 3.1416) * 14 * q.bend, y = q.y + (B[1] - q.y) * v - Math.sin(v * 3.1416) * 10; ctx.globalAlpha = 1 - j * 0.22; ctx.fillStyle = blood ? (j ? '#7a0a10' : '#ff3a3a') : (j ? '#4a8cff' : '#d6ecff'); ctx.fillRect(X(x), Math.round(y), j ? 1 : 2, j ? 1 : 2); } ctx.globalAlpha = 1; }
+  if (te >= 2650 && te < 5000) for (let i = 0; i < 3; i++) { const B = mfBall(i, te, d), x = X(B[0]), y = Math.round(B[1]); mgGlow(x, y, 8, 0.14); if (i === 0 || te < 4200) mgArcLine(X(h.x), Math.round(h.y), x, y, now + i * 131, 0.45); mfBallDraw(x, y, Math.round(1 + 4 * mgU(te, 2650, 3950)), now + i * 300); }
+  if (te >= 5000) { const B = mfBig(te, d), x = X(B[0]), y = Math.round(B[1]); if (te < 5900) { mgGlow(x, y, 17, 0.18); mgArcLine(X(h.x), Math.round(h.y), x, y, now, 0.8); } else { ctx.globalAlpha = 0.4; ctx.fillStyle = blood && te > MF_HIT ? '#c21020' : '#c6cfdd'; for (let i = 1; i < 6; i++) ctx.fillRect(x - 10 - i * 7, y - 4 + (i % 3) * 4, 6, 1); ctx.globalAlpha = 1; } if (x < cx + VW) mfBallDraw(x, y, te < 5120 ? Math.round(6 + 5 * mgU(te, 5000, 5120)) : 11, now); }
+  if (S.eyeAt && now - S.eyeAt < 520) { const u = (now - S.eyeAt) / 520, L = Math.round(5 * Math.sin(u * 3.1416)), ex = cx + 9, ey = gy - 52; mgGlow(ex, ey, 3, 0.35 * (1 - u)); ctx.fillStyle = '#bfe4ff'; ctx.fillRect(ex - L, ey, 2 * L + 1, 1); ctx.fillRect(ex, ey - (L >> 1), 1, (L >> 1) * 2 + 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex, ey, 1, 1); }
+  if (blood) { ctx.fillStyle = '#7a0a10'; for (const p of S.drops) ctx.fillRect(X(p.x), Math.round(p.y), p.w, 1); ctx.fillStyle = '#c21020'; for (const p of S.drops) if (p.w === 1) ctx.fillRect(X(p.x), Math.round(p.y) - 1, 1, 1); }
+  ctx.globalAlpha = a0;
+}
+function mgPost(now, cx) {      // the end of the frame (screen pixels): the vignette, the flash, the cinema bars, the word FATALITY, the fade
+  if (!mgFatOn()) return; const S = mgS, te = S.te, r = now - S.t0, a0 = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const red = gfBloodOn() && te >= 2500 && te < 5000 ? Math.pow(Math.max(0, Math.sin(now / 130)), 4) * 0.3 : 0, gr = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.3, VW / 2, VH / 2, VW * 0.65); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (0.6 * Math.min(1, r / 300)).toFixed(2) + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  if (red) { const g2 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.25, VW / 2, VH / 2, VW * 0.6); g2.addColorStop(0, 'rgba(120,0,10,0)'); g2.addColorStop(1, 'rgba(120,0,10,' + red.toFixed(2) + ')'); ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH); }
+  if (S.hitNow && now - S.hitNow < 420) { ctx.globalAlpha = Math.pow(1 - (now - S.hitNow) / 420, 2) * 0.85; ctx.fillStyle = gfBloodOn() ? '#ffd0d0' : '#ffffff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  const bh = Math.round(VH * 0.14 * flSm(r, 0, 450)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh);
+  if (S.titleNow) { const k = (now - S.titleNow) / 1000; ctx.fillStyle = 'rgba(0,0,0,' + (0.55 * Math.min(1, k / 0.3)).toFixed(2) + ')'; ctx.fillRect(0, bh, VW, VH - 2 * bh); fatTitle(k, 1); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh); }
+  if (te > MF_END - 320) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, (te - (MF_END - 320)) / 300).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  ctx.restore(); ctx.globalAlpha = a0;
 }
