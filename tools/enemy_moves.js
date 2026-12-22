@@ -21,7 +21,7 @@ function eMoveBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, befo
     else if (m.t === 'jump' && m.dx && ag > 28) d.x += toward * m.dx * dt;
     return true;
   }
-  if (d.ai === 'attack' || d.ai === 'block' || d.ai === 'dodge' || !eMoveFree(d) || dom || fd || ult || now < (d.mvNext || 0) || now - d.born < 1200 || gap < -4) return false;
+  if (d.ai === 'attack' || d.ai === 'block' || d.ai === 'dodge' || !eMoveFree(d) || (dom && !(dom.rev && dom.ph === 'town')) || fd || ult || now < (d.mvNext || 0) || now - d.born < 1200 || gap < -4) return false;
   const gi = Math.max(0, Math.min(5, vs.gi)), p = EMV.p[gi];
   // 1. your swing is coming: once for each one he may duck it, hop it or dash out of it
   const swingAt = atkAt >= 0 ? atkAt : typeof cuAtkAt === 'number' && cuAtkAt >= 0 ? cuAtkAt : -1;
@@ -37,7 +37,7 @@ function eMoveBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, befo
 function eMoveLook(now) {      // drawDummy: the picture of the move with the pictures of the enemy of this fight ({ src, info, lift }, or null: not one of these)
   const d = dummy, m = d.mv; if (!m || !vs) return null; const t = now - m.at, u = Math.max(0, Math.min(0.999, t / m.dur)), jk = m.t === 'jump', dk = m.t === 'dash' || m.t === 'bdash', lift = eJumpLift(d, now), F = (a, i) => a && a.length ? a[Math.max(0, Math.min(a.length - 1, Math.floor(i)))] : null, inv = src => src && vs.inv && src.width ? invOf(src) : src;
   const out = (src, info) => src && src !== EMPTY ? { src, info, lift } : null;
-  if (vs.foe === 'yuji') { const ys = vs.inv ? YUF.inv : YUF.norm; if (jk) return out(F(ys.jump, u * ys.jump.length), YU.jump); if (dk) { const j = m.t === 'dash' ? 0 : 1; return out(F(ys.dash[j], u * ys.dash[j].length), YU['dash' + j]); } return out(F(ys.cidle, (now / 90) % ys.cidle.length), YU.cidle); }
+  if (vs.foe === 'yuji') { const q = erYu(d), ys = q.P, I = q.I, iv = s => s && q.inv ? invOf(s) : s; if (jk) return out(iv(F(ys.jump, u * ys.jump.length)), I.jump); if (dk) { const j = m.t === 'dash' ? 0 : 1; return out(iv(F(ys.dash[j], u * ys.dash[j].length)), I.dash ? I.dash[j] : YU['dash' + j]); } return out(iv(F(ys.cidle, (now / 90) % ys.cidle.length)), I.cidle); }
   if (vs.foe === 'verity') { const name = jk ? 'jump' : dk ? 'run' : 'crouch', fi = jk ? u * 14 : dk ? (now / 40) % 15 : Math.min(14, t / 12); return out(vfr(name, fi, dk, !!vs.inv), { w: 64, h: 64, cx: 32, x0: 0, top: 0 }); }
   if (vs.foe === 'cat') { const name = jk ? 'jump' : m.t === 'dash' ? 'dashf' : m.t === 'bdash' ? 'dashb' : 'flat', I = CAT_CELL[name]; if (!I) return null; const fi = jk || dk ? u * 14 : Math.min(14, t / 16); return out(cfr(name, fi, false, !!vs.inv), { w: I[0], h: I[1], cx: I[2], x0: 0, top: I[3] }); }
   if (vs.foe === 'freddy') { const src = jk ? fredJ(Math.floor(u * 39)) : dk ? fredD(Math.floor(u * 15) % 15) : fredC(0, Math.min(14, Math.floor(t / 10))); return out(inv(src), FRED_INFO); }

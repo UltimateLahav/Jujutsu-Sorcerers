@@ -16,7 +16,8 @@ function suenTry(now, gap, ag, G, g) {      // which of his other moves starts n
   if (d.suClAt === undefined) { d.suCl = false; d.suClAt = d.born + 8000 + Math.random() * 4000; d.suClUntil = 0; d.suFuga = false; }
   if (d.suCl && now >= d.suClUntil) { d.suCl = false; d.suClAt = now + 6000 + Math.random() * 4000; snd('ceoff'); }
   else if (!d.suCl && gi >= 3 && now >= d.suClAt && Math.random() < 0.6) { d.suCl = true; d.suClUntil = now + 9000 + Math.random() * 3000; snd('ceon'); flash(now, 120, 0.2); puff(d.x, 4); say('CLEAVE!', d.x, '#ffe9a0', 8, now); }
-  CUEN[3].chain = d.suCl ? [14, 15, 16] : [0, 1, 2];      // (in the cleave mode his M1 is the two hooks and the elbow)
+  if (now >= (d.suLowAt === undefined ? d.born + 6000 : d.suLowAt)) { d.suLowAt = now + 8000 + Math.random() * 4000; if (Math.random() < 0.5) d.suLowUntil = now + 2500; }
+  CUEN[3].chain = d.suCl ? [14, 15, 16] : stance !== 'stand' || now < (d.suLowUntil || 0) ? [4, 5] : [0, 1, 2];      // (in the cleave mode his M1 is the two hooks and the elbow; v1.326 when you are crouched, and now and then anyway, it is his CROUCH PUNCHES)
   const c = [];      // (the moves that can start now: [wait key, wait ms, type, blow])
   if (d.suCl) {
     if (ag <= 46 && ok('lift', 1500)) c.push(['lift', 5000, 'sulift', 19]);

@@ -17,11 +17,14 @@ function eSpHit(k, now) { const S = dummy && dummy.sx; if (S && S === eSpLastS) 
 const eSpLaunch = (away, v, h) => { wxv = away * v; if (!gAir) { gAir = airMake(pnow(), 0, Math.sqrt(2 * AIR_G * h), AIR_G, 'up'); hurtK = AIR_RX; } };      // (you are flung: a slide and a flight)
 function eSpStart(d, type, now) {
   d.sx = { type, at: now, fired: false }; d.spT = d.spT || {}; d.spT[type] = now + ESP[type].cd; d.spNext = now + ESP[type].dur + 1500; d.ai = 'think'; d.aiAt = now; d.held = null; d.vx = 0; eSpReg();
+  if (ER[type]) { if (ER[type].start) ER[type].start(d.sx, d, now); return; }
   if (type === 'tp') { puff(d.x, 8); snd('vanish'); } else if (type === 'purple') { snd('charge'); say('HOLLOW PURPLE', d.x, '#c78bff', 8, now); } else if (type === 'void') { snd('slowin'); say('UNLIMITED VOID', d.x, '#9fd8ff', 8, now); } else if (type === 'blue') snd('charge'); else if (type === 'red') snd('redfire'); else snd('swing', 3);
 }
 function eSpEnd(d, now) { d.sx = null; d.ai = 'rest'; d.aiAt = now; d.restFor = 450 / (0.45 + GRADES[vs.gi].aggr * 0.9); }
 function eSpPick(d, now, ag, gap) {      // which move may start now (each has its grade, its distance and its wait)
   const gi = Math.max(0, Math.min(5, vs.gi)), ok = t => gi >= ESP[t].gi && now >= ((d.spT && d.spT[t]) || (t === 'purple' || t === 'void' ? d.born + 12000 : d.born + 4000)), r = Math.random, c = [];
+  for (const n in ER) { const m = ER[n]; if (m.who !== vs.foe || !m.p || !ok(n) || !m.ok(d, ag, now)) continue; if (n === 'yinh' && r() < m.p) return n; if (r() < m.p) c.push(n); }
+  if (c.length && r() < 0.55) return c[(r() * c.length) | 0];
   if (vs.foe === 'gojo') { if (ok('blue') && ag <= 220) c.push('blue'); if (ok('red') && ag >= 20 && ag <= 280) c.push('red'); if (ok('tp') && ag >= 40) c.push('tp'); if (ok('purple') && ag >= 30 && ag <= 320 && r() < 0.5) return 'purple'; if (ok('void') && ag <= 260 && r() < 0.35) return 'void'; }
   else if (vs.foe === 'yuji') { if (ok('bflash') && ag <= 110 && ag >= 16) c.push('bflash'); if (ok('pierce') && ag >= 70 && ag <= 300) c.push('pierce'); if (ok('slash') && ag <= 260) c.push('slash'); }
   else if (vs.foe === 'verity') { if (ok('rip') && ag <= 90) c.push('rip'); }
@@ -29,16 +32,17 @@ function eSpPick(d, now, ag, gap) {      // which move may start now (each has i
   return c.length ? c[(r() * c.length) | 0] : null;
 }
 function eSpBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before the fighter's own brain: true while one of these moves is running
-  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || (vs.foe !== 'gojo' && vs.foe !== 'yuji' && vs.foe !== 'verity' && vs.foe !== 'cat') || vs.ph !== 'fight') return false;
+  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || !/^(gojo|yuji|verity|cat|freddy|cu3|cu7)$/.test(vs.foe) || vs.ph !== 'fight') return false;
   const S = d.sx;
   if (!S) {
-    if (now < (d.spNext || d.born + 4000) || d.ai === 'attack' || d.vact || d.cact || d.mv || d.cap || d.air || (d.vform && d.vform !== 'verity') || dom || fd || ult || gap < -4) return false;
+    if (now < (d.spNext || d.born + 4000) || d.ai === 'attack' || d.fa || d.vact || d.cact || d.mv || d.cap || d.air || (d.vform && d.vform !== 'verity') || (dom && !(dom.rev && dom.ph === 'town')) || fd || ult || gap < -4) return false;
     d.spNext = now + 500 + Math.random() * 600; if (Math.random() > 0.25 + G.aggr * 0.3) return false; const t = eSpPick(d, now, ag, gap); if (!t) return false; eSpStart(d, t, now); return true;
   }
   const t = now - S.at, away = gap > 0 ? -1 : 1;      // (away: the direction from him to you)
-  if (now - d.rxAt < RX_DUR[d.rx] && d.rxAt > S.at) { eSpEnd(d, now); return false; }      // (your blow stopped it)
+  if (d.rxAt > S.at && !(ER[S.type] && ER[S.type].armor)) { eSpEnd(d, now); return false; }      // (your blow stopped it; this is asked once his reel is over, so any blow since the move began counts)
   const hand = d.x + (gap > 0 ? -16 : 16);
-  if (S.type === 'blue') {
+  if (ER[S.type]) ER[S.type].tick(S, d, { t, now, dt, gap, ag, toward, away });
+  else if (S.type === 'blue') {
     if (t >= 260 && !S.ox) { S.ox = wx + (gap > 0 ? 22 : -22); S.born = now; }
     if (S.ox && !S.fired) { const pull = S.ox - wx; if (Math.abs(pull) > 2 && !(dgAt >= 0)) wx += Math.sign(pull) * Math.min(Math.abs(pull), 80 * dt); shakeUntil = Math.max(shakeUntil, now + 60); shakeAmp = Math.max(shakeAmp, 1);
       if (t >= 880) { S.fired = true; if (Math.abs(wx - S.ox) <= 26) eSpHit('blue', now); snd('concboom'); spark(S.ox, gy - 32, 18, ['#9fd8ff', '#ffffff', '#4a8cff'], true, 1); } }
@@ -69,11 +73,12 @@ function eSpBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before
   } else if (S.type === 'smash') {
     if (!S.fired && t >= 450) { S.fired = true; S.wave = now; snd('land', 2); shakeUntil = now + 380; shakeAmp = 6; puff(d.x, 10); gritAt(d.x, 14, 130, 0); shockAt(d.x, 220, 90, 0.9); if (ag <= 80 && (gojoLift || 0) <= 10 && eSpHit('smash', now)) eSpLaunch(away, 260, 34); }
   }
-  if (d.sx && t >= ESP[S.type].dur) eSpEnd(d, now);
+  if (d.sx === S && t >= ESP[S.type].dur) eSpEnd(d, now);
   return !!d.sx;
 }
 function eSpLook(now) {      // drawDummy: the picture of the move ({ src, info }), or null
   const d = dummy, S = d.sx; if (!S || !vs) return null; const t = now - S.at, inv = src => src && vs.inv && src.width ? invOf(src) : src;
+  if (ER[S.type]) return ER[S.type].look ? ER[S.type].look(S, d, t) : null;
   if (vs.foe === 'gojo') { if (S.type === 'tp') { const src = teleF[Math.min(teleF.length - 1, Math.floor((t % 260) / 260 * teleF.length))]; return { src: vs.inv ? invOf(src) : src, info: D.tele }; } const k = S.type === 'red' || (S.type === 'purple' && t > 700) ? 1 : 0, set = lapseF[k], info = D['atk' + (4 + k)], fi = Math.min(set.length - 1, Math.floor((S.type === 'purple' ? t / 100 : t / 45))); const src = set[Math.min(set.length - 1, Math.max(0, fi < 9 ? fi : 9))]; return { src: vs.inv ? invOf(src) : src, info }; }      // (the enemy Gojo is drawn in the colours of foeSet: inverted when you are Gojo too)
   if (vs.foe === 'yuji') { const ys = vs.inv ? YUF.inv : YUF.norm, k = S.type === 'bflash' ? 9 : S.type === 'pierce' ? 11 : 4, fi = Math.max(0, Math.min(14, Math.floor(t / (S.type === 'bflash' ? 45 : 55)))); return { src: ys.atk[k][fi], info: YU.atk[k] }; }
   if (vs.foe === 'verity') { const fi = Math.min(14, Math.floor(t / 60)); return { src: vfr(S.got ? 'seize' : 'scare_grab', fi, false, !!vs.inv), info: { w: 64, h: 64, cx: 32, x0: 0, top: 0 } }; }
@@ -83,7 +88,8 @@ function eSpLook(now) {      // drawDummy: the picture of the move ({ src, info 
 function eSpOrb(X, Y, r, core, mid, glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(X, Y, 1, X, Y, r * 1.8); g.addColorStop(0, core); g.addColorStop(0.45, mid); g.addColorStop(1, glow); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r * 1.8, 0, 6.3); ctx.fill(); ctx.restore(); }
 function eSpDraw(now) {      // drawDummy, first: the orbs, beams, cuts and the void
   const d = dummy, S = d && d.sx; if (!S || !vs) return; const cx = Math.round(VW / 2), t = now - S.at, X = x => Math.round(cx + x - wx), dir = d.x >= wx ? -1 : 1;
-  if (S.type === 'blue' && S.ox && !S.fired) { const r = 6 + 6 * Math.min(1, (now - S.born) / 500) + Math.sin(now / 50); eSpOrb(X(S.ox), gy - 32, r, 'rgba(235,250,255,0.95)', 'rgba(70,140,255,0.7)', 'rgba(20,60,200,0)'); ctx.fillStyle = '#9fd8ff'; for (let i = 0; i < 14; i++) { const a = i * 2.4 + now / 130, q = 30 - ((now / 6 + i * 23) % 26); ctx.fillRect(X(S.ox) + Math.round(Math.cos(a) * q), gy - 32 + Math.round(Math.sin(a) * q * 0.6), 1, 1); } }
+  if (ER[S.type]) { if (ER[S.type].draw) ER[S.type].draw(S, d, t, now, cx); }
+  else if (S.type === 'blue' && S.ox && !S.fired) { const r = 6 + 6 * Math.min(1, (now - S.born) / 500) + Math.sin(now / 50); eSpOrb(X(S.ox), gy - 32, r, 'rgba(235,250,255,0.95)', 'rgba(70,140,255,0.7)', 'rgba(20,60,200,0)'); ctx.fillStyle = '#9fd8ff'; for (let i = 0; i < 14; i++) { const a = i * 2.4 + now / 130, q = 30 - ((now / 6 + i * 23) % 26); ctx.fillRect(X(S.ox) + Math.round(Math.cos(a) * q), gy - 32 + Math.round(Math.sin(a) * q * 0.6), 1, 1); } }
   else if (S.type === 'red' && S.rx && !S.fired) eSpOrb(X(S.rx), gy - 32, 7, 'rgba(255,240,240,0.95)', 'rgba(255,60,60,0.75)', 'rgba(160,0,0,0)');
   else if (S.type === 'purple') { if (t < 1400) { ctx.fillStyle = 'rgba(30,0,50,' + (0.35 * Math.min(1, t / 700)).toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); eSpOrb(X(d.x + dir * 18), gy - 36, 3 + 12 * t / 1400, 'rgba(255,240,255,0.95)', 'rgba(170,80,255,0.75)', 'rgba(80,0,160,0)'); } else if (S.px) eSpOrb(X(S.px), gy - 32, 22 + Math.sin(now / 40) * 2, 'rgba(255,240,255,0.98)', 'rgba(150,60,255,0.85)', 'rgba(70,0,150,0)'); }
   else if (S.type === 'void' && t > 120) { const a = Math.min(0.7, (t - 120) / 400) * (t > 1900 ? Math.max(0, 1 - (t - 1900) / 300) : 1); ctx.fillStyle = 'rgba(4,2,20,' + a.toFixed(2) + ')'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(220,240,255,' + Math.min(1, a * 1.4).toFixed(2) + ')'; for (let i = 0; i < 90; i++) { const h = Math.imul(i * 7919 + 13, 2246822519) >>> 0, q = ((now / 30 + (h % 97)) % 90) / 90, ang = (h % 628) / 100, rr = 6 + q * 190; ctx.fillRect(Math.round(cx + Math.cos(ang) * rr), Math.round(gy - 40 + Math.sin(ang) * rr * 0.55), q > 0.6 ? 2 : 1, 1); } }
