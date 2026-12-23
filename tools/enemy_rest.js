@@ -11,7 +11,7 @@ function erHold(now, x, lift) {      // you are held: no control, moved to the w
   pStun = Math.max(pStun, now + 160); blkAt = blkEnd = -1; blockHeld = false; atkAt = -1; atkQ = false; jumpAt = teleAt = -1; lpAt = -1; dash = null; mbAt = -1; mbPending = false; dgAt = -1; stance = 'stand'; wxv = 0; wx = x;
   if (lift > 0) { if (!gAir || !gAir.hover) gAir = { at: now, h0: 0, v0: 0, g: 0, kind: 'up', T: 1e9, hover: true }; gAir.h0 = lift; gAir.until = now + 250; } else if (gAir && gAir.hover) gAir = null;
 }
-function erFlat(now) { hurtK = 4; hurtAt = now - 480; }      // (the late picture of the heavy fall: you lie on the floor, for as long as this is said every frame)
+function erFlat(now) { hurtK = 4; hurtAt = now - 330; }      // (the middle picture of the heavy fall: you lie flat on the floor, for as long as this is said every frame; 480 showed you already getting up)
 const erShake = (now, ms, amp) => { shakeUntil = Math.max(shakeUntil, now + ms); shakeAmp = Math.max(shakeAmp, amp); };
 const erInv = src => vs && vs.inv && src && src.width ? invOf(src) : src;
 const erF = (a, fi) => a[Math.max(0, Math.min(a.length - 1, Math.floor(fi)))];
@@ -79,6 +79,7 @@ function erNegate(now) {      // your domain opened onto his SIMPLE DOMAIN: it b
 
 // ---------------------------------------------------------------- what runs beside the moves, every frame (updateFighterVs calls it first)
 function erTick(now) {
+  mgeTick(now);
   const d = dummy; if (!d || !vs) return;
   if (d.sx && (vs.ph !== 'fight' || d.ko >= 0)) d.sx = null;      // (the round is over: nothing of his move stays on the screen)
   if (vs.foe === 'yuji' && d.inhUntil && !d.homeUsed && !d.sx && !vs.story && !vs.net && vs.gi >= ER.yhome.gi && now >= d.inhUntil - 8000 && vs.ph === 'fight' && d.ko < 0 && !d.cap && !d.air && now >= d.stunUntil && !ryUlBusy() && !yu && !fd && erGrabOk(now, 200)) eSpStart(d, 'yhome', now);
@@ -329,5 +330,5 @@ erAdd('yhome', { who: 'yuji', gi: 4, cd: 1e9, dur: HD.pose + HD.face + HD.burst,
   },
   tick() {}, look(S, d, t) { return erY(d, 32, erSignFi(t)); } });
 
-function erTriggers(now, ag) { erLagTry(now, ag); erDodgeTry(now, ag); erCounterTry(now, ag); }      // (updateFighterVs, once he can act)
+function erTriggers(now, ag) { erLagTry(now, ag); erDodgeTry(now, ag); erCounterTry(now, ag); erMgTry(now, ag); }      // (updateFighterVs, once he can act)
 // ER_END

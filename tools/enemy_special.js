@@ -32,7 +32,7 @@ function eSpPick(d, now, ag, gap) {      // which move may start now (each has i
   return c.length ? c[(r() * c.length) | 0] : null;
 }
 function eSpBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before the fighter's own brain: true while one of these moves is running
-  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || !/^(gojo|yuji|verity|cat|freddy|cu3|cu7)$/.test(vs.foe) || vs.ph !== 'fight') return false;
+  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || !/^(gojo|yuji|verity|cat|freddy|cu3|cu7|cu9)$/.test(vs.foe) || vs.ph !== 'fight') return false;
   const S = d.sx;
   if (!S) {
     if (now < (d.spNext || d.born + 4000) || d.ai === 'attack' || d.fa || d.vact || d.cact || d.mv || d.cap || d.air || (d.vform && d.vform !== 'verity') || (dom && !(dom.rev && dom.ph === 'town')) || fd || ult || gap < -4) return false;

@@ -285,7 +285,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
     <h1><span class="j1">JUJUTSU</span><span class="j2">SORCERERS</span></h1><div class="seal" aria-hidden="true">呪</div>
     <button id="start" class="blink">TAP TO START</button>
     <small>BEST PLAYED IN LANDSCAPE</small>
-    <small id="ver">V1.328</small>
+    <small id="ver">V1.329</small>
   </div>
   <button id="logBtn">UPDATE LOG<b>NEW</b></button>
   <button id="codeBtn">CODES</button>
@@ -447,7 +447,7 @@ body.sc #dom,body.sc #ce,body.sc #fat,body.sc #sns{visibility:hidden}body.sc #hu
 <section id="skills" class="screen">
   <div id="skTop">
     <button id="skBack">BACK</button>
-    <div class="row"><button id="skTabG" class="sel">GOJO</button><button id="skTabY">YUJI</button><button id="skTabV">VERITY</button><button id="skTabK">CAT</button><button id="skTabS">SUKUNA</button><button id="skTabF">FREDDY</button><button id="skTabR">RYU</button><button id="skTabI">IRON MAN</button><button id="skTabL">FLASH</button><button id="skTabM">GAMBIT</button><button id="skTabC">CHARACTERS</button><button id="skTabB" style="display:none">GOJO</button></div>
+    <div class="row"><button id="skTabG" class="sel">GOJO</button><button id="skTabY">YUJI</button><button id="skTabV">VERITY</button><button id="skTabK">CAT</button><button id="skTabS">SUKUNA</button><button id="skTabF">FREDDY</button><button id="skTabR">RYU</button><button id="skTabI">IRON MAN</button><button id="skTabL">FLASH</button><button id="skTabM">GAMBIT</button><button id="skTabN">MAGNETO</button><button id="skTabC">CHARACTERS</button><button id="skTabB" style="display:none">GOJO</button></div>
     <div id="skSum"><small id="skMoney"></small><small id="skCnt"></small></div>
   </div>
   <div id="skMain"><div id="skTree"><div id="skCv"></div></div><div id="skInfo"></div></div>
@@ -2303,7 +2303,7 @@ const SK_GOJO = [      // [id, name, what it does, price, needs]
   ['rct1', 'RCT 1', 'REVERSE CURSED TECHNIQUE: WHITE CURSED ENERGY HEALS YOUR INJURIES: A RIPPED OFF LIMB, A DEAD SHOULDER, A HURT BODY PART GROWS BACK (NOT YOUR HEALTH). EACH ONE IS WHOLE AGAIN 15 SECONDS AFTER IT HAPPENED. NEEDS THE FATALITY.', 1500, ['fatal']],
   ['rct2', 'RCT 2', 'REVERSE CURSED TECHNIQUE 2: WHITE CURSED ENERGY HEALS YOUR INJURIES: A RIPPED OFF LIMB, A DEAD SHOULDER, A HURT BODY PART GROWS BACK (NOT YOUR HEALTH). EACH ONE IS WHOLE AGAIN 10 SECONDS AFTER IT HAPPENED.', 2500, ['rct1']],
   ['rct3', 'RCT 3', 'REVERSE CURSED TECHNIQUE 3: WHITE CURSED ENERGY HEALS YOUR INJURIES: A RIPPED OFF LIMB, A DEAD SHOULDER, A HURT BODY PART GROWS BACK (NOT YOUR HEALTH). UNDER 5 SECONDS: THE WORSE THE INJURY THE LONGER IT TAKES, A SMALL ONE IS HEALED ALMOST AT ONCE.', 4000, ['rct2']]];
-const SK_CHAR = [['yuji', 'YUJI ITADORI', 'FIGHT AS OR AGAINST YUJI IN VERSUS, ALL HIS MOVES', 1500, []], ['verity', 'VERITY', 'FIGHT AS OR AGAINST VERITY IN VERSUS, ALL HIS MOVES', 1800, []], ['cat', 'CARTOON CAT', 'FIGHT AS OR AGAINST THE CAT IN VERSUS, ALL HIS MOVES', 2200, []], ['sukuna', 'SUKUNA', 'THE KING OF CURSES: FIGHT AS HIM IN FREE PLAY. HIS TREE SELLS ALL HIS MOVES', 3000, []], ['freddy', 'FREDDY KRUEGER', 'THE NIGHTMARE: FIGHT AS OR AGAINST FREDDY IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 2500, []], ['ryu', 'RYU', 'THE BRAWLER: FIGHT AS OR AGAINST RYU IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 2800, []], ['iron', 'IRON MAN', 'TONY STARK IN HIS SUIT: FIGHT AS OR AGAINST IRON MAN IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 3500, []], ['flash', 'FLASH', 'THE FASTEST MAN ALIVE: FIGHT AS OR AGAINST FLASH IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 3000, []], ['gambit', 'GAMBIT', "THE RAGIN' CAJUN: FIGHT AS OR AGAINST GAMBIT IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)", 3000, []]];
+const SK_CHAR = [['yuji', 'YUJI ITADORI', 'FIGHT AS OR AGAINST YUJI IN VERSUS, ALL HIS MOVES', 1500, []], ['verity', 'VERITY', 'FIGHT AS OR AGAINST VERITY IN VERSUS, ALL HIS MOVES', 1800, []], ['cat', 'CARTOON CAT', 'FIGHT AS OR AGAINST THE CAT IN VERSUS, ALL HIS MOVES', 2200, []], ['sukuna', 'SUKUNA', 'THE KING OF CURSES: FIGHT AS HIM IN FREE PLAY. HIS TREE SELLS ALL HIS MOVES', 3000, []], ['freddy', 'FREDDY KRUEGER', 'THE NIGHTMARE: FIGHT AS OR AGAINST FREDDY IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 2500, []], ['ryu', 'RYU', 'THE BRAWLER: FIGHT AS OR AGAINST RYU IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 2800, []], ['iron', 'IRON MAN', 'TONY STARK IN HIS SUIT: FIGHT AS OR AGAINST IRON MAN IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 3500, []], ['flash', 'FLASH', 'THE FASTEST MAN ALIVE: FIGHT AS OR AGAINST FLASH IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 3000, []], ['gambit', 'GAMBIT', "THE RAGIN' CAJUN: FIGHT AS OR AGAINST GAMBIT IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)", 3000, []], ['magneto', 'MAGNETO', 'THE MASTER OF METAL: FIGHT AS OR AGAINST MAGNETO IN BATTLE. HIS TREE SELLS ALL HIS MOVES (TRAINING IS FREE)', 3000, []]];
 const SK_YUJI = [      // (v1.11) the moves of Yuji, bought like Gojo's; only walking, jumping and the M1 combo are free
   ['y_crouch', 'CROUCH', 'DOWN ON THE STICK OR KEY S: DUCK UNDER HIGH HITS (3% ENERGY)', 50, []],
   ['y_dash', 'DASH', 'A QUICK EVADE FORWARD OR BACK THAT DODGES HITS', 80, []],
@@ -2501,7 +2501,22 @@ SK_GAMBIT.push(['gb_jump', 'JUMP', "UP ON THE STICK, KEY W, THE UP ARROW OR SPAC
   ['gb_cride', 'CARD RIDE', "CARDS MODE, A CARD THROWN IN THE AIR: HE GRABS IT AND IS DRAGGED ALONG BEHIND IT, STEERED WITH THE ARM STICK", 350, ['gb_cards', 'gb_jump']],
   ['gb_vault', 'ROD VAULT + PERCH', "ROD MODE, JUMP: HE PLANTS THE ROD AND VAULTS UP IT TO PERCH ON TOP, CROUCHED, FOR AS LONG AS YOU LIKE", 300, ['gb_rod', 'gb_jump']]);
 SK_FREDDY.push(['f_spin', 'AIR SPIN GRAB', 'BLUE IN THE AIR: HE WHIRLS WITH BOTH ARMS STRETCHED OUT. AN ENEMY WITHIN REACH IS GRABBED, SWUNG ROUND AND THROWN FAR AWAY (16, 20% ENERGY)', 350, ['f_jump']]);      // (v1.323)
-const SKN = {}; for (const s of [].concat(SK_GOJO, SK_YUJI, SK_VERITY, SK_CAT, SK_SUKUNA, SK_FREDDY, SK_RYU, SK_IRON, SK_FLASH, SK_GAMBIT, SK_CHAR)) SKN[s[0]] = s[1];
+const SK_MAGNETO = [      // (v1.329 MAGNETO IN THE SHOP: he is bought in CHARACTERS ($3000), then every move but walking and the M1 (throw, pull, slam) is a node here; in TRAINING everything is free, and the enemy Magneto always has every move)
+  ['mg_crouch', 'CROUCH', 'DOWN ON THE STICK OR KEY S: DUCK DOWN (3% ENERGY). THE CROUCH JUMP, THE METAL STRAP AND THE METAL STORM NEED IT', 50, []],
+  ['mg_dash', 'PLATE DASH', 'THE DASH BUTTON: HE LIFTS HIMSELF ON A PLATE OF METAL AND SLIDES (THE STICK BACK SLIDES BACK)', 100, []],
+  ['mg_block', 'MAGNET BLOCK', 'HOLD THE BLOCK BUTTON: HIS RAISED HAND STOPS BLOWS FROM THE FRONT. ENEMIES WITH METAL ON THEM CANNOT TOUCH HIM', 80, []],
+  ['mg_roof', 'TRUCK ROOF', 'BLUE: HE TEARS THE ROOF OFF A TRUCK AND THROWS IT AT THE ENEMY (28, 7 S WAIT)', 300, []],
+  ['mg_jump', 'JUMP', 'UP ON THE STICK, KEY W, THE UP ARROW OR SPACE: A JUMP', 80, []],
+  ['mg_strap', 'METAL STRAP', 'ATTACK WHILE CROUCHED: BANDS OF METAL PIN THE ENEMY ON THEIR BACK FOR 2 S (8, 7 S WAIT)', 350, ['mg_crouch']],
+  ['mg_counter', 'METAL COUNTER', 'WALK BACK WHILE THE ENEMY ATTACKS: A PLATE COMES OUT OF THE FLOOR, TAKES THE BLOW AND IS THROWN BACK (10)', 250, ['mg_block']],
+  ['mg_grab', 'METAL GRAB', 'BLUE WHILE WALKING FORWARD: METAL WRAPS THE ENEMY, DRAGS THEM IN AND THROWS THEM BACK (18, 5 S WAIT)', 300, ['mg_roof']],
+  ['mg_storm', 'METAL STORM', 'BLUE WHILE CROUCHED: HE PULLS THE METAL OUT OF THE GROUND AND THROWS IT ALL (8 S WAIT)', 350, ['mg_roof', 'mg_crouch']],
+  ['mg_pull', 'METAL PULL', 'BLUE IN THE AIR: HE TAKES HOLD OF THE METAL ON THE ENEMY CLOTHES, DRAGS THEM IN AND THROWS THEM BACK (18, 5 S WAIT)', 300, ['mg_roof', 'mg_jump']],
+  ['mg_cjump', 'CROUCH JUMP', 'JUMP OUT OF A CROUCH (A HIGHER JUMP WITH THE SPRING)', 80, ['mg_crouch', 'mg_jump']],
+  ['mg_ult', 'ULTIMATE', 'THE ULTIMATE BUTTON: HE THROWS THE ENEMY ABOUT, RIPS A WATER PIPE OUT OF THE GROUND, SHARPENS IT AND HURLS IT', 2500, ['mg_grab']],
+  ['mg_fatal', 'FATALITY', 'THE FATAL BUTTON: FINISH A WEAK ENEMY (20% HEALTH OR LESS, CLOSE) WITH THE IRON IN THEIR BLOOD (50% ENERGY)', 1500, ['mg_strap']]
+];
+const SKN = {}; for (const s of [].concat(SK_GOJO, SK_YUJI, SK_VERITY, SK_CAT, SK_SUKUNA, SK_FREDDY, SK_RYU, SK_IRON, SK_FLASH, SK_GAMBIT, SK_MAGNETO, SK_CHAR)) SKN[s[0]] = s[1];
 const GATE = {      // for each fighter the skill each button needs (a button that is not listed is free): cr crouch, dash, blk block, cp crouched punches, ce MODE, dom DOMAIN, fat FATALITY, bl BLUE (Verity and the Cat; Gojo's and Yuji's BLUE depends on the mode, the air and the stance: gateBlue)
   g: { cr: 'crouch', dash: 'dash', blk: 'block', cp: 'cpunch', ce: 'ce', dom: 'domain', fat: 'fatal', hv: 'heavy', cn: 'cancel', sn: 'sense' },
   y: { cr: 'y_crouch', dash: 'y_dash', blk: 'y_block', cp: 'y_cpunch', ce: 'y_ce', hv: 'y_heavy', cn: 'y_cancel', sn: 'y_sense', dom: 'y_ult', fat: 'y_fatal' },
@@ -2511,10 +2526,11 @@ const GATE = {      // for each fighter the skill each button needs (a button th
   r: { cr: 'r_crouch', dash: 'r_dash', blk: 'r_block', ce: 'r_mode', dom: 'r_once', fat: 'r_fatal' },
   i: { cr: 'i_crouch', dash: 'i_dash', blk: 'i_block', cp: 'i_jabs', ce: 'i_mode', dom: 'i_uni', fat: 'i_fatal' },
   fl: { cr: 'fl_crouch', dash: 'fl_dash', blk: 'fl_block', ce: 'fl_mode', dom: 'fl_ult', fat: 'fl_fatal' },      // (v1.319 Flash and Gambit: the buttons; the moves of BLUE are looked at where they start, see flBzTry and gbSpTry; Gambit's MODE button is looked at in gbCardsToggle and his rod moves in gbRodM1 and gbRodDash)
-  gb: { cr: 'gb_crouch', dash: 'gb_dash', blk: 'gb_block', dom: 'gb_ult', fat: 'gb_fatal' } };
+  gb: { cr: 'gb_crouch', dash: 'gb_dash', blk: 'gb_block', dom: 'gb_ult', fat: 'gb_fatal' },
+  mg: { cr: 'mg_crouch', dash: 'mg_dash', blk: 'mg_block', dom: 'mg_ult', fat: 'mg_fatal', jmp: 'mg_jump', cj: 'mg_cjump' } };      // (v1.329 Magneto: his BLUE moves, the STRAP and the COUNTER are looked at where they start)
 Object.assign(GATE.g, { jmp: 'jump', cw: 'cwalk', cj: 'cjump' }); Object.assign(GATE.y, { jmp: 'y_jump', cw: 'y_cwalk', cj: 'y_cjump' }); Object.assign(GATE.v, { jmp: 'v_jump' }); Object.assign(GATE.k, { jmp: 'k_jump', cw: 'k_cwalk' }); Object.assign(GATE.f, { jmp: 'f_jump', cw: 'f_cwalk', cj: 'f_cjump' }); Object.assign(GATE.r, { jmp: 'r_jump', cw: 'r_cwalk' }); Object.assign(GATE.i, { jmp: 'i_jump', cw: 'i_cwalk' }); Object.assign(GATE.fl, { jmp: 'fl_jump', cw: 'fl_cwalk', cj: 'fl_cjump' }); Object.assign(GATE.gb, { jmp: 'gb_jump', cj: 'gb_cjump' });      // (v1.320 jmp = the JUMP, cw = the CROUCH WALK, cj = the CROUCH JUMP: looked at by gateSkills in BATTLE only, see battleGate)
-const BLUES = { g: ['blue', 'tele', 'mblue'], y: ['y_div', 'y_sweep', 'y_rush', 'y_conc', 'y_elbow', 'y_upper', 'y_flash'], v: ['v_bite'], k: ['k_toon', 'k_kick', 'k_lift'], f: ['f_water', 'f_slam', 'f_spin'], r: ['r_power', 'r_dive', 'r_combo', 'r_blast', 'r_double', 'r_triple'], i: ['i_hug', 'i_gpunch', 'i_blast', 'i_laser', 'i_spin'], fl: ['fl_blitz', 'fl_slide', 'fl_bike', 'fl_airkick', 'fl_flurry'], gb: ['gb_rip', 'gb_kick', 'gb_charge'] };
-const gateK = () => vs && vs.me === 'freddy' ? 'f' : vs && vs.me === 'cu4' ? 'r' : vs && vs.me === 'cu5' ? 'i' : vs && vs.me === 'cu8' ? 'fl' : vs && vs.me === 'cu7' ? 'gb' : meK();      // (v1.215 the key of the fighter in GATE and BLUES: meK() stays what it was, the three fighters of the shop have their own)
+const BLUES = { g: ['blue', 'tele', 'mblue'], y: ['y_div', 'y_sweep', 'y_rush', 'y_conc', 'y_elbow', 'y_upper', 'y_flash'], v: ['v_bite'], k: ['k_toon', 'k_kick', 'k_lift'], f: ['f_water', 'f_slam', 'f_spin'], r: ['r_power', 'r_dive', 'r_combo', 'r_blast', 'r_double', 'r_triple'], i: ['i_hug', 'i_gpunch', 'i_blast', 'i_laser', 'i_spin'], fl: ['fl_blitz', 'fl_slide', 'fl_bike', 'fl_airkick', 'fl_flurry'], gb: ['gb_rip', 'gb_kick', 'gb_charge'], mg: ['mg_roof', 'mg_grab', 'mg_storm', 'mg_pull'] };
+const gateK = () => vs && vs.me === 'freddy' ? 'f' : vs && vs.me === 'cu4' ? 'r' : vs && vs.me === 'cu5' ? 'i' : vs && vs.me === 'cu8' ? 'fl' : vs && vs.me === 'cu7' ? 'gb' : vs && vs.me === 'cu9' ? 'mg' : meK();      // (v1.215 the key of the fighter in GATE and BLUES: meK() stays what it was, the three fighters of the shop have their own)
 const lacks = key => { if (vs && vs.me === 'cu3') { const need = SUK_GATE[key]; return !!need && !suOwn(need); } const need = GATE[gateK()][key]; return !!need && !owns(need); };      // (v1.131 Sukuna: his own skills, bought for real even in free play, see tools/sukuna.js)      // true when the fighter you play has not bought what this button needs
 const battleGate = () => !!vs && !vs.practice && !vs.story && !vs.k5 && !vs.tn && !vs.net && !vs.cv && !vs.hunt && !vs.rush;      // (v1.320 a plain BATTLE: the only place the jump and the crouch moves have to be bought; Training, the story, the challenges, the hunts and Wi-Fi keep them free)
 let lockSayAt = -1e9;
@@ -2849,7 +2865,7 @@ function railUpd() {      // v1.256 the arrows of the mode slider grey out at th
   const sc = $('modeCards'); $('mdPrev').disabled = sc.scrollLeft <= 6; $('mdNext').disabled = sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 6;
 }
 let skTab = 'g', skFb = false, skFrom = 'modes';      // (v1.255 the tab you are on; skFb = the football shop (only its tab shows); skFrom = the screen BACK goes to)
-const SK_TABS = [['g', 'skTabG', SK_GOJO], ['y', 'skTabY', SK_YUJI], ['v', 'skTabV', SK_VERITY], ['k', 'skTabK', SK_CAT], ['s', 'skTabS', SK_SUKUNA], ['f', 'skTabF', SK_FREDDY], ['r', 'skTabR', SK_RYU], ['i', 'skTabI', SK_IRON], ['l', 'skTabL', SK_FLASH], ['m', 'skTabM', SK_GAMBIT], ['c', 'skTabC', SK_CHAR]], SK_OF = { y: 'yuji', v: 'verity', k: 'cat', s: 'sukuna', f: 'freddy', r: 'ryu', i: 'iron', l: 'flash', m: 'gambit' };      // (the moves of a fighter need the fighter first)
+const SK_TABS = [['g', 'skTabG', SK_GOJO], ['y', 'skTabY', SK_YUJI], ['v', 'skTabV', SK_VERITY], ['k', 'skTabK', SK_CAT], ['s', 'skTabS', SK_SUKUNA], ['f', 'skTabF', SK_FREDDY], ['r', 'skTabR', SK_RYU], ['i', 'skTabI', SK_IRON], ['l', 'skTabL', SK_FLASH], ['m', 'skTabM', SK_GAMBIT], ['n', 'skTabN', SK_MAGNETO], ['c', 'skTabC', SK_CHAR]], SK_OF = { y: 'yuji', v: 'verity', k: 'cat', s: 'sukuna', f: 'freddy', r: 'ryu', i: 'iron', l: 'flash', m: 'gambit', n: 'magneto' };      // (the moves of a fighter need the fighter first)
 // ---------------------------------------------------------------- v1.25 THE SKILL TREE: the SKILLS page draws every fighter as a tree. The root is the fighter (Gojo is free, the others are bought like before), every skill is a node, and a line joins a node to the skills it needs: buy a node and the nodes after it open. A tap on a node shows it on the right, UNLOCK buys it. A skill with nothing in front of it hangs on the root.
 const SK_LAY = {      // where every node sits, [column, row] (the root is column 0): a line runs from the right edge of a skill a node needs to the left edge of the node, so the cells in between have to be empty
   g: { _root: [0, 2.5], crouch: [1, 0], cpunch: [2, 0], blue: [1, 1], mblue: [2, 1], dash: [1, 2], tele: [2, 2], purple: [3, 2.5], simple: [3, 4], block: [1, 3], ce: [1, 4], red: [2, 4], fatal: [1, 5], domain: [2, 5], heavy: [1, 6], cancel: [2, 3], sense: [1, 7], rct1: [2, 6], rct2: [3, 6], rct3: [4, 6], jump: [1, 8.3], cwalk: [2, 8.3], cjump: [2, 9.4] },
@@ -2862,7 +2878,8 @@ const SK_LAY = {      // where every node sits, [column, row] (the root is colum
   i: { _root: [0, 4.5], i_crouch: [1, 0], i_jabs: [2, 0], i_dash: [1, 1], i_charge: [2, 1], i_fatal: [3, 1], i_flip: [2, 2], i_block: [1, 3], i_upper: [1, 4], i_down: [1, 5], i_hug: [1, 6], i_gpunch: [2, 6], i_mode: [1, 7.5], i_blast: [2, 7.5], i_laser: [3, 7], i_spin: [3, 8], i_uni: [2, 9], i_jump: [1, 10.3], i_cwalk: [2, 10.3] },
   l: { _root: [0, 3.5], fl_crouch: [1, 0], fl_dash: [1, 1], fl_block: [1, 2], fl_blitz: [1, 3.5], fl_slide: [2, 2.5], fl_bike: [2, 3.5], fl_airkick: [2, 4.5], fl_flurry: [2, 5.5], fl_ult: [2, 6.5], fl_fatal: [3, 2.5], fl_mode: [1, 7.5], fl_mbar: [2, 8.8], fl_mtor: [2, 9.9], fl_mfwd: [2, 11.0], fl_mslam: [2, 12.1], fl_jump: [1, 8.8], fl_cwalk: [2, 13.2], fl_cjump: [2, 14.3] },
   m: { _root: [0, 4], gb_crouch: [1, 0], gb_dash: [1, 1], gb_block: [1, 2], gb_rip: [1, 3.5], gb_fatal: [2, 2.5], gb_kick: [2, 3.5], gb_charge: [2, 4.5], gb_cards: [1, 6], gb_rod: [1, 7], gb_rodm1: [2, 6.5], gb_roddash: [2, 7.5], gb_ult: [2, 8.5], gb_ccharge: [2, 9.8], gb_cfan: [2, 10.9], gb_cspin: [2, 12.0], gb_ckick: [3, 12.0], gb_cride: [2, 13.1], gb_vault: [2, 14.2], gb_jump: [1, 9.8], gb_cjump: [2, 15.3] },
-  c: { _root: [0, 3.5], yuji: [1, 0], verity: [1, 1], cat: [1, 2], sukuna: [1, 3], freddy: [1, 4], ryu: [1, 5], iron: [1, 6], flash: [1, 7], gambit: [1, 8] } };
+  n: { _root: [0, 3], mg_crouch: [1, 0], mg_dash: [1, 1], mg_block: [1, 2], mg_roof: [1, 3.5], mg_jump: [1, 6], mg_strap: [2, 0], mg_fatal: [3, 0], mg_counter: [2, 2], mg_grab: [2, 3], mg_ult: [3, 3], mg_storm: [2, 4.2], mg_pull: [2, 5.3], mg_cjump: [2, 6.5] },
+  c: { _root: [0, 4], yuji: [1, 0], verity: [1, 1], cat: [1, 2], sukuna: [1, 3], freddy: [1, 4], ryu: [1, 5], iron: [1, 6], flash: [1, 7], gambit: [1, 8], magneto: [1, 9] } };
 const SK_ALL = { y: 'y_hometown' };      // (v1.50 the node of a tab that needs every other node of it: no routed lines, a web of thin straight lines from every node instead)
 const SKI = {}; for (const [t, , rows] of SK_TABS) for (const r of rows) SKI[r[0]] = { r, t };
 const SK_GROOT = ['_gojo', 'GOJO', 'THE FIGHTER YOU START WITH. WALKING AND THE M1 COMBO ARE FREE. EVERY OTHER MOVE, THE JUMP INCLUDED, IS A NODE OF THE TREE: TAP A NODE TO READ IT AND UNLOCK IT, AND THE NODES AFTER IT OPEN', 0, []];
@@ -4393,7 +4410,7 @@ function updateFighterVs(now, dt) {            // the grade AI (see GRADES): rea
   const dodge = ms => { d.ai = 'dodge'; d.aiAt = now; d.until = now + ms; d.dodgeUntil = now + ms; d.vx += (gap > 0 ? 1 : -1) * 250; puff(d.x, 4); say('DODGE', d.x, '#9fd8ff', 8, now); };
   // 1. a swing is coming: after his reaction time he steps out of it or raises his guard; a move you keep repeating is read (Grade 2 and up) and answered more and more
   if (atkAt >= 0 && !vs.rolled && d.ai !== 'attack' && gap > 0 && now - vs.seenAt >= G.react * (0.8 + Math.random() * 0.4) && now < atkAt + pImpMs(vs.seenK) && ag <= pMove(vs.seenK) + 4) {
-    vs.rolled = true; const habit = vs.hist.slice(-5).filter(k => k === vs.seenK).length, r = Math.random(), blk = Math.min(0.95, G.blk + (G.smart >= 1 ? 0.12 * Math.max(0, habit - 1) : 0));
+    vs.rolled = true; const habit = vs.hist.slice(-5).filter(k => k === vs.seenK).length, r = Math.random(), blk = vs.foe === MG_WHO && MG_METAL.includes(vs.me) ? 0.9 : Math.min(0.95, G.blk + (G.smart >= 1 ? 0.12 * Math.max(0, habit - 1) : 0));
     const catFoe = vs.foe === 'cat' && vs.story;      // (in the part 2 story fight the Cat never blocks: he pushes himself away with his hands instead; in Versus he blocks like the others)
     if (r < G.dodge + (catFoe ? blk : 0)) { vs.defended = true; dodge(300); return; }
     if (!catFoe && r < G.dodge + blk) { vs.defended = true; d.ai = 'block'; d.aiAt = now; d.until = now + 650; return; }
@@ -4561,7 +4578,7 @@ function fatAiState(now) {                             // the enemy's own FATALI
   return vs.hp <= PHP * FAT_LOW && Math.abs(dummy.x - wx) <= FAT_RANGE && !gojoGone && gojoLift <= 12 && dgAt < 0 && now - dummy.rxAt >= RX_DUR[dummy.rx];
 }
 function fatGo(now, dt, rev) { if (rev && vs && (vs.me === 'cu6' || vs.me === 'cu7' || vs.me === 'cu8' || vs.me === 'cu9')) return; const was = netFatBusy();      // (v1.223 the enemy's FATALITY is not made for Heian Sukuna's size: the top grades do not do it to him, nor does the admin box's FINISHER)
-  if (dom) domReset(); if (rev ? vs.foe === 'verity' : vs.me === 'verity') { vfStart(now, rev); vfFrame(now, dt); } else if (rev ? vs.foe === 'cat' : vs.me === 'cat') { cfStart(now, rev); cfFrame(now, dt); } else if (rev ? vs.foe === 'yuji' : vs.me === 'yuji') { yfStart(now, rev); yfFrame(now, dt); } else if (rev ? vs.foe === 'freddy' : fredMe()) { ffStart(now, rev); ffFrame(now, dt); } else if (rev && vs.foe === 'cu3') { if (srStart(now)) srFrame(now, dt); } else if (rev && (vs.foe === 'cu7' || vs.foe === 'cu8')) { if (enfStart(now, +vs.foe.slice(2))) srFrame(now, dt); } else if (rev ? vs.foe === 'cu4' : vs.me === 'cu4') { if (ryfStart(now, rev)) ryfFrame(now, dt); } else if (rev ? vs.foe === 'cu5' : vs.me === 'cu5') { if (irfStart(now, rev)) irfFrame(now, dt); } else { fatStart(now, rev); fatFrame(now, dt); } netFatSent(was, rev); }      // (Verity's and the Cat's FATALITY are their own cutscenes; v1.219 in a Wi-Fi fight his phone is told)
+  if (dom) domReset(); if (rev ? vs.foe === 'verity' : vs.me === 'verity') { vfStart(now, rev); vfFrame(now, dt); } else if (rev ? vs.foe === 'cat' : vs.me === 'cat') { cfStart(now, rev); cfFrame(now, dt); } else if (rev ? vs.foe === 'yuji' : vs.me === 'yuji') { yfStart(now, rev); yfFrame(now, dt); } else if (rev ? vs.foe === 'freddy' : fredMe()) { ffStart(now, rev); ffFrame(now, dt); } else if (rev && vs.foe === 'cu3') { if (srStart(now)) srFrame(now, dt); } else if (rev && vs.foe === 'cu9') { if (mgeCine(now, 'fat')) srFrame(now, dt); } else if (rev && (vs.foe === 'cu7' || vs.foe === 'cu8')) { if (enfStart(now, +vs.foe.slice(2))) srFrame(now, dt); } else if (rev ? vs.foe === 'cu4' : vs.me === 'cu4') { if (ryfStart(now, rev)) ryfFrame(now, dt); } else if (rev ? vs.foe === 'cu5' : vs.me === 'cu5') { if (irfStart(now, rev)) irfFrame(now, dt); } else { fatStart(now, rev); fatFrame(now, dt); } netFatSent(was, rev); }      // (Verity's and the Cat's FATALITY are their own cutscenes; v1.219 in a Wi-Fi fight his phone is told)
 function fatUI(now) {                                  // the button: only in a match, dark until it can be used, then it glows
   const col = $('fat').parentNode; col.classList.toggle('vs', !!vs); col.classList.toggle('vy', !!vs && vs.me === 'verity'); col.classList.toggle('yj', !!vs && vs.me === 'yuji'); col.classList.toggle('kt', !!vs && vs.me === 'cat'); col.classList.toggle('nt', !!vs && !!vs.net); col.classList.toggle('nb', !!vs && !!vs.net && vs.me !== 'gojo'); $('hud').classList.toggle('vs', !!vs); $('pauseBtn').style.display = vs && vs.net ? 'none' : ''; if (vs) $('fat').classList.toggle('rdy', fatState(now) === 0);
 }
@@ -5323,7 +5340,7 @@ function headlessF(c) {      // (v1.52) Freddy's picture without the head, for V
   g.globalCompositeOperation = 'source-atop'; for (const [x, n, i] of [[28, 8, 1], [30, 13, 0], [32, 7, 2], [34, 11, 1]]) { g.fillStyle = BLD[i]; g.fillRect(x, 19, 1, n); }
   FHL.set(c, r); return r;
 }
-const CUHL = new Map(), CU_NECK = { 3: [34, 23], 4: [31, 21], 5: [34, 12] };      // (v1.214 where the neck is in the pictures of Sukuna, Ryu and Iron Man: the column of its middle, and the row the head is cut off at)
+const CUHL = new Map(), CU_NECK = { 3: [34, 23], 4: [31, 21], 5: [34, 12], 6: [34, 23], 7: [32, 15], 8: [31, 14], 9: [37, 19] };      // (v1.214 where the neck is in the pictures of Sukuna, Ryu and Iron Man: the column of its middle, and the row the head is cut off at)
 function cuHeadless(n, c) {      // (v1.214) the picture of Sukuna, Ryu or Iron Man without the head, for Verity's bite: the columns of the head above the cut are gone, a red stump stands on the neck and blood runs down his chest
   let r = CUHL.get(c); if (r) return r; const [nx, ny] = CU_NECK[n]; r = document.createElement('canvas'); r.width = c.width; r.height = c.height; const g = r.getContext('2d'); g.drawImage(c, 0, 0); g.clearRect(nx - 9, 0, 20, ny);
   g.fillStyle = BLD[0]; g.fillRect(nx - 3, ny - 1, 6, 2); g.fillStyle = BLD[1]; g.fillRect(nx - 4, ny, 8, 2); g.fillStyle = BLD[2]; g.fillRect(nx - 4, ny + 2, 8, 1);
@@ -5791,7 +5808,7 @@ function cfVictim(s, now) {      // the victim's picture while he stands there: 
   if (vk === 'gojo') return { img: idleF[ph % idleF.length], hx: D.idle.cx - D.idle.x0, top: D.idle.top || 0 };
   if (vk === 'yuji') return { img: YUF.norm.idle[ph % 15], hx: YU.idle.cx - YU.idle.x0, top: YU.idle.top || 0 };
   if (vk === 'verity') return { img: vfr('idle', now / 100, true, false), hx: 32, top: 0 };
-  if (vk === 'cu3' || vk === 'cu4' || vk === 'cu5' || vk === 'cu6') { const g = CU_GAME[+vk.slice(2)], fr = g.vic || g.frames; return { img: fr[ph % fr.length], hx: 32, top: 1 }; }      // (v1.189 Sukuna or Ryu as the victim; v1.190 Iron Man too)
+  if (/^cu\d$/.test(vk)) { const g = CU_GAME[+vk.slice(2)], fr = g.vic || g.frames; return { img: fr[ph % fr.length], hx: 32, top: 1 }; }      // (v1.189 Sukuna or Ryu as the victim; v1.190 Iron Man too)
   if (vk === 'freddy') { const im = fredF(ph); return { img: s.inv && im !== EMPTY && im.width ? invOf(im) : im, hx: FRED_INFO.cx - FRED_INFO.x0, top: FRED_INFO.top }; }      // (v1.52: Freddy, not a Cat; v1.188 inverted when he is the enemy of a Freddy)
   return { img: cfr('idle', now / 83, true, s.inv), hx: 32, top: 0 };
 }
@@ -6015,7 +6032,8 @@ function drawGiantNow(who) {      // the HUGE Cat of CARTOON ATTACK: his own 15 
     ctx.drawImage(src, Math.round(-36 * s), Math.round(gy + 4 - 64 * s), Math.round(128 * s), Math.round(64 * s));      // (feet on the ground, anchor column 36: his head is far above the top of the screen)
     ctx.restore();
   }
-  if (who === 'foe' && pendingEnemy) { const p = pendingEnemy; pendingEnemy = null; p(); }      // (the enemy Cat who summoned his giant: on top of it)
+  if (who === 'foe' && pendingEnemy) { const p = pendingEnemy; pendingEnemy = null; p(); }
+  if (who === 'foe') mgeFront(pnow());      // (v1.329 the metal of the enemy Magneto, over you)      // (the enemy Cat who summoned his giant: on top of it)
 }
 function catScene(now, dt) {      // one frame of a Versus match with the Cartoon Cat as the player: the controls, then the picture (the enemy, the HUD and the effects are the shared ones)
   const c = cp || (cp = cpNew()), el = Math.max(0, now - spawnAt), t = Math.min(1, el / 900), e = 1 - Math.pow(1 - t, 3), cx = Math.round(VW / 2), dizzy = now < (vs.cStun || 0), fear = now < pStun;      // (fear: the enemy's JUMPSCARE has him; dizzy: he got up after 5 s on the floor)
@@ -6305,7 +6323,7 @@ function yfKit(foe, rev) {      // (rev: the enemy Yuji does it to you, so the v
   if (foe === 'verity') return veVictim();
   if (foe === 'cat') return catVictim();
   if (foe === 'freddy') return freddyVictim();
-  if (foe === 'cu3' || foe === 'cu4' || foe === 'cu5') return cuVictim(+foe.slice(2));      // (v1.208 Iron Man too)
+  if (/^cu\d$/.test(foe)) return cuVictim(+foe.slice(2));      // (v1.208 Iron Man too)
   if (foe === 'yuji') return rev ? yuVictim() : YFK || (YFK = victimKit(YUF.inv.idle, YUF.inv.rx, k => k < 0 ? YU.idle : YU.rx[k]));
   const inv = !rev && !!(vs && vs.inv);
   return { vF: inv ? dumF : idleF, vRx: inv ? rxI : rxN, vRxW: rxW, vW: dumW, vB: dumB, vi: k => k < 0 ? D.idle : D['rx' + k], fs: 1 };
@@ -8186,7 +8204,7 @@ function customScene(now, dt) {      // one frame of a match with a CUSTOM chara
   if (g && g.ry && ryUl) ryUlBack(now, cx, x, y);      // (v1.172 the beam of his ULTIMATE is behind him)
   if (g && g.ir) irWorld(g, now, cx, x, y, src);      // (v1.195 the beam of his BLAST is behind him too: his hand and arm stay in front of it; v1.196 the LASER the same, and the hole it made in the enemy)
   if (src && vs.net) netPic(src, cx, x - (src.ox || 0), y, lift);      // (v1.219 Wi-Fi: the other phone draws the picture I am drawn with, see tools/wifi.js)
-  if (src) { const gsrc = gdActive('p') ? goreSrc('p', src, (px, py) => ({ x: wx + (x + px - cx), y: y + py - gy })) : src; const ox = src.ox || 0; rofCapBegin(); ctx.save(); if (grp) irGrpTf(grp); if (g && g.he && heSpSx !== 1) { const hx = x - ox + 32; ctx.translate(hx, 0); ctx.scale(heSpSx, 1); ctx.translate(-hx, 0); } ctx.beginPath(); ctx.rect(x - ox, y + ry, src.width, 64 + (g && g.eh || 0) - ry); ctx.clip(); ctx.globalAlpha = Math.min(1, t * 2); const hA = g && g.he && src.heR ? heArmSet(src) : null; if (hA) heArmsDraw(hA, true, x - ox, y); ctx.drawImage(gsrc, x - ox, y); if (hurtAt >= 0 && now - hurtAt < 70) ctx.drawImage(whiteOf(gsrc), x - ox, y); if (hA) heArmsDraw(hA, false, x - ox, y); ctx.restore(); rofCapEnd(now, cx); }      // (v1.235 Heian Sukuna's BLOCK and CATCH pictures show his body without arms: each arm is a straight picture of its own on its shoulder, the far pair behind the body and the near pair in front of it)      // (v1.192 a WIDE picture, Iron Man's charge lying flat: c.ox = how many columns more it has on the left of the usual window)      // (v1.128 GRAPHIC DAMAGE: without the limbs he has lost)
+  if (src) { const gsrc = gdActive('p') ? goreSrc('p', src, (px, py) => ({ x: wx + (x + px - cx), y: y + py - gy })) : src; const ox = src.ox || 0; rofCapBegin(); ctx.save(); if (grp) irGrpTf(grp); if (g && g.he && heSpSx !== 1) { const hx = x - ox + 32; ctx.translate(hx, 0); ctx.scale(heSpSx, 1); ctx.translate(-hx, 0); } if (g && g.mg) mgLean(now, cx, hurting ? hf / hn : -1); ctx.beginPath(); ctx.rect(x - ox, y + ry, src.width, 64 + (g && g.eh || 0) - ry); ctx.clip(); ctx.globalAlpha = Math.min(1, t * 2); const hA = g && g.he && src.heR ? heArmSet(src) : null; if (hA) heArmsDraw(hA, true, x - ox, y); ctx.drawImage(gsrc, x - ox, y); if (hurtAt >= 0 && now - hurtAt < 70) ctx.drawImage(whiteOf(gsrc), x - ox, y); if (hA) heArmsDraw(hA, false, x - ox, y); ctx.restore(); rofCapEnd(now, cx); }      // (v1.235 Heian Sukuna's BLOCK and CATCH pictures show his body without arms: each arm is a straight picture of its own on its shoulder, the far pair behind the body and the near pair in front of it)      // (v1.192 a WIDE picture, Iron Man's charge lying flat: c.ox = how many columns more it has on the left of the usual window)      // (v1.128 GRAPHIC DAMAGE: without the limbs he has lost)
   if (g && g.mg) { mgFxDraw(now, x, y); mgFrontDraw(now, cx); } drawGiantNow('foe'); cuDrawVfx(now, cx); cuDrawShots(now, cx); if (g && g.ir && g.bh) irBhFx(g, now, cx, x, y, src); if (g && g.ry) ryDraw(now, cx, x, y, src); if (g && g.gb) gbFront(now, cx);      // (v1.301 the scrap, the glow of his hand and the explosions of Gambit's special, in front of the sprites)
    if (g && g.blue) { suFlDraw(now, cx, x, y); suDomFront(now, cx, x, y, dt); suFgDraw(now, dt, cx, x, y, src); }      // (v1.120 the flames, the slime, the bow, the fire arrows and the burning enemy of the FLAME mode; v1.124 the slashes, flashes and words of the ULTIMATE)
   if (t < 1) { const R = 6 + t * 70; ctx.fillStyle = 'rgba(255,225,110,' + (1 - t) + ')'; for (let a = 0; a < 64; a++) { const th = a / 64 * 6.2832; ctx.fillRect(Math.round(cx + Math.cos(th) * R), Math.round(y + 34 + (g && g.eh ? g.eh >> 1 : 0) + Math.sin(th) * R * 0.45), 1, 1); } ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, 0.55 - t * 1.8) + ')'; ctx.fillRect(0, 0, VW, VH); }      // (it appears with a ring and a flash, like the others)
@@ -9723,6 +9741,7 @@ function srCut(s, now, u, X, hy) {      // your head is cut (the first time at f
   if (s.gs < 2) { s.cutU = u; if (s.gs === 0) { snd('splat'); for (let i = 0, n = SET.lite ? 10 : 26; i < n; i++) suFgP(s, X + (Math.random() - 0.5) * 12, hy + 4 + Math.random() * 12, (Math.random() - 0.3) * 70, -20 - Math.random() * 60, 0.6 + Math.random() * 0.8, ['#c4121c', '#ff2a3a', '#7a0f1e'][i % 3], i % 5 === 0 ? 2 : 1, 260); } }
 }
 function srFrame(now, dt) {
+  if (sr.mge) { mgeCineFrame(now, dt); return; }      // (v1.329 the enemy Magneto's scenes)
   if (sr.enf) { enfFrame(now, dt); return; }      // (v1.322 the fatalities of Flash and Gambit on you, tools/enfat.js)
   const s = sr, S = SU_FAT, g = CU_GAME[3], K = s.K, cx = Math.round(VW / 2), F0 = S.rep + S.track, END = F0 + SR_FALL, once = (k, fn) => { if (!s.did[k]) { s.did[k] = 1; fn(); } };
   keyL = keyR = padL = padR = jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = blockHeld = false; fatReq = 0; cuAtkQ = cuLpQ = 0;
@@ -22455,7 +22474,7 @@ NAMES[MG_WHO] = 'MAGNETO'; CEC[MG_WHO] = ['#2a0a14', '#ff3a4a', '#ffd0d4', '#ff7
   const a = new Image(); a.onload = () => {
     const set = {}; let k0 = 0; MG_ROWS.forEach(([k, n]) => { set[k] = Array.from({ length: n }, (_, i) => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(a, (k0 + i) * 64, 0, 64, 64, 0, 0, 64, 64); return c; }); k0 += n; });
     const spans = list => cuWiden(list.map(c => cuSpan(suAlpha(c), r => r - 1))), body = spans(set.frames), bodyC = spans(set.ci), hs = Object.values(body).map(v => v[1]).sort((x, y) => x - y);      // (the widest every row of his idle pictures gets: his body in the hitboxes of the enemy's blows (bodyC: crouched), and the middle of the rows' reach for the push)
-    CU_GAME[9] = { name: 'MAGNETO', frames: set.frames, walk: set.walk, jump: set.jump, cr: set.cr, ci: set.ci, cj: set.cj, jc: set.jc, bl: set.bl, blF: MG_BLF, crMs: 20, hj: MG_HJ, hu: [], ko: [], df: [], db: [], atk: [], an: [], rdy: [], cl: [], ev: [], set: [], vfx: [], vxs: [], tipAll: [], body, bodyC, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 12, mg: true, st: { ...cuStats(null), fw: 46, bk: 40, cw: 0 } };      // (no wbk: customScene plays the walk backward when he walks back; no cwk: crouched he stays where he is (cw 0); 12 pictures a second: a step of his feet lasts 0.4 s, about the speed he walks; crMs: how long a picture of the crouch lasts: 15 pictures of 20 ms; bl: his BLOCK, blF its pictures a second)
+    CU_GAME[9] = { name: 'MAGNETO', frames: set.frames, walk: set.walk, jump: set.jump, cr: set.cr, ci: set.ci, cj: set.cj, jc: set.jc, bl: set.bl, blF: MG_BLF, crMs: 20, hj: MG_HJ, hu: set.frames.slice(0, 6), hus: [], ko: [], df: [], db: [], atk: [], an: [], rdy: [], cl: [], ev: [], set: [], vfx: [], vxs: [], tipAll: [], body, bodyC, push: Math.max(6, hs.length ? hs[hs.length >> 1] : 6), cs: null, wf: 12, mg: true, st: { ...cuStats(null), fw: 46, bk: 40, cw: 0 } };      // (no wbk: customScene plays the walk backward when he walks back; no cwk: crouched he stays where he is (cw 0); 12 pictures a second: a step of his feet lasts 0.4 s, about the speed he walks; crMs: how long a picture of the crouch lasts: 15 pictures of 20 ms; bl: his BLOCK, blF its pictures a second)
   };
   a.src = MG_PNG;
 })();
@@ -22539,7 +22558,7 @@ function eSpPick(d, now, ag, gap) {      // which move may start now (each has i
   return c.length ? c[(r() * c.length) | 0] : null;
 }
 function eSpBrain(now, dt, gap, ag, toward, G) {      // updateFighterVs, before the fighter's own brain: true while one of these moves is running
-  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || !/^(gojo|yuji|verity|cat|freddy|cu3|cu7)$/.test(vs.foe) || vs.ph !== 'fight') return false;
+  const d = dummy; if (vs.story || vs.k5 || vs.tn || vs.net || !/^(gojo|yuji|verity|cat|freddy|cu3|cu7|cu9)$/.test(vs.foe) || vs.ph !== 'fight') return false;
   const S = d.sx;
   if (!S) {
     if (now < (d.spNext || d.born + 4000) || d.ai === 'attack' || d.fa || d.vact || d.cact || d.mv || d.cap || d.air || (d.vform && d.vform !== 'verity') || (dom && !(dom.rev && dom.ph === 'town')) || fd || ult || gap < -4) return false;
@@ -22618,7 +22637,7 @@ function erHold(now, x, lift) {      // you are held: no control, moved to the w
   pStun = Math.max(pStun, now + 160); blkAt = blkEnd = -1; blockHeld = false; atkAt = -1; atkQ = false; jumpAt = teleAt = -1; lpAt = -1; dash = null; mbAt = -1; mbPending = false; dgAt = -1; stance = 'stand'; wxv = 0; wx = x;
   if (lift > 0) { if (!gAir || !gAir.hover) gAir = { at: now, h0: 0, v0: 0, g: 0, kind: 'up', T: 1e9, hover: true }; gAir.h0 = lift; gAir.until = now + 250; } else if (gAir && gAir.hover) gAir = null;
 }
-function erFlat(now) { hurtK = 4; hurtAt = now - 480; }      // (the late picture of the heavy fall: you lie on the floor, for as long as this is said every frame)
+function erFlat(now) { hurtK = 4; hurtAt = now - 330; }      // (the middle picture of the heavy fall: you lie flat on the floor, for as long as this is said every frame; 480 showed you already getting up)
 const erShake = (now, ms, amp) => { shakeUntil = Math.max(shakeUntil, now + ms); shakeAmp = Math.max(shakeAmp, amp); };
 const erInv = src => vs && vs.inv && src && src.width ? invOf(src) : src;
 const erF = (a, fi) => a[Math.max(0, Math.min(a.length - 1, Math.floor(fi)))];
@@ -22686,6 +22705,7 @@ function erNegate(now) {      // your domain opened onto his SIMPLE DOMAIN: it b
 
 // ---------------------------------------------------------------- what runs beside the moves, every frame (updateFighterVs calls it first)
 function erTick(now) {
+  mgeTick(now);
   const d = dummy; if (!d || !vs) return;
   if (d.sx && (vs.ph !== 'fight' || d.ko >= 0)) d.sx = null;      // (the round is over: nothing of his move stays on the screen)
   if (vs.foe === 'yuji' && d.inhUntil && !d.homeUsed && !d.sx && !vs.story && !vs.net && vs.gi >= ER.yhome.gi && now >= d.inhUntil - 8000 && vs.ph === 'fight' && d.ko < 0 && !d.cap && !d.air && now >= d.stunUntil && !ryUlBusy() && !yu && !fd && erGrabOk(now, 200)) eSpStart(d, 'yhome', now);
@@ -22936,7 +22956,7 @@ erAdd('yhome', { who: 'yuji', gi: 4, cd: 1e9, dur: HD.pose + HD.face + HD.burst,
   },
   tick() {}, look(S, d, t) { return erY(d, 32, erSignFi(t)); } });
 
-function erTriggers(now, ag) { erLagTry(now, ag); erDodgeTry(now, ag); erCounterTry(now, ag); }      // (updateFighterVs, once he can act)
+function erTriggers(now, ag) { erLagTry(now, ag); erDodgeTry(now, ag); erCounterTry(now, ag); erMgTry(now, ag); }      // (updateFighterVs, once he can act)
 // ER_END
 // ================================================================ v1.323 FREDDY'S AIR SPIN GRAB (this file is spliced into the page right before Magneto's moves)
 // The user: "add to freddy Kruger that when he uses his special which jumping he will spin with his arms stretching and if he is in range of the enemy then he will grab the enemy and throw him far away".
@@ -23043,11 +23063,11 @@ function mgTick(g, now, ctl, atk, dsh, lpr) {      // customScene: what was pres
   if (atk) { if (mgBusy()) mgQ = now + 500; else if (ctl) mgM1(now); else mgQ = now + 300; }
   if (mgQ > now && !mgBusy() && ctl && stance === 'stand' && !(mgM && mgM.state === 'fly')) { mgQ = 0; mgM1(now); }
   if (dsh && ctl && !mgBusy() && stance === 'stand' && cuJumpAt < 0 && blkAt < 0) mgDash(now);
-  if (lpr && ctl && !mgBusy() && blkAt < 0) { if (cuJumpAt >= 0) mgPullTry(now); else if (stance === 'crouch') mgStormTry(now); else if (stance === 'stand') { if (mgFwd()) mgGrabTry(now); else mgRoofTry(now); } }      // (v1.325 BLUE: in the air the METAL PULL, crouched the METAL STORM, standing the TRUCK ROOF; v1.326 walking forward the METAL GRAB)
+  if (lpr && ctl && !mgBusy() && blkAt < 0) { const can = id => owns(id) || (lockPop(now), false); if (cuJumpAt >= 0) { if (can('mg_pull')) mgPullTry(now); } else if (stance === 'crouch') { if (can('mg_storm')) mgStormTry(now); } else if (stance === 'stand') { if (mgFwd()) { if (can('mg_grab')) mgGrabTry(now); } else if (can('mg_roof')) mgRoofTry(now); } }      // (v1.325 BLUE: in the air the METAL PULL, crouched the METAL STORM, standing the TRUCK ROOF; v1.326 walking forward the METAL GRAB)
   if (domReq && ctl && !mgBusy() && blkAt < 0 && stance === 'stand' && cuJumpAt < 0) mgUltTry(now);
 }
 function mgM1(now) {      // the next of the three blows of his M1
-  if ((stance === 'crouch' || stance === 'down') && cuJumpAt < 0 && blkAt < 0) { mgStrapTry(now); return; }      // (v1.328 crouched, ATTACK is the METAL STRAP)
+  if ((stance === 'crouch' || stance === 'down') && cuJumpAt < 0 && blkAt < 0) { if (owns('mg_strap')) mgStrapTry(now); else lockPop(now); return; }      // (v1.328 crouched, ATTACK is the METAL STRAP)
   if (stance !== 'stand' || cuJumpAt >= 0 || blkAt >= 0) return; if (mgM && mgM.state === 'fly') { mgQ = now + 500; return; }
   const step = mgM ? (mgM.state === 'hover' ? 1 : mgM.state === 'held' ? 2 : 0) : 0;
   if (step === 0) { mgM = { state: 'tear', t0: now, x: wx + 30, y: gy + 2, rot: 0, hit: false, until: 0, r: 9 }; gritAt(wx + 30, 8, 90, 0); puff(wx + 30, 5); snd('twbreak', 1); shakeUntil = now + 120; shakeAmp = 2; }
@@ -23067,13 +23087,14 @@ function mgRoofTry(now) {
 function mgWalkBack(now) {      // gojoHit and the enemy's beam ask: is he walking backwards with his hands free? (then he counters)
   return mgMe() && !mgBusy() && now >= mgWait.counter && stance === 'stand' && cuJumpAt < 0 && blkAt < 0 && hurtAt < 0 && (keyL || padL) && !(keyR || padR) && !!dummy && dummy.x > wx - 4 && vs.ph === 'fight';
 }
-function mgCounter(now) {      // the plate comes out of the floor between him and the blow, takes it, and is thrown back
+function mgCounter(now) {      // (v1.329 bought in the shop: see mgGuardHit)
+  if (!owns('mg_counter')) return;      // the plate comes out of the floor between him and the blow, takes it, and is thrown back
   mgWait.counter = now + 1100; mgS = { kind: 'counter', t0: now, vs, lift: 0 }; mgSh = { state: 'up', t0: now, x: wx + 24, y: gy, h: 4, hit: false };
   shakeUntil = now + 120; shakeAmp = 2; snd('block'); snd('twbreak', 1); gritAt(wx + 24, 8, 90, 0); puff(wx + 24, 5); spark(wx + 27, gy - 32, 14, ['#ffffff', '#9fd8ff', '#c6cfdd'], true, 1); say('METAL!', wx + 20, '#9fd8ff', 8, now); mgFx = { at: now };
 }
 function mgGuardHit(now) {      // does the metal take this blow? (the counter for the half second it lasts, and the walk back that starts one)
   if (mgBusy() && mgS.kind === 'counter' && now - mgS.t0 < 520) { spark(wx + 27, gy - 32, 6, ['#ffffff', '#9fd8ff'], false, 1); snd('block'); return true; }
-  if (mgWalkBack(now)) { mgCounter(now); return true; }
+  if (owns('mg_counter') && mgWalkBack(now)) { mgCounter(now); return true; }
   return false;
 }
 const mgDodge = now => mgBusy() && mgS.kind === 'dash' && now - mgS.t0 < 420;      // (rising on his plate: the blow goes under him)
@@ -23101,10 +23122,10 @@ function mgStormStep(now, dt) {      // the metal of the storm: out of the floor
   }
   if (!live) mgStormP = null;
 }
-function mgStormDraw(now, cx) {      // the earth that lifts and the pieces: pipes, plates, bolts and a girder, lit blue while he holds them
-  const P = mgStormP; if (!P) return; const t = now - (P.t0 || now);
-  if (t < 700) { const u = mgEase(Math.min(1, t / 400)), dn = t > 420 ? Math.min(1, (t - 420) / 280) : 0; ctx.globalAlpha = 1 - dn; for (let i = 0; i < 9; i++) { const x = Math.round(cx - 52 + i * 13), y = gy + 3 - Math.round(u * (7 + (i * 5) % 9)) + Math.round(dn * 9); mgPoly([[-6, 0], [-4, -4 - (i % 3)], [5, -3], [7, 0]], '#4a3b30', x, y, (i % 2 ? 0.12 : -0.1) * u); mgPoly([[-4, -2], [-2, -3], [3, -2], [4, -1]], '#7a6450', x, y, 0); } ctx.globalAlpha = 1; }
-  const h = mgHand(), HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
+function mgStormDraw(now, cx, P = mgStormP, h = mgHand(), mid = cx) {      // the earth that lifts and the pieces: pipes, plates, bolts and a girder, lit blue while he holds them
+  if (!P) return; const t = now - (P.t0 || now);
+  if (t < 700) { const u = mgEase(Math.min(1, t / 400)), dn = t > 420 ? Math.min(1, (t - 420) / 280) : 0; ctx.globalAlpha = 1 - dn; for (let i = 0; i < 9; i++) { const x = Math.round(mid - 52 + i * 13), y = gy + 3 - Math.round(u * (7 + (i * 5) % 9)) + Math.round(dn * 9); mgPoly([[-6, 0], [-4, -4 - (i % 3)], [5, -3], [7, 0]], '#4a3b30', x, y, (i % 2 ? 0.12 : -0.1) * u); mgPoly([[-4, -2], [-2, -3], [3, -2], [4, -1]], '#7a6450', x, y, 0); } ctx.globalAlpha = 1; }
+  const HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
   for (const q of P) {
     if (q.state === 'done' || q.state === 'ground') continue; const X = Math.round(cx + q.x - wx), Y = Math.round(q.y);
     if (q.state !== 'fall') mgGlow(X, Y, q.big ? 10 : 6, 0.2);
@@ -23140,10 +23161,12 @@ function mgHit(dmg, now, o, x) {      // a piece of metal at world x hits the en
   return true;
 }
 function mgShatter(x, y, n) { for (let i = 0; i < n; i++) mgBits.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 140, vy: -30 - Math.random() * 110, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 18, born: performance.now(), r: 2 + Math.random() * 3 }); if (mgBits.length > 60) mgBits.splice(0, mgBits.length - 60); }
+function mgBitsStep(dt) { if (!mgBits.length) return; const pn = performance.now(); for (const b of mgBits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; if (b.y > gy + 1) { b.y = gy + 1; b.vy *= -0.3; b.vx *= 0.6; b.vr *= 0.5; } } mgBits = mgBits.filter(b => pn - b.born < 900); }
+function mgBitsDraw(cx) { for (const b of mgBits) mgPoly([[-b.r, -b.r * 0.6], [b.r, -b.r * 0.2], [b.r * 0.3, b.r * 0.8], [-b.r * 0.7, b.r * 0.4]], b.r > 3.5 ? MG_C.lite : MG_C.mid, Math.round(cx + b.x - wx), Math.round(b.y), b.rot); }
 function mgDrop(now) { if (!mgM) return; mgShatter(mgM.x, mgM.y, 6); mgM = null; }
 function mgStep(g, now, dt) {      // customScene (the `sp` of the picture): the metal moves, and his picture while a move goes on (null = his own)
   dt = Math.min(0.05, dt || 0.016);
-  if (mgBits.length) { const pn = performance.now(); for (const b of mgBits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; if (b.y > gy + 1) { b.y = gy + 1; b.vy *= -0.3; b.vx *= 0.6; b.vr *= 0.5; } } mgBits = mgBits.filter(b => pn - b.born < 900); }
+  mgBitsStep(dt);
   if (hurtAt >= 0 && hurtAt !== mgSeenHurt) { mgSeenHurt = hurtAt; mgCancel(now); }      // (a blow landed: he has no hurt pictures, so hurtAt tells it)
   mgPieceStep(now, dt); mgShieldStep(now, dt); mgTruckStep(now, dt); mgStormStep(now, dt); mgTieStep(now);
   const S = mgS; if (!S) return null; if (S.kind === 'fat') { if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { mgRelease(); mgS = null; return null; } return mgFatStep(g, now, S); }
@@ -23270,6 +23293,13 @@ function mgRoofDraw(now, cx) {      // the roof panel: on the truck, then in the
   if (t > 420) for (const s of [-1, 1]) mgPoly([[s * 31, -4], [s * 37, -7 * (s < 0 ? 1 : 0.6)], [s * 34, 1]], MG_C.lite, X, Y, R.rot);      // (its torn corners)
   ctx.globalAlpha = 1;
 }
+function mgShieldDraw(now, cx, SH, h = mgHand()) {      // the counter's plate: up out of the floor, then thrown
+  { const HX = Math.round(cx + h.x - wx), HY = Math.round(h.y), P = SH, X = Math.round(cx + P.x - wx); if (P.state === 'up') { const h2 = Math.round(P.h); mgGlow(X, gy - h2 / 2, Math.round(h2 / 3), 0.18); mgPoly([[-5, 0], [-6, -h2], [-1, -h2 - 4], [6, -h2 + 2], [5, 0]], MG_C.edge, X, gy + 2, 0); mgPoly([[-3, -1], [-4, -h2 + 2], [-1, -h2 - 1], [4, -h2 + 3], [3, -1]], MG_C.mid, X, gy + 2, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 3, gy - h2 + 4, 1, Math.max(0, h2 - 6)); for (let i = 8; i < h2; i += 11) { ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 1, gy - i, 2, 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 1, gy - i + 4, 2, 1); } mgArcLine(HX, HY, X, gy - h2 * 0.6, now, 0.8); } else { mgGlow(X, gy - 30, 12, 0.18); mgMetal([[-5, -18], [6, -15], [5, 18], [-6, 14]], X, gy - 30, P.rot || 0, 1); } }
+}
+function mgLean(now, cx, u) {      // your Magneto has no hurt pictures: he leans back when hit, lies flat when knocked down or pinned, and topples when beaten
+  let a = 0; if (vs.ph === 'ko' && vs.who === 'enemy') a = -1.45 * Math.min(1, (now - vs.koAt) / 520) ** 2; else if (hurtK === 4 && hurtAt >= 0 && now - hurtAt < 700 && (now < pStun || u >= 0)) a = -1.45; else if (u >= 0) a = -0.3 * Math.sin(Math.PI * u);
+  if (a) { ctx.translate(cx, gy - 3); ctx.rotate(a); ctx.translate(-cx, 3 - gy); }
+}
 function mgBackDraw(now, cx) {      // customScene, before the enemy is drawn: the truck (and the plate under his feet)
   if (!mgMe()) return; ctx.imageSmoothingEnabled = false; mgTruckDraw(now, cx);
 }
@@ -23278,11 +23308,11 @@ function mgFrontDraw(now, cx) {      // customScene, after him: the plate under 
   if (mgPlate && mgPlate.w > 2) { const P = mgPlate, X = Math.round(cx + P.x - wx), Y = Math.round(P.y), w = P.w / 2; mgGlow(X, Y + 3, Math.round(w * 0.6), 0.2); mgPoly([[-w - 1, -2], [w + 1, -2], [w - 3, 5], [-w + 4, 5]], MG_C.edge, X, Y, 0); mgPoly([[-w, -1], [w, -1], [w - 4, 3], [-w + 5, 3]], MG_C.mid, X, Y, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - Math.round(w), Y - 1, Math.round(w * 2), 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 6, Y + 1, 3, 1); ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 4, Y + 1, 2, 1); }
   if (mgM) { const P = mgM, X = Math.round(cx + P.x - wx), Y = Math.round(P.y); mgGlow(X, Y, Math.round((P.r || 9) + 4), 0.18 + 0.07 * Math.sin(now / 60)); if (P.state !== 'fly' || P.kind !== 'throw') mgArcLine(HX, HY, X, Y, now, P.state === 'hover' ? 0.45 : 0.85); mgMetal(MG_SLAB, X, Y, P.rot, (P.r || 9) / 9);
     if (P.state === 'fly') { ctx.globalAlpha = 0.45; ctx.fillStyle = '#c6cfdd'; const dir = P.kind === 'pull' ? 1 : -1; if (P.kind !== 'slam') for (let i = 0; i < 4; i++) ctx.fillRect(X + dir * (13 + i * 5), Y - 4 + i * 3, 6, 1); else if (now - P.t0 > 380) for (let i = -2; i < 3; i++) ctx.fillRect(X + i * 5, Y - 26 - (i & 1) * 4, 1, 12); ctx.globalAlpha = 1; } }
-  if (mgSh) { const P = mgSh, X = Math.round(cx + P.x - wx); if (P.state === 'up') { const h2 = Math.round(P.h); mgGlow(X, gy - h2 / 2, Math.round(h2 / 3), 0.18); mgPoly([[-5, 0], [-6, -h2], [-1, -h2 - 4], [6, -h2 + 2], [5, 0]], MG_C.edge, X, gy + 2, 0); mgPoly([[-3, -1], [-4, -h2 + 2], [-1, -h2 - 1], [4, -h2 + 3], [3, -1]], MG_C.mid, X, gy + 2, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 3, gy - h2 + 4, 1, Math.max(0, h2 - 6)); for (let i = 8; i < h2; i += 11) { ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 1, gy - i, 2, 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 1, gy - i + 4, 2, 1); } mgArcLine(HX, HY, X, gy - h2 * 0.6, now, 0.8); } else { mgGlow(X, gy - 30, 12, 0.18); mgMetal([[-5, -18], [6, -15], [5, 18], [-6, 14]], X, gy - 30, P.rot || 0, 1); } }
+  if (mgSh) mgShieldDraw(now, cx, mgSh);
   mgStormDraw(now, cx); mgPullDraw(now, cx); mgGripDraw(now, cx); mgRodDraw(now, cx); mgTieDraw(now, cx);
   if (mgFatOn()) mgFatFront(now, cx);
   mgRoofDraw(now, cx); if (mgTruck && mgTruck.roof && !mgTruck.roof.thrown && !mgTruck.roof.fall && now - mgTruck.t0 > 120) { const R = mgTruck.roof; mgArcLine(HX, HY, Math.round(cx + R.x - wx), Math.round(R.y), now, 0.7); }
-  for (const b of mgBits) mgPoly([[-b.r, -b.r * 0.6], [b.r, -b.r * 0.2], [b.r * 0.3, b.r * 0.8], [-b.r * 0.7, b.r * 0.4]], b.r > 3.5 ? MG_C.lite : MG_C.mid, Math.round(cx + b.x - wx), Math.round(b.y), b.rot);
+  mgBitsDraw(cx);
 }
 function mgLabel() { return stance === 'crouch' || stance === 'down' ? 'STRAP' : mgM && mgM.state === 'held' ? 'SLAM' : mgM && (mgM.state === 'hover' || (mgM.state === 'fly' && mgM.kind === 'throw')) ? 'PULL' : 'THROW'; }
 function mgUIUpdate() {      // the BLUE button says what it does from here; the DOMAIN button is his ULTIMATE
@@ -23340,7 +23370,7 @@ function mgUltStep(g, now, dt, t) {
     mgPin(d, now, wx + ax + (bx - ax) * k, A[2] + (B[2] - A[2]) * k, A[3] + (B[3] - A[3]) * k, A[4] + (B[4] - A[4]) * k);
     while (S.ev < MG_TOY.length && t >= MG_TOY[S.ev][0]) {      // (arrived: the thud, the damage, the word)
       const E = MG_TOY[S.ev++]; if (E[6]) say(E[6], d.x, '#9fd8ff', 8, now + 40); snd('swing', S.ev % 3);
-      if (E[5]) { d.dodgeUntil = 0; d.down = 0; cuHit(E[5], now, { gb: true, knock: 0, sy: 30 + E[2] }, d.x, 40, -40); shakeUntil = now + 180; shakeAmp = E[5] >= 20 ? 6 : 3; hitStop(E[5] >= 20 ? 110 : 45); }
+      if (E[5]) { d.dodgeUntil = 0; d.down = 0; if (S.onHit) S.onHit(E[5], now); else cuHit(E[5], now, { gb: true, knock: 0, sy: 30 + E[2] }, d.x, 40, -40); shakeUntil = now + 180; shakeAmp = E[5] >= 20 ? 6 : 3; hitStop(E[5] >= 20 ? 110 : 45); }
       if (E[4] > 1.5) { flash(now, 110, 0.45); snd('land', 2); }      // (they hit the screen)
       if (E[5] >= 20) { puff(d.x, 10); gritAt(d.x, 14, 140, 0); shockAt(d.x, 130, 60, 0.7); snd('concboom'); }
       if (d.ko >= 0) { mgRelease(); mgS = null; return null; }
@@ -23379,10 +23409,10 @@ function mgUltStep(g, now, dt, t) {
   if (t < 6550) return F(g.jump, 4 + (t - 6200) / 50);
   return F(g.bl, 14 - (t - 6550) / 50);
 }
-function mgGripDraw(now, cx) {      // the metal wrapped round the enemy, turning and growing with them, and the field from his hand to it
-  const S = mgS, d = dummy; if (!S || !d || (S.kind !== 'grab' && S.kind !== 'ult') || (S.kind === 'grab' && (!S.caught || S.thrown))) return;
+function mgGripDraw(now, cx, S = mgS, d = dummy, h = mgHand()) {      // the metal wrapped round the enemy, turning and growing with them, and the field from his hand to it
+  if (!S || !d || (S.kind !== 'grab' && S.kind !== 'ult') || (S.kind === 'grab' && (!S.caught || S.thrown))) return;
   const t = now - S.t0, w = S.kind === 'grab' ? mgEase(mgU(t, 180, 320)) : mgEase(mgU(t, 120, 600)), loose = S.kind === 'ult' && t > 4350;
-  if (w <= 0) return; const EX = Math.round(cx + d.x - wx), lift = d.airH || 0, zm = d.zm || 1, mid = gy - 28 - lift, h = mgHand(), HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
+  if (w <= 0) return; const EX = Math.round(cx + d.x - wx), lift = d.airH || 0, zm = d.zm || 1, mid = gy - 28 - lift, HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
   if (!loose) mgArcLine(HX, HY, EX - 4, Math.round(gy + 2 + (mid - gy - 2) * zm), now, 0.9);
   ctx.save(); ctx.translate(EX, gy + 2); ctx.scale(zm, zm); ctx.translate(0, -(gy + 2)); if (d.spin) { ctx.translate(0, mid); ctx.rotate(d.spin); ctx.translate(0, -mid); }
   [-16, 0, 15].forEach((dy, i) => { const u = mgEase(Math.max(0, Math.min(1, w * 1.6 - i * 0.3))); if (u <= 0) return; const y = Math.round(gy + 2 + (mid + dy - gy - 2) * u), r = i === 1 ? 11 : 9, n = Math.round(34 * u);      // (each strip rises from the floor and closes round them)
@@ -23466,12 +23496,13 @@ function mgFatStep(g, now, S) {      // the cutscene: moves the enemy and the me
   if (te < 7000) return F(g.bl, 7 + (te - 5900) / 30);
   return F(g.frames, (te / 83) % g.frames.length);
 }
-function mgZoom(now) {      // customScene, at the start of the world's drawing: the camera of the FATALITY (his face at 2 s, the two of them, then the enemy)
-  if (!mgFatOn()) return; const S = mgS, te = S.te, d = dummy; let a = MF_Z[0], Z = MF_Z[MF_Z.length - 1][1]; for (const b of MF_Z) { if (te < b[0]) { Z = a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); break; } a = b; } if (Z <= 1.001 || !d) return;
+function mgZoom(now) { const c = mgFatOn() && mgCam(); if (c) { ctx.translate(c.px, c.py); ctx.scale(c.Z, c.Z); ctx.translate(-c.fx, -c.fy); } }
+function mgCam() {      // the camera of the FATALITY (his face at 2 s, the two of them, then the enemy), or null: the plain view
+  const S = mgS, te = S.te, d = dummy; let a = MF_Z[0], Z = MF_Z[MF_Z.length - 1][1]; for (const b of MF_Z) { if (te < b[0]) { Z = a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); break; } a = b; } if (Z <= 1.001 || !d) return null;
   const cx = Math.round(VW / 2), face = flSm(te, 1150, 1550) * (1 - flSm(te, 2250, 2650)), late = flSm(te, 6900, 7900) * 0.7, mid = cx + (d.x - wx) / 2, pairX = mid + (cx + d.x - wx - mid) * late, pairY = gy - 36 + 8 * late;
   const fx = pairX + (cx + 8 - pairX) * face, fy = pairY + (gy - 49 - pairY) * face, p = Math.min(1, (Z - 1) / 1.2);
   let px = fx + (VW / 2 - fx) * p, py = fy + (VH / 2 - 4 - fy) * p; px = Math.max(VW - Z * (VW - fx), Math.min(Z * fx, px)); py = Math.max(VH - Z * (VH - fy), Math.min(Z * fy, py));
-  ctx.translate(px, py); ctx.scale(Z, Z); ctx.translate(-fx, -fy);
+  return { px, py, fx, fy, Z };
 }
 function mfBallDraw(X, Y, r, now) {      // a ball of iron pixels: dark rim, a red-brown body, a moving highlight
   if (r < 1) return; const iron = gfBloodOn() ? ['#5a2a30', '#8c4a50', '#c89094'] : ['#3a4150', '#6d778a', '#c6cfdd'];
@@ -23544,17 +23575,230 @@ function mgTieStep(now) {      // every frame while the straps are out
   d.tip = T.dir * 1.45 * (1 - mgEase(back)); T.hop = Math.round(14 * Math.sin(Math.PI * back));      // (they spring up off the floor and land on their feet)
   if (back >= 1) { puff(T.x, 6); snd('land', 1); mgUnstrap(); }
 }
-function mgTieDraw(now, cx) {      // the three bands over the body, bolted to the floor, and the field from his hand while he casts
-  const T = mgTie; if (!T || T.vs !== vs || T.out) return; const t = now - T.t0, X = x => Math.round(cx + x - wx);
+function mgTieDraw(now, cx, T = mgTie, hand = [cx + 14, gy - 20]) {      // the three bands over the body, bolted to the floor, and the field from his hand while he casts
+  if (!T || T.vs !== vs || T.out) return; const t = now - T.t0, X = x => Math.round(cx + x - wx);
   const rise = mgEase(mgU(t, 60, 220)), close = mgU(t, 220, TIE_ON), strain = t > TIE_STRAIN ? Math.sin(t / 38) : 0, jig = strain > 0.6 ? 1 : strain < -0.6 ? -1 : 0;
-  if (t < TIE_ON) mgArcLine(cx + 14, gy - 20, X(T.x + T.dir * 24), gy + 2, now, 0.8);
-  TIE_AT.forEach((o, i) => {
+  if (t < TIE_ON) mgArcLine(hand[0], hand[1], X(T.x + T.dir * 24), gy + 2, now, 0.8);
+  (T.at || TIE_AT).forEach((o, i) => {
     const H = Math.round((26 - 12 * close) * rise) + (i === 1 ? 1 : 0) + Math.abs(jig), x = X(T.x + T.dir * o) + jig * (i & 1 ? -1 : 1), y = gy + 4 - H; if (H < 3) return;      // (up out of the floor, then down over them)
     ctx.fillStyle = MG_C.edge; ctx.fillRect(x - 2, y - 1, 4, 1); ctx.fillRect(x - 3, y, 6, H); ctx.fillStyle = MG_C.mid; ctx.fillRect(x - 2, y, 4, H); ctx.fillStyle = MG_C.lite; ctx.fillRect(x - 2, y, 1, H); ctx.fillStyle = MG_C.hi; ctx.fillRect(x - 2, y, 4, 1);
     for (let k = 3; k < H - 2; k += 6) { ctx.fillStyle = MG_C.edge; ctx.fillRect(x - 1, y + k, 2, 2); ctx.fillStyle = MG_C.hi; ctx.fillRect(x - 1, y + k, 1, 1); }
     ctx.fillStyle = MG_C.edge; ctx.fillRect(x - 5, gy + 3, 10, 3); ctx.fillStyle = MG_C.dark; ctx.fillRect(x - 4, gy + 4, 8, 1); ctx.fillStyle = MG_C.hi; ctx.fillRect(x - 4, gy + 4, 1, 1); ctx.fillRect(x + 3, gy + 4, 1, 1);
     if (t > TIE_OUT - 300) { ctx.fillStyle = '#ffffff'; for (let k = 0; k < 6; k++) ctx.fillRect(x - 3 + k, y + (H >> 1) + (k & 1) * 2 - 1, 1, 1); }      // (it cracks just before it gives)
   });
+}
+// ================================================================ v1.329 THE ENEMY MAGNETO (spliced into the page right after tools/magneto_moves.js; updateFighterVs, cuFoe, erTick, erTriggers, drawGiantNow, fatGo and srFrame call it)
+// The user: "make an enemy of magneto and a fatality for the enemy and add him to normal battle". He has every move you have with him, with his own pictures (seen facing you) and the same metal:
+//   his M1 (the slab thrown, pulled back from behind you, slammed down), TRUCK ROOF, METAL GRAB, METAL STORM, METAL PULL, METAL STRAP, the METAL COUNTER, his plate DASH (with the jump and crouch every enemy has), the MAGNET BLOCK against fighters with metal on them,
+//   and, turned onto you as cutscenes, his ULTIMATE and his FATALITY (at low health): those two run YOUR Magneto's own code with you in the enemy's place and the picture turned round, so they are the same scenes.
+// Each move is an entry of ER (tools/enemy_rest.js): d.sx = { type, at, ... }; a blow of yours stops it unless it says armor.
+const MGE = 'cu9';
+const mgeOn = () => !!vs && vs.foe === MGE;
+const mgeDir = d => d.x >= wx ? -1 : 1;      // (from him to you)
+const mgeHand = d => ({ x: d.x + mgeDir(d) * 24, y: gy - 46 - (d.airH || 0) });
+const mgeScr = (x, cx) => Math.round(cx + x - wx);
+function mgePic(set, fi, lift) { const a = CU_GAME[9][set], src = a[Math.max(0, Math.min(a.length - 1, Math.floor(fi)))]; return { src: vs.inv ? invOf(src) : src, info: CUEN_INFO, lift: lift || 0 }; }
+const mgeCrossed = (a, b, x, r) => (a - x) * (b - x) <= 0 || Math.abs(b - x) <= r;      // (a piece that flies passed x this frame: a slow frame cannot skip over you)
+const mgeShake = (now, ms, amp) => erShake(now, ms, amp);
+function mgeThrowMe(now, dir, lift, v) { gAir = airMake(now, lift, Math.sqrt(2 * AIR_G * 34), AIR_G, 'up'); wxv = dir * v; pStun = 0; hurtK = AIR_RX; hurtAt = now; snd('concboom'); snd('swing', 3); puff(wx, 8); spark(wx, gy - 30, 16, ['#ffffff', '#9fd8ff', '#c6cfdd'], true, dir); mgeShake(now, 250, 4); hitStop(70); say('THROWN!', wx, '#9fd8ff', 9, now); }
+let mgeTie = null;      // (his METAL STRAP on you: { t0, vs, x, dir, on, out, at })
+
+// ---------------------------------------------------------------- his M1: the slab out of the floor, thrown past you, pulled back into you from behind, then lifted and slammed down on you (8 / 10 / 14, the higher grades go further into the chain)
+erAdd('mgm1', { who: MGE, gi: 0, cd: 0, dur: 3200, p: 0, ok: () => false,      // (never chosen by chance: it is his basic attack, mgeBrain starts it)
+  start(S, d) { S.P = { x: d.x + mgeDir(d) * 30, y: gy + 2, rot: 0, k: 0, at: S.at, r: 9 }; gritAt(S.P.x, 8, 90, 0); puff(S.P.x, 5); snd('twbreak', 1); mgeShake(S.at, 120, 2); },
+  tick(S, d, c) {
+    const now = c.now, P = S.P, e = now - P.at, dir = mgeDir(d), next = k => { P.k = k; P.at = now; P.x0 = P.x; P.y0 = P.y; }, end = () => { mgShatter(P.x, Math.min(P.y, gy - 4), 8); eSpEnd(d, now); };
+    if (P.k === 0) { const u = mgU(e, 0, 260); P.x = d.x + dir * 30; P.y = gy + 2 - 44 * mgBack2(u); P.rot = u * 2.4; if (e >= 260) { next(1); P.tx = wx + dir * 42; snd('swing', 2); } }
+    else if (P.k === 1) {      // thrown at you
+      const L = P.tx - P.x0, u = Math.min(1, e / Math.max(160, Math.abs(L) / 0.5)), px = P.x; P.x = P.x0 + L * u; P.y = P.y0 + (gy - 40 - P.y0) * u - Math.sin(u * Math.PI) * 10; P.rot += c.dt * 16 * dir;
+      if (!P.hit1 && mgeCrossed(px, P.x, wx, 10) && (gojoLift || 0) < 30) { P.hit1 = true; erHit(erNum('mgm1a', 8, 26, {}), now); spark(wx, gy - 34, 8, ['#ffffff', '#c6cfdd'], false, dir); }
+      if (u >= 1) { if (vs.gi >= 1) next(2); else end(); }
+    } else if (P.k === 2) { P.y = P.y0 + Math.sin(e / 130) * 2.5; P.rot += c.dt * 2; if (e >= 300) { next(3); snd('swing', 2); } }
+    else if (P.k === 3) {      // pulled back, from behind you
+      const u = mgEase(mgU(e, 40, 400)), px = P.x; P.x = P.x0 + (d.x + dir * 20 - P.x0) * u; P.y = P.y0 + (gy - 36 - P.y0) * Math.sin(u * Math.PI * 0.8) + (gy - 72 - P.y0) * u * u; P.rot -= c.dt * 18 * dir;
+      if (!P.hit2 && e > 60 && u < 0.97 && mgeCrossed(px, P.x, wx, 10) && (gojoLift || 0) < 30) { P.hit2 = true; erHit(erNum('mgm1b', 10, 30, { nb: true }), now); spark(wx, gy - 34, 8, ['#ffffff', '#c6cfdd'], false, -dir); }
+      if (e >= 420) { if (vs.gi >= 2) next(4); else end(); }
+    } else {      // up over you, a moment, straight down
+      if (e < 220) P.tx = wx;
+      if (e < 300) { const u = mgEase(mgU(e, 0, 300)); P.x = P.x0 + (P.tx - P.x0) * u; P.y = P.y0 + (gy - 92 - P.y0) * u; P.r = 9 + 5 * u; P.rot += c.dt * 9; }
+      else if (e < 500) { P.x = P.tx; P.y = gy - 92 + Math.sin(e / 20); P.rot += c.dt * 24; P.r = 14; }
+      else { const u = mgIn(mgU(e, 500, 590)); P.x = P.tx; P.y = gy - 92 + 86 * u; P.rot += c.dt * 6;
+        if (u >= 1) { if (Math.abs(wx - P.x) <= 22 && (gojoLift || 0) < 30) erHit(erNum('mgm1c', 14, 14, { nb: true, heavy: true }), now); mgShatter(P.x, gy - 4, 14); gritAt(P.x, 12, 130, 0); shockAt(P.x, 120, 60, 0.7); puff(P.x, 9); snd('land', 2); mgeShake(now, 260, 5); eSpEnd(d, now); } }
+    }
+  },
+  look(S, d, t) { const k = S.P.k, e = pnow() - S.P.at; if (k <= 1) return mgePic('bl', t / 17); if (k === 2) return mgePic('bl', 14); if (k === 3) return mgePic('bl', 14 - e / 30); return e < 500 ? mgePic('jump', 3 + e / 45, 6) : mgePic('cr', 5); },
+  front(S, d, t, now, cx) { const P = S.P, X = mgeScr(P.x, cx), Y = Math.round(P.y), h = mgeHand(d); mgGlow(X, Y, Math.round(P.r + 4), 0.2); if (P.k !== 1) mgArcLine(mgeScr(h.x, cx), Math.round(h.y), X, Y, now, 0.6); mgMetal(MG_SLAB, X, Y, P.rot, P.r / 9); } });
+
+// ---------------------------------------------------------------- TRUCK ROOF: a truck behind him, its roof torn off and thrown at you (28, you are flung; jump high or dash)
+erAdd('mgroof', { who: MGE, gi: 1, cd: 9000, dur: 2700, p: 0.35, ok: (d, ag) => ag >= 40 && ag <= 260,
+  start(S, d) { const x = d.x - mgeDir(d) * 34; S.T = { t0: S.at, x, roof: { x, y: gy - 52, rot: 0, thrown: false, fall: false } }; snd('dash', 1); },
+  tick(S, d, c) {
+    const now = c.now, t = c.t, T = S.T, R = T.roof, dir = mgeDir(d); if (!R) return;
+    if (R.fall) { R.vy += 420 * c.dt; R.x += R.vx * c.dt; R.y += R.vy * c.dt; R.rot += c.dt * 6; if (R.y >= gy - 3) { mgShatter(R.x, gy - 3, 10); puff(R.x, 6); snd('land', 1); T.roof = null; } }
+    else if (R.thrown) { const e = now - R.t0, L = R.tx - R.x0, dur = Math.max(160, Math.abs(L) / 0.55), u = Math.min(1.25, e / dur), px = R.x; if (e < dur * 0.5) R.tx = wx; R.x = R.x0 + (R.tx - R.x0) * u; R.y = R.y0 + (gy - 34 - R.y0) * Math.min(1, u) - Math.sin(Math.min(1, u) * Math.PI) * 6; R.rot += c.dt * 15 * dir;
+      if (!R.tried && mgeCrossed(px, R.x, wx, 18) && (gojoLift || 0) < 34) { R.tried = true; if (erHit(erNum('mgroof', 28, 120, { nb: true, heavy: true }), now)) { eSpLaunch(dir, 300, 30); R.fall = true; R.vx = -dir * 40; R.vy = -120; mgShatter(R.x, R.y, 14); snd('concboom'); flash(now, 90, 0.25); mgeShake(now, 340, 6); hitStop(90); } }
+      if (!R.fall && u >= 1.25) { R.fall = true; R.vx = dir * 160; R.vy = 0; } }
+    else if (t < 240) { R.x = T.x; R.y = gy - 52; }
+    else if (t < 660) { R.x = T.x + (Math.floor(t / 30) % 2 ? 1 : -1) * (t > 440 ? 2 : 1); R.y = gy - 52 - 3 * mgU(t, 440, 660); if (Math.random() < 0.35) spark(T.x - 24 + Math.random() * 48, gy - 49, 3, ['#ffffff', '#ffd34d', '#ff9a3a'], false, Math.random() < 0.5 ? 1 : -1); if (!S.tore && t >= 440) { S.tore = true; snd('twbreak', 3); mgeShake(now, 220, 3); } }
+    else if (t < 1250) { const u = mgEase(mgU(t, 660, 960)), hx = d.x + dir * 8, hy = gy - 80; R.x = T.x + (hx - T.x) * u; R.y = gy - 55 + (hy - (gy - 55)) * u + (t > 960 ? Math.sin(t / 90) * 1.5 : 0); R.rot = 0.18 * u * dir; }
+    else { R.thrown = true; R.t0 = now; R.x0 = R.x; R.y0 = R.y; R.tx = wx; snd('swing', 3); snd('dash', 1); }
+  },
+  look(S, d, t) { if (t < 240) return mgePic('bl', t / 16); if (t < 660) return mgePic('bl', 12 + (Math.floor(t / 60) % 2)); if (t < 1250) return mgePic('jump', 7 + (t / 90) % 3, Math.round(8 * mgEase(mgU(t, 660, 920)))); if (t < 1500) return mgePic('jump', 4 + 4 * mgU(t, 1250, 1400), Math.round(8 * (1 - mgU(t, 1250, 1450)))); return mgePic('bl', 14 - (t - 1500) / 30); },
+  front(S, d, t, now, cx) { const keep = mgTruck; mgTruck = S.T; mgTruckDraw(now, cx); mgRoofDraw(now, cx); mgTruck = keep; const R = S.T.roof; if (R && !R.thrown && !R.fall && t > 120) { const h = mgeHand(d); mgArcLine(mgeScr(h.x, cx), Math.round(h.y), mgeScr(R.x, cx), Math.round(R.y), now, 0.7); } } });
+
+// ---------------------------------------------------------------- METAL STORM: the ground lifts, the metal comes out of it and flies at you one piece after the other (3 each, the girder 10)
+erAdd('mgstorm', { who: MGE, gi: 2, cd: 13000, dur: 2300, p: 0.3, ok: (d, ag) => ag >= 40 && ag <= 300,
+  start(S, d) { const P = [], N = 10; for (let i = 0; i < N; i++) { const big = i === N - 1, x = d.x - 46 + i * 11 + (Math.random() - 0.5) * 8; P.push({ state: 'ground', i, big, x0: x, x, y: gy + 4, rot: Math.random() * 6, kind: big ? 3 : i % 3, at: 90 + i * 38, hx: d.x - 30 + (i % 6) * 12, hy: gy - 92 - (i >= 6 ? 12 : 0) }); } P.t0 = S.at; S.P = P; snd('twbreak', 3); mgeShake(S.at, 380, 3); gritAt(d.x, 14, 130, 0); shockAt(d.x, 90, 40, 0.6); say('METAL STORM!', d.x, '#9fd8ff', 8, S.at); },
+  tick(S, d, c) {
+    const now = c.now, t = c.t, dir = mgeDir(d);
+    for (const q of S.P) {
+      if (q.state === 'done') continue;
+      if (q.state === 'ground') { if (t >= q.at) { q.state = 'rise'; q.t1 = now; puff(q.x0, 3); gritAt(q.x0, 6, 90, 0); } }
+      else if (q.state === 'rise') { const u = mgEase(Math.min(1, (now - q.t1) / 420)); q.x = q.x0 + (q.hx - q.x0) * u; q.y = gy + 4 + (q.hy - gy - 4) * u; q.rot += c.dt * 5; if (now - q.t1 >= 420) q.state = 'hover'; }
+      else if (q.state === 'hover') { q.x = q.hx + Math.cos(now / 190 + q.i) * 3; q.y = q.hy + Math.sin(now / 150 + q.i * 1.7) * 3; q.rot += c.dt * 3; if (t >= 950 + q.i * 90) { q.state = 'fly'; const tx = wx + Math.random() * 12 - 6, ty = gy - 26 - Math.random() * 24, L = Math.hypot(tx - q.x, ty - q.y) || 1; q.vx = (tx - q.x) / L * 520; q.vy = (ty - q.y) / L * 520; snd('swing', q.i % 3); } }
+      else { const px = q.x; q.x += q.vx * c.dt; q.y += q.vy * c.dt; q.rot += c.dt * 18;
+        if (q.y > gy - 62 && (gojoLift || 0) < 34 && mgeCrossed(px, q.x, wx, 10)) { if (erHit(q.big ? erNum('mgstormb', 10, 90, { heavy: true }) : erNum('mgstorm', 3, 8, {}), now) && q.big) { mgeShake(now, 260, 5); hitStop(70); } mgShatter(q.x, q.y, q.big ? 10 : 3); q.state = 'done'; }
+        else if (q.y >= gy - 3 || Math.abs(q.x - d.x) > 340) { mgShatter(q.x, gy - 4, 4); q.state = 'done'; } }
+    }
+  },
+  look(S, d, t) { if (t < 300) return mgePic('ci', (t / 60) % 12); if (t < 560) return mgePic('cr', 14 - (t - 300) / 17); if (t < 900) return mgePic('jump', 6 + (t / 80) % 3, Math.round(5 * mgEase(mgU(t, 560, 800)))); return mgePic('bl', t < 1900 ? 14 - (Math.floor(t / 70) % 2) * 3 : 14 - (t - 1900) / 15, Math.round(5 * (1 - mgU(t, 1900, 2200)))); },
+  front(S, d, t, now, cx) { mgStormDraw(now, cx, S.P, mgeHand(d), mgeScr(d.x, cx)); } });
+
+// ---------------------------------------------------------------- METAL PULL: he takes hold of the metal on your clothes, drags you through the air and throws you back (18)
+erAdd('mgpull', { who: MGE, gi: 2, cd: 10000, dur: 900, p: 0.3, armor: true, ok: (d, ag, now) => ag >= 40 && ag <= 240 && erGrabOk(now, 40),
+  start() { snd('dash', 1); },
+  tick(S, d, c) {
+    const t = c.t, now = c.now, dir = mgeDir(d);
+    if (!S.tried && t >= 180) { S.tried = true; if (c.ag <= 250 && erGrabOk(now, 40)) { S.got = true; S.from = wx; S.lift0 = gojoLift || 0; say('PULLED!', wx, '#9fd8ff', 8, now); snd('smack', 1); } else say('MISS', d.x + dir * 30, '#9a9aa8', 8, now); }
+    if (S.got && !S.thrown) { const u = mgEase(mgU(t, 200, 500)); S.h = S.lift0 + (30 - S.lift0) * u + Math.sin(u * Math.PI) * 6; erHold(now, S.from + (d.x + dir * 26 - S.from) * u, S.h);
+      if (t >= 680) { S.thrown = true; erDmg(18, now, AIR_RX); mgeThrowMe(now, dir, S.h, 500); } }
+  },
+  look(S, d, t) { return t < 180 ? mgePic('jump', 4 + t / 45) : t < 680 ? mgePic('bl', 14 - (t > 500 ? Math.floor(t / 60) % 2 : 0) * 2) : mgePic('bl', 14 - (t - 680) / 18); },
+  front(S, d, t, now, cx) { if (!S.got || S.thrown) return; const h = mgeHand(d), EX = Math.round(cx), EY = gy - 34 - Math.round(gojoLift || 0); mgArcLine(mgeScr(h.x, cx), Math.round(h.y), EX + 4, EY, now, 0.9); for (let i = 0; i < 5; i++) { const px = EX - 6 + (i * 5) % 13, py = EY - 16 + i * 8; ctx.fillStyle = '#ffffff'; ctx.fillRect(px, py, 2, 2); ctx.fillStyle = '#6fb8ff'; ctx.fillRect(px + 2, py, 3 + (Math.floor(now / 60 + i) % 3), 1); } } });
+
+// ---------------------------------------------------------------- METAL GRAB: strips of metal wrap you, he drags you in and flings you back (18; a dash or a jump gets out before it closes)
+erAdd('mggrab', { who: MGE, gi: 1, cd: 10000, dur: 1150, p: 0.35, armor: true, ok: (d, ag, now) => ag >= 24 && ag <= 220 && stance === 'stand' && erGrabOk(now, 4),
+  start() { snd('dash', 1); },
+  tick(S, d, c) {
+    const t = c.t, now = c.now, dir = mgeDir(d);
+    if (!S.tried && t >= 320) { S.tried = true; if (c.ag <= 250 && erGrabOk(now, 14)) { S.got = true; S.from = wx; say('GRABBED!', wx, '#9fd8ff', 8, now); snd('block'); puff(wx, 5); } else say('MISS', d.x + dir * 30, '#9a9aa8', 8, now); }
+    if (S.got && !S.free) { const u = mgEase(mgU(t, 360, 700)), h = 18 * mgEase(mgU(t, 680, 860)); erHold(now, S.from + (d.x + dir * 30 - S.from) * u + (t > 760 ? (Math.floor(t / 35) % 2 ? 2 : -2) : 0), h); if (t > 380 && t < 700 && Math.random() < 0.6) spark(wx, gy - 2, 2, ['#ffffff', '#9fd8ff'], false, 1);
+      if (t >= 920) { S.free = true; erDmg(18, now, AIR_RX); mgeThrowMe(now, dir, h, 500); } }
+  },
+  look(S, d, t) { return t < 320 ? mgePic('bl', t / 22) : t < 740 ? mgePic('bl', 14 - (Math.floor(t / 60) % 2)) : t < 920 ? mgePic('bl', 8) : t < 1050 ? mgePic('jump', 7 + (t - 920) / 60) : mgePic('bl', 14 - (t - 1050) / 15); },
+  front(S, d, t, now, cx) { if (S.got) mgGripDraw(now, cx, { kind: 'grab', t0: S.at + 140, caught: true, thrown: S.free }, { x: wx, airH: gojoLift || 0, zm: 0, spin: 0 }, mgeHand(d)); } });
+
+// ---------------------------------------------------------------- METAL STRAP: bands burst from the floor under you and pin you on your back for 2 s (8), then you burst free; move away before they close
+erAdd('mgstrap', { who: MGE, gi: 2, cd: 15000, dur: 800, p: 0.35, ok: (d, ag) => ag >= 14 && ag <= 230 && stance !== 'down' && !mgeTie,
+  start(S, d) { S.T = { t0: S.at, vs, x: wx, dir: wx >= d.x ? 1 : -1, out: false, at: [-6, 9, 22] }; snd('twbreak', 1); gritAt(wx, 10, 70, 0); say('STRAP', d.x, '#9fd8ff', 8, S.at); },
+  tick(S, d, c) {
+    const now = c.now; if (!S.done && c.t >= TIE_ON) { S.done = true; if (Math.abs(wx - S.T.x) <= 16 && erGrabOk(now, 10)) { erDmg(8, now); S.T.on = true; mgeTie = S.T; say('STRAPPED!', wx, '#9fd8ff', 8, now); snd('concboom'); snd('smack', 2); mgeShake(now, 220, 4); for (const o of S.T.at) spark(wx + S.T.dir * o, gy + 2, 6, ['#ffffff', '#c6cfdd', '#9fd8ff'], true, S.T.dir); } else say('MISS', S.T.x, '#9a9aa8', 8, now); }
+  },
+  look(S, d, t) { return mgePic('ci', t / 60); },
+  front(S, d, t, now, cx) { if (!S.T.on) mgTieDraw(now, cx, S.T, [mgeScr(mgeHand(d).x, cx), gy - 20]); } });
+
+// ---------------------------------------------------------------- METAL COUNTER: your blow is coming: a plate comes out of the floor between you, takes it and is thrown back (10)
+erAdd('mgcounter', { who: MGE, gi: 1, cd: 5000, dur: 640, p: 0, ok: () => false, armor: true,
+  start(S, d) { S.x = d.x + mgeDir(d) * 24; S.h = 4; S.rot = 0; snd('block'); snd('twbreak', 1); gritAt(S.x, 8, 90, 0); puff(S.x, 5); say('METAL!', d.x, '#9fd8ff', 8, pnow()); },
+  tick(S, d, c) {
+    const t = c.t, now = c.now, dir = mgeDir(d); if (t < 520) d.dodgeUntil = now + 80;      // (nothing of yours reaches him past the plate)
+    if (t < 250) { S.x = d.x + dir * 24; S.h = 4 + 40 * mgEase(mgU(t, 0, 110)); }
+    else if (!S.gone) { if (!S.fly) { S.fly = true; snd('swing', 3); } const px = S.x; S.x += dir * 520 * c.dt; S.rot += c.dt * 14; if (!S.tried && mgeCrossed(px, S.x, wx, 10) && (gojoLift || 0) < 34) { S.tried = true; if (erHit(erNum('mgcounter', 10, 70, {}), now)) { S.gone = true; mgShatter(S.x, gy - 30, 12); } } if (Math.abs(S.x - d.x) > 320) S.gone = true; }
+  },
+  look(S, d, t) { return mgePic('bl', t < 330 ? t / 10 : 14 - (t - 330) / 30); },
+  front(S, d, t, now, cx) { if (!S.gone) mgShieldDraw(now, cx, { state: S.fly ? 'fly' : 'up', x: S.x, h: S.h, rot: S.rot }, mgeHand(d)); } });
+function erMgTry(now, ag) {      // the enemy Magneto, when your blow is coming
+  const d = dummy; if (!mgeOn() || vs.story || vs.net || vs.gi < ER.mgcounter.gi || ag > 70) return; const at = Math.max(atkAt, cuAtkAt); if (at < 0 || at === d.mgcSeen) return; d.mgcSeen = at;
+  if (d.sx || d.air || d.cap || d.mv || (d.spT && now < d.spT.mgcounter) || Math.random() > 0.1 + vs.gi * 0.04) return;
+  eSpStart(d, 'mgcounter', now); d.dodgeUntil = now + 200;
+}
+
+// ---------------------------------------------------------------- his ULTIMATE: turned onto you (you watch it)
+erAdd('mgult', { who: MGE, gi: 4, cd: 45000, dur: 300, p: 0.25, armor: true, ok: (d, ag, now) => ag <= 230 && stance === 'stand' && erGrabOk(now, 4),
+  start(S, d) { mgeCine(S.at, 'ult'); }, tick() {}, look() { return mgePic('bl', 14); } });
+
+// ---------------------------------------------------------------- his brain between the moves (cuFoe hands over here): he keeps his distance and throws his M1
+function mgeBrain(now, dt, gap, ag, toward, G) {
+  const d = dummy; if (d.ai === 'rest') { if (now - d.aiAt > d.restFor && now - d.born > 900) d.ai = 'think'; else return; }
+  d.walkDir = toward;
+  if (gap > -4 && now >= (d.nextDecide || 0)) { d.nextDecide = now + 250; if (now >= (d.m1At || 0) && ag <= 220 && now - d.born > 1200 && Math.random() < G.aggr * 0.8) { d.m1At = now + 1800 + Math.random() * 900; eSpStart(d, 'mgm1', now); return; } }
+  const move = ag > 110 ? toward : ag < 48 && G.smart >= 1 ? -toward : 0;
+  if (move) { d.x += move * FOE_WALK * G.spd * dt; d.ai = 'walk'; } else d.ai = 'think';
+}
+
+// ---------------------------------------------------------------- every frame beside the moves (erTick calls it): the lean when he is hit (he has no hurt pictures), the strap on you, the shards
+let mgeLast = 0;
+function mgeTick(now) {
+  const d = dummy, dt = Math.min(0.05, Math.max(0, (now - mgeLast) / 1000)); mgeLast = now;
+  if (!mgeOn() || !d) { mgeTie = null; return; }
+  if (!mgMe()) mgBitsStep(dt);
+  if (d.ko < 0 && !d.air && now - d.rxAt < RX_DUR[d.rx]) { d.mgeLean = true; d.tip = -mgeDir(d) * 0.3 * Math.sin(Math.PI * Math.max(0, (now - d.rxAt) / RX_DUR[d.rx])); }
+  else if (d.mgeLean) { d.mgeLean = false; d.tip = 0; }
+  const T = mgeTie; if (!T) return;
+  if (T.vs !== vs || vs.ph !== 'fight' || d.ko >= 0) { mgeTie = null; return; }
+  if (now - T.t0 < TIE_OUT) { erHold(now, T.x, 0); erFlat(now); return; }
+  mgeTie = null; for (const o of T.at) mgShatter(T.x + T.dir * o, gy - 8, 5); snd('twbreak', 3); snd('concboom'); mgeShake(now, 300, 5); flash(now, 90, 0.2); shockAt(T.x, 120, 60, 0.6); spark(T.x, gy - 14, 30, ['#ffffff', '#ffe9a0', '#c6cfdd'], true, 1); say('BROKE FREE!', T.x, '#ffe9a0', 8, now);      // (you get up by yourself: the end of the fall)
+}
+function mgeFront(now) {      // after your picture is drawn (drawGiantNow): everything of his that is over you
+  const d = dummy; if (!mgeOn() || !d) return; const cx = Math.round(VW / 2), S = d.sx;
+  if (d.mv && /dash/.test(d.mv.t)) { const X = mgeScr(d.x, cx), Y = gy + 1; mgGlow(X, Y + 3, 10, 0.2); mgPoly([[-18, -2], [18, -2], [14, 5], [-13, 5]], MG_C.edge, X, Y, 0); mgPoly([[-17, -1], [17, -1], [13, 3], [-12, 3]], MG_C.mid, X, Y, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 17, Y - 1, 34, 1); }      // (his plate DASH)
+  if (S && ER[S.type] && ER[S.type].front) ER[S.type].front(S, d, now - S.at, now, cx);
+  if (mgeTie) mgTieDraw(now, cx, mgeTie);
+  if (!mgMe()) mgBitsDraw(cx);
+  if (d.ai === 'block' && MG_METAL.includes(vs.me) || d.ai === 'block' && vs.me === MGE) { const h = mgeHand(d), X = mgeScr(h.x, cx), Y = Math.round(h.y), p = (now / 140) % 3; ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(120,200,255,0.6)'; ctx.beginPath(); ctx.arc(X, Y, 8 + p * 3, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke(); ctx.restore(); }      // (the MAGNET BLOCK against metal)
+}
+
+// ---------------------------------------------------------------- his ULTIMATE and his FATALITY on you: your Magneto's own scenes (mgUltStep / mgFatStep) with a stand-in for you where the enemy was, and the whole picture turned round
+function mgeCine(now, kind) {
+  const d = dummy, g = CU_GAME[9]; if (!d || !g || !g.bl) return false;
+  cineClear(); closeSettings(); if (mgMe()) mgReset(); stickDown = false; d.ai = 'rest'; d.pull = null; d.vx = 0; d.sx = null; d.fa = null; d.mv = null; d.held = null; d.tip = 0; mgeTie = null; vs.catHold = 0;      // (your own Magneto's metal is dropped)
+  slowAt = -1e9; slowFin = false; stopMs = 0; cuAtkAt = cuJumpAt = -1; cuDash = null; cuShots = []; cuAtkQ = cuLpQ = 0; blkAt = blkEnd = -1; stance = 'stand'; gojoLift = 0; $('pad').classList.add('cine'); $('hud').classList.add('cine'); snd(kind === 'fat' ? 'fatalstart' : 'domainstart');
+  const V = { x: wx + Math.max(26, Math.min(kind === 'fat' ? FAT_RANGE : 200, Math.abs(d.x - wx))), air: null, airH: 0, ko: -1 };
+  const M = kind === 'fat' ? { kind: 'fat', t0: now, last: now, te: 0, vs, lift: 0, hit: {}, ex0: V.x, iron: [], n: 0, drops: [], splats: [] } : { kind: 'ult', t0: now, vs, lift: 0, from: V.x, ev: 0, cuts: 0, onHit: (dm, at) => { sr.dmg += dm; sr.hurtAt = at; } };
+  if (kind === 'ult') { mgRod = null; mgDrops.length = 0; mgM = null; mgSh = null; mgQ = 0; }
+  mgBits.length = 0; sr = { enf: 9, mge: kind, M, V, dmg: 0, hurtAt: -1e9, pic: null, K: yfKit(vs.me, true), wx0: wx, x0: d.x, last: now };
+  return true;
+}
+function mgeAsHim(s, fn) { const kS = mgS, kD = dummy; mgS = s.M; dummy = s.V; try { return fn(); } finally { if (mgS) s.M = mgS; else s.over = true; mgS = kS; dummy = kD; } }      // (run a piece of your Magneto's code as him, on the stand-in for you)
+function mgeVictim(s, now, cx) {      // you: your own picture, held in the air, turned, near or far, tipped onto your back, and facing him
+  const V = s.V, u = (now - s.hurtAt) / 260, P = enfVic(s, now, u >= 0 && u < 1 ? ['rx', 3, u] : ['idle']), src = P.src, info = P.info, hx = info.cx - info.x0, top = info.top || 0;
+  const X = Math.round(cx + V.x - wx), lift = s.mge === 'fat' ? s.M.h || 0 : V.airH || 0; if (!src || !src.width) return;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(X - 9, gy + 3, 18, 2);
+  ctx.save(); ctx.translate(X, gy + 2 - Math.round(lift));
+  if (V.tip) { ctx.translate(0, -5); ctx.rotate(V.tip); ctx.translate(0, 5); }
+  if (V.zm) ctx.scale(V.zm, V.zm);
+  if (V.spin) { ctx.translate(0, -30); ctx.rotate(V.spin); ctx.translate(0, 30); }
+  ctx.scale(-1, 1); ctx.drawImage(src, -hx, -62 - top); ctx.restore();
+}
+function mgeCineFrame(now, dt) {
+  const s = sr, cx = Math.round(VW / 2), fat = s.mge === 'fat', g = CU_GAME[9];
+  keyL = keyR = padL = padR = jumpReq = atkReq = crReq = lpReq = dashReq = ceReq = domReq = blockHeld = false; fatReq = 0; cuAtkQ = cuLpQ = 0;
+  dt = Math.min(0.05, dt || 0.016); wx = s.wx0; gojoLift = 0; popups.length = 0; mgBitsStep(dt);
+  mgeAsHim(s, () => { if (fat) { if (s.M.te + 60 >= MF_END) s.over = true; else s.pic = mgFatStep(g, now, s.M) || s.pic; } else s.pic = mgUltStep(g, now, dt, now - s.M.t0) || s.pic; });
+  popups.length = 0;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
+  ctx.translate(VW, 0); ctx.scale(-1, 1);      // (turned round: he is on the right, facing you)
+  if (now < shakeUntil && !SET.lite) ctx.translate(Math.round((Math.random() * 2 - 1) * shakeAmp), Math.round((Math.random() * 2 - 1) * shakeAmp));
+  const kS = mgS, kD = dummy; mgS = s.M; dummy = s.V;
+  try {
+    const cam = fat ? mgCam() : null; if (cam) { ctx.translate(cam.px, cam.py); ctx.scale(cam.Z, cam.Z); ctx.translate(-cam.fx, -cam.fy); }
+    drawBackdrop(now); mgeVictim(s, now, cx);
+    const pic = s.pic || g.frames[0]; ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(cx - 9, gy + 3, 18, 2); ctx.drawImage(vs.inv ? invOf(pic) : pic, cx - 32, gy - 61 - (s.M.lift || 0));
+    if (fat) mgFatFront(now, cx); else { mgGripDraw(now, cx); mgRodDraw(now, cx); }
+    mgBitsDraw(cx); drawSparks(now, dt);
+  } finally { mgS = kS; dummy = kD; }
+  ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!fat) { const bh = Math.round(VH * 0.14 * mgU(now - s.M.t0, 0, 400)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh); }
+  ctx.restore();
+  if (fat) mgeAsHim(s, () => mgPost(now, cx));
+  if (s.over) mgeCineEnd(now);
+}
+function mgeCineEnd(now) {
+  const s = sr; wx = s.wx0; srReset(); blackUntil = now + 400; mgBits.length = 0; mgRod = null; mgDrops.length = 0; if (!vs || vs.ph !== 'fight') return;
+  if (s.mge === 'fat') { vs.hp = 0; vs.sh = 0; vs.hitAt = now; endRound('enemy', 'fatal', now); return; }      // (you are out and he wins the round)
+  const d = dummy; d.x = wx + (s.x0 >= wx ? 1 : -1) * 90; d.sx = null; d.ai = 'rest'; d.aiAt = now; d.restFor = 1400; d.spNext = now + 2600; d.m1At = now + 2200;      // the ULTIMATE: you land a few steps from him, with the damage of its blows
+  if (s.dmg) { const n = Math.max(1, Math.round(s.dmg * GRADES[vs.gi].dmg)); vsHurt(n, now); say('' + n, wx, '#ff9a5a', 8, now); hurtK = 1; hurtAt = now; snd('hurt', 1); }
 }
 // ---------------------------------------------------------------- v1.225 FACING (this file is spliced into template.html by build_html.py, at its marker). The user: "Fix that when I lets say start at facing right and I go to the right side make the user face the left side, for all characters since then I cannot attack unless I go back to the side it started". Every fighter of the game is made for one place: LEFT of his enemy, facing right (his blows, shots, dashes, knock-backs and pictures all go to the right). So when you end up on the other side of the enemy (a jump or a dash over him) the whole fight is TURNED OVER about you: the world of the fight (everything the fighters, their shots and the blood do) stays the way the fighters are made for, with the enemy in front of you, and the picture is drawn turned over (the old FLIP of the chapter 5 fight, k5Flip in chap5c.js), so you stand on the right of him and face left. The ground and the sky of the street are not turned over (they are drawn the way they are, from the real place), and the controls are turned over with the picture (the key that walks you towards him is always the way he is). It happens between two moves (never in the middle of a blow), also in the air.
 //   mS = 1: the fight is the way it is. mS = -1: it is turned over. A place x of the fight is x * mS + mT of the street (mirTrue; mirLogic is the way back).
@@ -25866,8 +26110,8 @@ function startPractice(who, foe) {      // FREE PLAY as Yuji, Verity or the Cat:
 }
 function twFightStart() { twWant = twPick === 1; }      // (v1.173 the MAP chosen on the screens is read by startMatch)
 // ---------------------------------------------------------------- v1.24 THE TRAIN PAGE of SETTINGS (free play only: the rooms of Yuji, Verity and the Cat, and Gojo's free play): options to control the match and the enemy. The "ENEMY: DUMMY / FIGHTS BACK" button of v1.14 is the first option now. ENEMY (what he does: DUMMY, FIGHTS BACK, BLOCKS, DODGES, WALKS TO YOU, BACKS AWAY), ENEMY HEALTH (NORMAL, INFINITE, LOW 10%), YOUR HEALTH and YOUR ENERGY (INFINITE or NORMAL), ENEMY LEVEL (the six grades: how well he fights back), ENEMY IS (Gojo, Yuji, Verity or the Cat: the room starts again), ENEMY ARMOR (no flinch / no push), GAME SPEED (100%, 50%, 25%), DAMAGE METER and MOVE INFO (two overlays), and three buttons: PUT ENEMY (close, mid, far), RESET ENEMY and RESET METER. Everything is off or as before by default.
-const TRF = ['gojo', 'yuji', 'verity', 'cat', 'freddy', 'cu3', 'cu4', 'cu5', 'cu8', 'cu7'], TRS = [1, 0.5, 0.25];      // (v1.208 Iron Man is an enemy too)
-const TRV = { beh: ['DUMMY', 'FIGHTS BACK', 'BLOCKS', 'DODGES', 'WALKS TO YOU', 'BACKS AWAY'], ehp: ['NORMAL', 'INFINITE', 'LOW (10%)'], php: ['INFINITE', 'NORMAL'], pce: ['INFINITE', 'NORMAL'], grade: GRADES.map(g => g.name), foe: ['GOJO', 'YUJI', 'VERITY', 'CAT', 'FREDDY', 'SUKUNA', 'RYU', 'IRON MAN'], arm: ['OFF', 'NO FLINCH', 'NO FLINCH, NO PUSH'], spd: ['100%', '50%', '25%'], meter: ['OFF', 'ON'], info: ['OFF', 'ON'], put: ['CLOSE', 'MID', 'FAR'] };
+const TRF = ['gojo', 'yuji', 'verity', 'cat', 'freddy', 'cu3', 'cu4', 'cu5', 'cu8', 'cu7', 'cu9'], TRS = [1, 0.5, 0.25];      // (v1.208 Iron Man is an enemy too)
+const TRV = { beh: ['DUMMY', 'FIGHTS BACK', 'BLOCKS', 'DODGES', 'WALKS TO YOU', 'BACKS AWAY'], ehp: ['NORMAL', 'INFINITE', 'LOW (10%)'], php: ['INFINITE', 'NORMAL'], pce: ['INFINITE', 'NORMAL'], grade: GRADES.map(g => g.name), foe: ['GOJO', 'YUJI', 'VERITY', 'CAT', 'FREDDY', 'SUKUNA', 'RYU', 'IRON MAN', 'FLASH', 'GAMBIT', 'MAGNETO'], arm: ['OFF', 'NO FLINCH', 'NO FLINCH, NO PUSH'], spd: ['100%', '50%', '25%'], meter: ['OFF', 'ON'], info: ['OFF', 'ON'], put: ['CLOSE', 'MID', 'FAR'] };
 const TR = { beh: 0, ehp: 0, php: 0, pce: 0, grade: 0, foe: 0, arm: 0, spd: 0, meter: 0, info: 0, put: 0, born: -1, hpPrev: 0, xHold: 0, hitSeen: -1e9, log: [], total: 0, last: 0, best: 0 };
 function trLog(n, now) { TR.log.push([now, n]); if (TR.log.length > 80) TR.log.shift(); TR.last = n; TR.total += n; }
 function trainStep(now, dt) {      // every frame of free play, before the picture is drawn
@@ -25944,7 +26188,7 @@ const SEL = {      // the seven fighters: short name, panel name, a tag, three s
   cu6: { nm: 'HEIAN SUKUNA', full: 'HEIAN<br>SUKUNA', tag: 'KING OF CURSES', mv: ['3-HIT COMBO', 'CROUCH LOW JABS', 'DASH PUNCH', 'HEIAN WRATH (BLUE)', 'HEIAN TRAMPLE (DASH, BLUE)', 'HEIAN THROW (WALK, BLUE)', 'LOW HEIAN SWIPE (CROUCH, BLUE)', 'DISMANTLE MODE (MODE): 5 FLYING SLASHES', 'DASH', 'BLOCK + CATCH', 'WALK', 'CROUCH', 'CROUCH WALK', 'JUMP', 'CROUCH JUMP', 'CROUCH LANDING'], col: [150, 110, 230], face: [15, 3] },
   cu7: { nm: 'GAMBIT', full: 'GAMBIT', tag: "THE RAGIN' CAJUN", mv: ['WALK, JUMP, CROUCH', 'M1: HOOK, JAB, BACKFIST', 'BLOCK = DODGE', 'LEAP DASH, HURT, K.O.', 'RIP BLAST (BLUE)', 'KICK + UPPERCUT (BACK)', 'CHARGE (FORWARD)', 'CARDS MODE (MODE)', 'ROD MODE (MODE)'], col: [255, 92, 214], face: [18, 0] },
   cu8: { nm: 'FLASH', full: 'FLASH', tag: 'THE FASTEST MAN ALIVE', mv: ['3X SPEED RUN + DASH', 'JUMP + CROUCH + BLOCK', 'M1: 5-HIT COMBO', 'BLITZ + SLIDE KICK', 'BICYCLE KICK (BACK)', 'AIR FLURRY + AIR KICK', 'LAST RESORT MODE', 'ULTIMATE', 'FATALITY'], col: [255, 60, 40], face: [18, 0] },
-  cu9: { nm: 'MAGNETO', full: 'MAGNETO', tag: 'MASTER OF MAGNETISM', mv: ['METAL DASH', 'M1: THROW, PULL, SLAM', 'TRUCK ROOF (BLUE)', 'METAL STORM (CROUCH, BLUE)', 'METAL PULL (JUMP, BLUE)', 'MAGNET BLOCK', 'COUNTER (WALK BACK)', 'CROUCH', 'JUMP'], col: [214, 40, 56], face: [18, 0] } };      // (v1.315 Magneto: TRAINING only; v1.317 he walks, crouches and jumps; v1.318 his BLOCK stops the blows of metal enemies)      // (v1.280 Flash: TRAINING only, he stands (a ready bounce) and walks at the normal speed, nothing else)      // (v1.271 Gambit: TRAINING only; v1.272 he walks and jumps; v1.273 he crouches too; v1.274 his M1 combo)      // (v1.223 Heian Sukuna: TRAINING only, he walks and stands; v1.224 he crouches and jumps, nothing else yet; his face is in columns 17 - 41 of his 64 x 100 pictures. v1.190 Iron Man: TRAINING only for now; v1.191 his moves; v1.192 crouch + ATTACK, dash + ATTACK and a double dash back; v1.193 the MODE button: REPULSOR; v1.203 the ULTIMATE: UNIBEAM)
+  cu9: { nm: 'MAGNETO', full: 'MAGNETO', tag: 'MASTER OF MAGNETISM', mv: ['M1: THROW, PULL, SLAM', 'PLATE DASH', 'TRUCK ROOF / GRAB (BLUE)', 'STORM / PULL (BLUE)', 'METAL STRAP (CROUCH, M1)', 'MAGNET BLOCK + COUNTER', 'ULTIMATE', 'FATALITY', 'CROUCH, JUMP'], col: [214, 40, 56], face: [18, 0] } };      // (v1.315 Magneto: TRAINING only; v1.317 he walks, crouches and jumps; v1.318 his BLOCK stops the blows of metal enemies)      // (v1.280 Flash: TRAINING only, he stands (a ready bounce) and walks at the normal speed, nothing else)      // (v1.271 Gambit: TRAINING only; v1.272 he walks and jumps; v1.273 he crouches too; v1.274 his M1 combo)      // (v1.223 Heian Sukuna: TRAINING only, he walks and stands; v1.224 he crouches and jumps, nothing else yet; his face is in columns 17 - 41 of his 64 x 100 pictures. v1.190 Iron Man: TRAINING only for now; v1.191 his moves; v1.192 crouch + ATTACK, dash + ATTACK and a double dash back; v1.193 the MODE button: REPULSOR; v1.203 the ULTIMATE: UNIBEAM)
 const SEL_ROWS = [['gojo', 'yuji', 'cu4', 'cu5', 'cu7', 'cu8'], ['verity', 'cat', 'freddy', 'cu3', 'cu6', 'cu9']], FS_ORDER = [].concat(...SEL_ROWS), FACE = 28;      // 4 on top, 5 below (the humans first; v1.190 Iron Man is the fourth on top; v1.223 Heian Sukuna is the last one below)
 const selRgb = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
 const fsPic = (who, now, inv) => {      // the idle picture of any of the seven (a canvas), or null while a fighter's pictures are not cut yet
@@ -25953,11 +26197,11 @@ const fsPic = (who, now, inv) => {      // the idle picture of any of the seven 
 };
 const fsHot = who => who === 'gojo' ? D.idle.cx - D.idle.x0 : who === 'yuji' ? YU.idle.cx - YU.idle.x0 : 32, fsTop = who => who === 'gojo' ? D.idle.top || 0 : who === 'yuji' ? YU.idle.top || 0 : who === 'cu6' ? 36 : 0;      // (where his middle is in his picture, and how many rows of head room it has: the same numbers the fight uses)
 // ---- who may be picked where. mode: 'train' | 'battle' | 'wifi'; side 0 = you, 1 = the enemy. '' = free, else the reason the face is greyed
-const FS_KEY = { cu4: 'ryu', cu5: 'iron', cu7: 'gambit', cu8: 'flash' };      // (v1.215 the name of Ryu and of Iron Man in the shop; v1.319 Gambit and Flash)
+const FS_KEY = { cu4: 'ryu', cu5: 'iron', cu7: 'gambit', cu8: 'flash', cu9: 'magneto' };      // (v1.215 the name of Ryu and of Iron Man in the shop; v1.319 Gambit and Flash)
 function fsWhy(mode, side, who) {
   if (mode === 'wifi') return LAN_FIGHTERS.includes(who) ? '' : 'NOT ONLINE';
   if (mode === 'train') return side === 0 ? (who === 'cu3' && !suHas() ? 'LOCKED' : '') : TRF.includes(who) ? '' : 'NOT AS ENEMY';      // (Sukuna is bought for $3000; the training enemy is Gojo, Yuji, Verity or the Cat, see TRF)
-  if (who === 'cu6' || who === 'cu9') return 'TRAINING ONLY';      // (v1.223 Heian Sukuna walks and stands and nothing else: he is in TRAINING as your fighter, in no fight against anyone; v1.315 Magneto the same; v1.319 Gambit and Flash fight in BATTLE too: they are bought in the shop like Ryu and Iron Man, see FS_KEY)
+  if (who === 'cu6') return 'TRAINING ONLY';      // (v1.223 Heian Sukuna walks and stands and nothing else: he is in TRAINING as your fighter, in no fight against anyone; v1.315 Magneto the same; v1.319 Gambit and Flash fight in BATTLE too: they are bought in the shop like Ryu and Iron Man, see FS_KEY)
   if (who === 'cu3') return !suHas() ? 'LOCKED' : '';      // (v1.189 Sukuna and Ryu fight in Battle too, on both sides; Sukuna is bought for $3000)
   return who !== 'gojo' && !owns(FS_KEY[who] || who) ? 'LOCKED' : '';      // (bought on the SKILLS page, like before; v1.215 Freddy, Ryu and Iron Man are bought there too, on both sides, and free in TRAINING)
 }
@@ -26433,7 +26677,7 @@ function ffCrawl(u, bob, jaw, blood) {      // u: 0 = standing (leaning), 1 = on
 // SETTINGS > GAME > GRAPHIC DAMAGE: FULL = everything; CLEAN = the same without blood and organs (the stumps are pale); OFF = the middle is cut away: from the slam the screen goes dark and only the sounds play (they are played a little closer together), then it fades in on Freddy standing and wiping his mouth.
 const FFT = { lunge: 0.5, grab: 1.1, lift: 1.3, top: 2.05, slam: 2.6, down: 3.1, roar: 3.5, bite1: 4.3, rip1: 5.7, eat1: 5.8, bite2: 7.4, rip2: 8.8, eat2: 8.9, crawl: 10.2, belly: 11.0, organs: 11.7, die: 12.8, back: 13.2, wipe: 13.9, laugh: 15.3, title: 15.8, end: 17.4 };
 let ff = null;
-const FF_VICS = ['gojo', 'yuji', 'verity', 'cat', 'freddy', 'cu3', 'cu4', 'cu5'], FF_BB = new WeakMap();
+const FF_VICS = ['gojo', 'yuji', 'verity', 'cat', 'freddy', 'cu3', 'cu4', 'cu5', 'cu9'], FF_BB = new WeakMap();
 function ffBox(img) { let b = FF_BB.get(img); if (b) return b; const w = img.width, h = img.height, d = img.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } b = { x0, x1, y0, y1 }; FF_BB.set(img, b); return b; }      // (the box the picture really covers)
 function ffState(now) {      // Freddy's FATALITY. 0 = ready; 1 = the enemy is above 20% health; 2 = the enemy is too far (or behind him); 3 = not possible right now
   if (!vs || vs.story || vs.cv || lacks('fat') || vs.ph !== 'fight' || js || vf || fat || yf || yu || (dom && domLock()) || ult || cf || ryf || irf || sr || ke || fd || fg || fwPh || !dummy || dummy.ko >= 0 || dummy.cap || dummy.mode !== 'fighter' || dummy.curse || !FF_VICS.includes(vs.foe) || (dummy.vform && dummy.vform !== 'verity') || now - spawnAt < 900) return 3;
@@ -26850,6 +27094,7 @@ function cuenReach(g, k) {      // how far blow k reaches (the shortest of its i
 }
 function cuFoe(now, dt, gap, ag, toward, G) {
   const d = dummy, g = cuFoeG(), n = +vs.foe.slice(2); if (!g || !cuenReg()) { d.ai = 'think'; return; }
+  if (n === 9) { mgeBrain(now, dt, gap, ag, toward, G); return; }      // (v1.329 the enemy Magneto: tools/magneto_en.js)
   if (d.fa) { cuenAct(now, dt, gap, ag, toward, G, g, n); return; }
   if (d.ai === 'rest') { if (now - d.aiAt > d.restFor && now - d.born > 900) d.ai = 'think'; else return; }
   if (cuenSpecialTry(now, gap, ag, G, g, n)) return;
@@ -27944,6 +28189,7 @@ function admMoves() {
     if (n === 3) { for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16]) M(g.an[k], cu(k, 'cu')); M('AIR CUT', cu(9, 'aircut')); M('FIRE ARROW', cu(22, 'arrow')); M('SHRINE', cu(0, 'dom'), true); fatal(); }
     else if (n === 4) { for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) M(g.an[k], cu(k, 'cu')); M('KI BLAST', cu(12, 'blast')); M('JUST ONCE', cu(16, 'beam'), true); fatal(); }
     else if (n === 5) { for (const k of [0, 1, 2, 3, 4, 5, 6, 8, 9, 10]) M(g.an[k], cu(k, 'cu')); M('CHARGE', cu(7, 'icharge')); M('BLAST', cu(0, 'iblast')); M('LASER', cu(0, 'ilaser')); M('SPIN BLAST', cu(0, 'ispin')); M('GROUND PUNCH', cu(0, 'igp')); M('BEAR HUG', cu(0, 'ihug')); M('UNIBEAM', cu(0, 'uni'), true); fatal(); }      // (v1.213 and his FINISHER; v1.208 Iron Man: the chain, the rocket uppercut, the low jabs, the two bolts, and the UNIBEAM)
+    else if (n === 9) { fatal(); }      // (v1.329 Magneto: all his moves are added by admSpecials below)
     else {      // (v1.326 Gambit and Flash: their own M1 and moves; they were given Iron Man's buttons before)
       for (const k of CUEN[n].chain) M(g.an[k], cu(k, 'cu'));
       const sp = (name, type, mode, extra, big) => M(name, now => { if (mode) dummy.gbMode = mode; dummy.chain = 99; cuenStart(0, now, type, extra); return true; }, big);
@@ -27955,14 +28201,14 @@ function admMoves() {
   admSpecials(f, M);      // (v1.324 and v1.326: the moves that run as d.sx, see tools/enemy_special.js and tools/enemy_rest.js)
   return L;
 }
-const ADM_SP = { blue: 'LAPSE BLUE', red: 'RED', tp: 'TELEPORT', purple: 'PURPLE', void: 'VOID', bflash: 'B.FLASH', pierce: 'P.BLOOD', slash: 'SLASH', rip: 'RIP THROW', smash: 'SMASH DOWN', gcp: 'CR.PUNCH', ycp: 'CR.PUNCH', gheavy: 'HEAVY', yheavy: 'HEAVY', vheavy: 'HEAVY', cheavy: 'HEAVY', gmblue: 'MAX BLUE', gce: 'CURSED NRG', gsd: 'S.DOMAIN', ysd: 'S.DOMAIN', yzone: 'THE ZONE', yinh: 'INHERITENCE', yshrine: 'SHRINE', ycleave: 'CLEAVE', yult: 'ULTIMATE', yhome: 'HOMETOWN', cthrow: 'TOON THROW', clift: 'GIANT LIFT', chang: 'ARM HANG', frake: 'RAKE', vdrag: 'BLOOD DRAG', vair: 'AIR COMBO', vpounce: 'POUNCE', vlag: 'LAG COUNTER', sucounter: 'COUNTER', gbspin: 'SPIN KICK', gbride: 'CARD RIDE', gbvaultp: 'ROD VAULT' };
+const ADM_SP = { blue: 'LAPSE BLUE', red: 'RED', tp: 'TELEPORT', purple: 'PURPLE', void: 'VOID', bflash: 'B.FLASH', pierce: 'P.BLOOD', slash: 'SLASH', rip: 'RIP THROW', smash: 'SMASH DOWN', gcp: 'CR.PUNCH', ycp: 'CR.PUNCH', gheavy: 'HEAVY', yheavy: 'HEAVY', vheavy: 'HEAVY', cheavy: 'HEAVY', gmblue: 'MAX BLUE', gce: 'CURSED NRG', gsd: 'S.DOMAIN', ysd: 'S.DOMAIN', yzone: 'THE ZONE', yinh: 'INHERITENCE', yshrine: 'SHRINE', ycleave: 'CLEAVE', yult: 'ULTIMATE', yhome: 'HOMETOWN', mgm1: 'M1 THROW', mgroof: 'TRUCK ROOF', mgstorm: 'M.STORM', mgpull: 'M.PULL', mggrab: 'M.GRAB', mgstrap: 'M.STRAP', mgcounter: 'COUNTER', mgult: 'ULTIMATE', cthrow: 'TOON THROW', clift: 'GIANT LIFT', chang: 'ARM HANG', frake: 'RAKE', vdrag: 'BLOOD DRAG', vair: 'AIR COMBO', vpounce: 'POUNCE', vlag: 'LAG COUNTER', sucounter: 'COUNTER', gbspin: 'SPIN KICK', gbride: 'CARD RIDE', gbvaultp: 'ROD VAULT' };
 function admSpecials(f, M) {
   const own = { gojo: ['blue', 'red', 'tp', 'purple', 'void'], yuji: ['bflash', 'pierce', 'slash'], verity: ['rip'], cat: ['smash'] }[f] || [];
   for (const n of own.concat(Object.keys(ER).filter(n => ER[n].who === f))) M(ADM_SP[n] || n.toUpperCase(), now => {
     const d = dummy; if (n === 'gbspin' || n === 'gbride') d.gbMode = 'cards'; if (n === 'gbvaultp') d.gbMode = 'rod';
     if (n === 'yshrine' || n === 'ycleave' || n === 'yhome') { d.inhUntil = Math.max(d.inhUntil || 0, now + 8000); d.inhUsed = true; }
     if (n === 'yinh') { d.inhUsed = false; d.noModes = false; }
-    eSpStart(d, n, now); return true; }, n === 'purple' || n === 'void' || n === 'yult' || n === 'yhome');
+    eSpStart(d, n, now); return true; }, n === 'purple' || n === 'void' || n === 'yult' || n === 'yhome' || n === 'mgult');
 }
 function admGo(i) {      // a click on a move
   const m = ADM.list[i], now = pnow(); if (!m) return; const why = admWhy(now); if (why) { ADM.res = why; say(why, wx, '#9a9aa8', 8, now); snd('block'); return; }
@@ -31583,6 +31829,16 @@ function socFigPrev(g, k, x, ring) {      // a standing Gojo in the shirt k for 
 $('modesBack').addEventListener('click', () => show('title'));
 // ---------------------------------------------------------------- v1.88 THE UPDATE LOG: every version in plain words (tools/updates.json: { v: version, t: title, n: [what changed] } newest first, { h: heading } between two groups); the NEW tag shows until the newest version has been opened once (js_logseen)
 const LOG = [
+ {
+  "v": "1.329",
+  "t": "MAGNETO JOINS BATTLE, AS YOU AND AS THE ENEMY",
+  "n": [
+   "BUY MAGNETO in SKILLS > CHARACTERS ($3000) and fight as him in BATTLE. His tree sells every move but walking and the M1: CROUCH, PLATE DASH, MAGNET BLOCK, TRUCK ROOF, JUMP, METAL STRAP, COUNTER, GRAB, STORM, PULL, CROUCH JUMP, ULTIMATE and FATALITY. Training stays free.",
+   "THE ENEMY MAGNETO has all of them: his M1, truck roof, grab, storm, pull, strap, counter, plate dash, magnet block, and his ULTIMATE and FATALITY turned onto you.",
+   "Magneto now leans when hit, lies flat when knocked down and falls when beaten.",
+   "FIXED: you now lie flat (not getting up) when pinned or dragged. Verity's fatality no longer crashes on Gambit or Flash."
+  ]
+ },
  {
   "v": "1.328",
   "t": "MAGNETO'S METAL STRAP",
@@ -36524,7 +36780,7 @@ async function scMg() {      // v1.315 MAGNETO: Training only; he walks forward 
   const g = CU_GAME[9], d = dummy; d.ko = -1; d.hp = d.max = 1000; d.x = wx + 300; d.vx = 0; TR.xHold = d.x; const vis = i => getComputedStyle($(i)).visibility;
   scT(!!g && g.name === 'MAGNETO' && g.frames.length === 12 && g.walk.length === 10 && [].concat(g.frames, g.walk).every(c => c.width === 64 && c.height === 64) && g.jump.length === 0 && g.atk.length === 0 && !g.wbk && !g.cwk && g.st.fw === 46 && g.st.bk === 40, label + ': HIS PICTURES (12 IDLE, 10 WALK) OR HIS SPEEDS ARE NOT THERE', '');
   scT(vs.me === 'cu9' && NAMES.cu9 === 'MAGNETO' && document.body.classList.contains('mg') && vis('pad') === 'visible' && vis('joy') === 'visible' && ['atk', 'blk', 'dash', 'lap'].every(i => vis(i) === 'visible') && ['ce', 'dom', 'fat', 'sns'].every(i => vis(i) === 'hidden'), label + ': THE STICK SHOULD BE THE ONLY BUTTON FOR MAGNETO', '');
-  scT(fsWhy('battle', 0, 'cu9') === 'TRAINING ONLY' && fsWhy('train', 0, 'cu9') === '' && fsWhy('train', 1, 'cu9') === 'NOT AS ENEMY', label + ': MAGNETO SHOULD BE PLAYABLE IN TRAINING ONLY (NOT IN BATTLE, NOT AS THE TRAINING ENEMY)', fsWhy('battle', 0, 'cu9') + ' / ' + fsWhy('train', 0, 'cu9') + ' / ' + fsWhy('train', 1, 'cu9'));
+  scT(fsWhy('battle', 0, 'cu9') === (owns('magneto') ? '' : 'LOCKED') && fsWhy('train', 0, 'cu9') === '' && fsWhy('train', 1, 'cu9') === '', label + ': MAGNETO SHOULD BE BOUGHT FOR BATTLE AND FREE IN TRAINING (NOT IN BATTLE, NOT AS THE TRAINING ENEMY)', fsWhy('battle', 0, 'cu9') + ' / ' + fsWhy('train', 0, 'cu9') + ' / ' + fsWhy('train', 1, 'cu9'));
   let w0 = wx; scKey('KeyD', true); let ok = await scFrames(12); scKey('KeyD', false); if (!ok) return false; const fwd = wx - w0;
   if (!(await scFrames(8))) return false; w0 = wx; scKey('KeyA', true); ok = await scFrames(12); scKey('KeyA', false); if (!ok) return false; const back = w0 - wx;
   scT(fwd > 20 && fwd < 70 && back > 15 && back < 65 && fwd > back * 0.9, label + ': HE DID NOT WALK FORWARD AND BACK AT ABOUT 46 AND 40 PX/S', 'FORWARD ' + fwd.toFixed(1) + ', BACK ' + back.toFixed(1));

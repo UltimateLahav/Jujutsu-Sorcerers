@@ -29,11 +29,11 @@ function mgTick(g, now, ctl, atk, dsh, lpr) {      // customScene: what was pres
   if (atk) { if (mgBusy()) mgQ = now + 500; else if (ctl) mgM1(now); else mgQ = now + 300; }
   if (mgQ > now && !mgBusy() && ctl && stance === 'stand' && !(mgM && mgM.state === 'fly')) { mgQ = 0; mgM1(now); }
   if (dsh && ctl && !mgBusy() && stance === 'stand' && cuJumpAt < 0 && blkAt < 0) mgDash(now);
-  if (lpr && ctl && !mgBusy() && blkAt < 0) { if (cuJumpAt >= 0) mgPullTry(now); else if (stance === 'crouch') mgStormTry(now); else if (stance === 'stand') { if (mgFwd()) mgGrabTry(now); else mgRoofTry(now); } }      // (v1.325 BLUE: in the air the METAL PULL, crouched the METAL STORM, standing the TRUCK ROOF; v1.326 walking forward the METAL GRAB)
+  if (lpr && ctl && !mgBusy() && blkAt < 0) { const can = id => owns(id) || (lockPop(now), false); if (cuJumpAt >= 0) { if (can('mg_pull')) mgPullTry(now); } else if (stance === 'crouch') { if (can('mg_storm')) mgStormTry(now); } else if (stance === 'stand') { if (mgFwd()) { if (can('mg_grab')) mgGrabTry(now); } else if (can('mg_roof')) mgRoofTry(now); } }      // (v1.325 BLUE: in the air the METAL PULL, crouched the METAL STORM, standing the TRUCK ROOF; v1.326 walking forward the METAL GRAB)
   if (domReq && ctl && !mgBusy() && blkAt < 0 && stance === 'stand' && cuJumpAt < 0) mgUltTry(now);
 }
 function mgM1(now) {      // the next of the three blows of his M1
-  if ((stance === 'crouch' || stance === 'down') && cuJumpAt < 0 && blkAt < 0) { mgStrapTry(now); return; }      // (v1.328 crouched, ATTACK is the METAL STRAP)
+  if ((stance === 'crouch' || stance === 'down') && cuJumpAt < 0 && blkAt < 0) { if (owns('mg_strap')) mgStrapTry(now); else lockPop(now); return; }      // (v1.328 crouched, ATTACK is the METAL STRAP)
   if (stance !== 'stand' || cuJumpAt >= 0 || blkAt >= 0) return; if (mgM && mgM.state === 'fly') { mgQ = now + 500; return; }
   const step = mgM ? (mgM.state === 'hover' ? 1 : mgM.state === 'held' ? 2 : 0) : 0;
   if (step === 0) { mgM = { state: 'tear', t0: now, x: wx + 30, y: gy + 2, rot: 0, hit: false, until: 0, r: 9 }; gritAt(wx + 30, 8, 90, 0); puff(wx + 30, 5); snd('twbreak', 1); shakeUntil = now + 120; shakeAmp = 2; }
@@ -53,13 +53,14 @@ function mgRoofTry(now) {
 function mgWalkBack(now) {      // gojoHit and the enemy's beam ask: is he walking backwards with his hands free? (then he counters)
   return mgMe() && !mgBusy() && now >= mgWait.counter && stance === 'stand' && cuJumpAt < 0 && blkAt < 0 && hurtAt < 0 && (keyL || padL) && !(keyR || padR) && !!dummy && dummy.x > wx - 4 && vs.ph === 'fight';
 }
-function mgCounter(now) {      // the plate comes out of the floor between him and the blow, takes it, and is thrown back
+function mgCounter(now) {      // (v1.329 bought in the shop: see mgGuardHit)
+  if (!owns('mg_counter')) return;      // the plate comes out of the floor between him and the blow, takes it, and is thrown back
   mgWait.counter = now + 1100; mgS = { kind: 'counter', t0: now, vs, lift: 0 }; mgSh = { state: 'up', t0: now, x: wx + 24, y: gy, h: 4, hit: false };
   shakeUntil = now + 120; shakeAmp = 2; snd('block'); snd('twbreak', 1); gritAt(wx + 24, 8, 90, 0); puff(wx + 24, 5); spark(wx + 27, gy - 32, 14, ['#ffffff', '#9fd8ff', '#c6cfdd'], true, 1); say('METAL!', wx + 20, '#9fd8ff', 8, now); mgFx = { at: now };
 }
 function mgGuardHit(now) {      // does the metal take this blow? (the counter for the half second it lasts, and the walk back that starts one)
   if (mgBusy() && mgS.kind === 'counter' && now - mgS.t0 < 520) { spark(wx + 27, gy - 32, 6, ['#ffffff', '#9fd8ff'], false, 1); snd('block'); return true; }
-  if (mgWalkBack(now)) { mgCounter(now); return true; }
+  if (owns('mg_counter') && mgWalkBack(now)) { mgCounter(now); return true; }
   return false;
 }
 const mgDodge = now => mgBusy() && mgS.kind === 'dash' && now - mgS.t0 < 420;      // (rising on his plate: the blow goes under him)
@@ -87,10 +88,10 @@ function mgStormStep(now, dt) {      // the metal of the storm: out of the floor
   }
   if (!live) mgStormP = null;
 }
-function mgStormDraw(now, cx) {      // the earth that lifts and the pieces: pipes, plates, bolts and a girder, lit blue while he holds them
-  const P = mgStormP; if (!P) return; const t = now - (P.t0 || now);
-  if (t < 700) { const u = mgEase(Math.min(1, t / 400)), dn = t > 420 ? Math.min(1, (t - 420) / 280) : 0; ctx.globalAlpha = 1 - dn; for (let i = 0; i < 9; i++) { const x = Math.round(cx - 52 + i * 13), y = gy + 3 - Math.round(u * (7 + (i * 5) % 9)) + Math.round(dn * 9); mgPoly([[-6, 0], [-4, -4 - (i % 3)], [5, -3], [7, 0]], '#4a3b30', x, y, (i % 2 ? 0.12 : -0.1) * u); mgPoly([[-4, -2], [-2, -3], [3, -2], [4, -1]], '#7a6450', x, y, 0); } ctx.globalAlpha = 1; }
-  const h = mgHand(), HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
+function mgStormDraw(now, cx, P = mgStormP, h = mgHand(), mid = cx) {      // the earth that lifts and the pieces: pipes, plates, bolts and a girder, lit blue while he holds them
+  if (!P) return; const t = now - (P.t0 || now);
+  if (t < 700) { const u = mgEase(Math.min(1, t / 400)), dn = t > 420 ? Math.min(1, (t - 420) / 280) : 0; ctx.globalAlpha = 1 - dn; for (let i = 0; i < 9; i++) { const x = Math.round(mid - 52 + i * 13), y = gy + 3 - Math.round(u * (7 + (i * 5) % 9)) + Math.round(dn * 9); mgPoly([[-6, 0], [-4, -4 - (i % 3)], [5, -3], [7, 0]], '#4a3b30', x, y, (i % 2 ? 0.12 : -0.1) * u); mgPoly([[-4, -2], [-2, -3], [3, -2], [4, -1]], '#7a6450', x, y, 0); } ctx.globalAlpha = 1; }
+  const HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
   for (const q of P) {
     if (q.state === 'done' || q.state === 'ground') continue; const X = Math.round(cx + q.x - wx), Y = Math.round(q.y);
     if (q.state !== 'fall') mgGlow(X, Y, q.big ? 10 : 6, 0.2);
@@ -126,10 +127,12 @@ function mgHit(dmg, now, o, x) {      // a piece of metal at world x hits the en
   return true;
 }
 function mgShatter(x, y, n) { for (let i = 0; i < n; i++) mgBits.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 140, vy: -30 - Math.random() * 110, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 18, born: performance.now(), r: 2 + Math.random() * 3 }); if (mgBits.length > 60) mgBits.splice(0, mgBits.length - 60); }
+function mgBitsStep(dt) { if (!mgBits.length) return; const pn = performance.now(); for (const b of mgBits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; if (b.y > gy + 1) { b.y = gy + 1; b.vy *= -0.3; b.vx *= 0.6; b.vr *= 0.5; } } mgBits = mgBits.filter(b => pn - b.born < 900); }
+function mgBitsDraw(cx) { for (const b of mgBits) mgPoly([[-b.r, -b.r * 0.6], [b.r, -b.r * 0.2], [b.r * 0.3, b.r * 0.8], [-b.r * 0.7, b.r * 0.4]], b.r > 3.5 ? MG_C.lite : MG_C.mid, Math.round(cx + b.x - wx), Math.round(b.y), b.rot); }
 function mgDrop(now) { if (!mgM) return; mgShatter(mgM.x, mgM.y, 6); mgM = null; }
 function mgStep(g, now, dt) {      // customScene (the `sp` of the picture): the metal moves, and his picture while a move goes on (null = his own)
   dt = Math.min(0.05, dt || 0.016);
-  if (mgBits.length) { const pn = performance.now(); for (const b of mgBits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; if (b.y > gy + 1) { b.y = gy + 1; b.vy *= -0.3; b.vx *= 0.6; b.vr *= 0.5; } } mgBits = mgBits.filter(b => pn - b.born < 900); }
+  mgBitsStep(dt);
   if (hurtAt >= 0 && hurtAt !== mgSeenHurt) { mgSeenHurt = hurtAt; mgCancel(now); }      // (a blow landed: he has no hurt pictures, so hurtAt tells it)
   mgPieceStep(now, dt); mgShieldStep(now, dt); mgTruckStep(now, dt); mgStormStep(now, dt); mgTieStep(now);
   const S = mgS; if (!S) return null; if (S.kind === 'fat') { if (S.vs !== vs || vs.ph !== 'fight' || !dummy || dummy.ko >= 0) { mgRelease(); mgS = null; return null; } return mgFatStep(g, now, S); }
@@ -256,6 +259,13 @@ function mgRoofDraw(now, cx) {      // the roof panel: on the truck, then in the
   if (t > 420) for (const s of [-1, 1]) mgPoly([[s * 31, -4], [s * 37, -7 * (s < 0 ? 1 : 0.6)], [s * 34, 1]], MG_C.lite, X, Y, R.rot);      // (its torn corners)
   ctx.globalAlpha = 1;
 }
+function mgShieldDraw(now, cx, SH, h = mgHand()) {      // the counter's plate: up out of the floor, then thrown
+  { const HX = Math.round(cx + h.x - wx), HY = Math.round(h.y), P = SH, X = Math.round(cx + P.x - wx); if (P.state === 'up') { const h2 = Math.round(P.h); mgGlow(X, gy - h2 / 2, Math.round(h2 / 3), 0.18); mgPoly([[-5, 0], [-6, -h2], [-1, -h2 - 4], [6, -h2 + 2], [5, 0]], MG_C.edge, X, gy + 2, 0); mgPoly([[-3, -1], [-4, -h2 + 2], [-1, -h2 - 1], [4, -h2 + 3], [3, -1]], MG_C.mid, X, gy + 2, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 3, gy - h2 + 4, 1, Math.max(0, h2 - 6)); for (let i = 8; i < h2; i += 11) { ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 1, gy - i, 2, 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 1, gy - i + 4, 2, 1); } mgArcLine(HX, HY, X, gy - h2 * 0.6, now, 0.8); } else { mgGlow(X, gy - 30, 12, 0.18); mgMetal([[-5, -18], [6, -15], [5, 18], [-6, 14]], X, gy - 30, P.rot || 0, 1); } }
+}
+function mgLean(now, cx, u) {      // your Magneto has no hurt pictures: he leans back when hit, lies flat when knocked down or pinned, and topples when beaten
+  let a = 0; if (vs.ph === 'ko' && vs.who === 'enemy') a = -1.45 * Math.min(1, (now - vs.koAt) / 520) ** 2; else if (hurtK === 4 && hurtAt >= 0 && now - hurtAt < 700 && (now < pStun || u >= 0)) a = -1.45; else if (u >= 0) a = -0.3 * Math.sin(Math.PI * u);
+  if (a) { ctx.translate(cx, gy - 3); ctx.rotate(a); ctx.translate(-cx, 3 - gy); }
+}
 function mgBackDraw(now, cx) {      // customScene, before the enemy is drawn: the truck (and the plate under his feet)
   if (!mgMe()) return; ctx.imageSmoothingEnabled = false; mgTruckDraw(now, cx);
 }
@@ -264,11 +274,11 @@ function mgFrontDraw(now, cx) {      // customScene, after him: the plate under 
   if (mgPlate && mgPlate.w > 2) { const P = mgPlate, X = Math.round(cx + P.x - wx), Y = Math.round(P.y), w = P.w / 2; mgGlow(X, Y + 3, Math.round(w * 0.6), 0.2); mgPoly([[-w - 1, -2], [w + 1, -2], [w - 3, 5], [-w + 4, 5]], MG_C.edge, X, Y, 0); mgPoly([[-w, -1], [w, -1], [w - 4, 3], [-w + 5, 3]], MG_C.mid, X, Y, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - Math.round(w), Y - 1, Math.round(w * 2), 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 6, Y + 1, 3, 1); ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 4, Y + 1, 2, 1); }
   if (mgM) { const P = mgM, X = Math.round(cx + P.x - wx), Y = Math.round(P.y); mgGlow(X, Y, Math.round((P.r || 9) + 4), 0.18 + 0.07 * Math.sin(now / 60)); if (P.state !== 'fly' || P.kind !== 'throw') mgArcLine(HX, HY, X, Y, now, P.state === 'hover' ? 0.45 : 0.85); mgMetal(MG_SLAB, X, Y, P.rot, (P.r || 9) / 9);
     if (P.state === 'fly') { ctx.globalAlpha = 0.45; ctx.fillStyle = '#c6cfdd'; const dir = P.kind === 'pull' ? 1 : -1; if (P.kind !== 'slam') for (let i = 0; i < 4; i++) ctx.fillRect(X + dir * (13 + i * 5), Y - 4 + i * 3, 6, 1); else if (now - P.t0 > 380) for (let i = -2; i < 3; i++) ctx.fillRect(X + i * 5, Y - 26 - (i & 1) * 4, 1, 12); ctx.globalAlpha = 1; } }
-  if (mgSh) { const P = mgSh, X = Math.round(cx + P.x - wx); if (P.state === 'up') { const h2 = Math.round(P.h); mgGlow(X, gy - h2 / 2, Math.round(h2 / 3), 0.18); mgPoly([[-5, 0], [-6, -h2], [-1, -h2 - 4], [6, -h2 + 2], [5, 0]], MG_C.edge, X, gy + 2, 0); mgPoly([[-3, -1], [-4, -h2 + 2], [-1, -h2 - 1], [4, -h2 + 3], [3, -1]], MG_C.mid, X, gy + 2, 0); ctx.fillStyle = MG_C.hi; ctx.fillRect(X - 3, gy - h2 + 4, 1, Math.max(0, h2 - 6)); for (let i = 8; i < h2; i += 11) { ctx.fillStyle = MG_C.edge; ctx.fillRect(X + 1, gy - i, 2, 1); ctx.fillStyle = MG_C.rust; ctx.fillRect(X - 1, gy - i + 4, 2, 1); } mgArcLine(HX, HY, X, gy - h2 * 0.6, now, 0.8); } else { mgGlow(X, gy - 30, 12, 0.18); mgMetal([[-5, -18], [6, -15], [5, 18], [-6, 14]], X, gy - 30, P.rot || 0, 1); } }
+  if (mgSh) mgShieldDraw(now, cx, mgSh);
   mgStormDraw(now, cx); mgPullDraw(now, cx); mgGripDraw(now, cx); mgRodDraw(now, cx); mgTieDraw(now, cx);
   if (mgFatOn()) mgFatFront(now, cx);
   mgRoofDraw(now, cx); if (mgTruck && mgTruck.roof && !mgTruck.roof.thrown && !mgTruck.roof.fall && now - mgTruck.t0 > 120) { const R = mgTruck.roof; mgArcLine(HX, HY, Math.round(cx + R.x - wx), Math.round(R.y), now, 0.7); }
-  for (const b of mgBits) mgPoly([[-b.r, -b.r * 0.6], [b.r, -b.r * 0.2], [b.r * 0.3, b.r * 0.8], [-b.r * 0.7, b.r * 0.4]], b.r > 3.5 ? MG_C.lite : MG_C.mid, Math.round(cx + b.x - wx), Math.round(b.y), b.rot);
+  mgBitsDraw(cx);
 }
 function mgLabel() { return stance === 'crouch' || stance === 'down' ? 'STRAP' : mgM && mgM.state === 'held' ? 'SLAM' : mgM && (mgM.state === 'hover' || (mgM.state === 'fly' && mgM.kind === 'throw')) ? 'PULL' : 'THROW'; }
 function mgUIUpdate() {      // the BLUE button says what it does from here; the DOMAIN button is his ULTIMATE
@@ -326,7 +336,7 @@ function mgUltStep(g, now, dt, t) {
     mgPin(d, now, wx + ax + (bx - ax) * k, A[2] + (B[2] - A[2]) * k, A[3] + (B[3] - A[3]) * k, A[4] + (B[4] - A[4]) * k);
     while (S.ev < MG_TOY.length && t >= MG_TOY[S.ev][0]) {      // (arrived: the thud, the damage, the word)
       const E = MG_TOY[S.ev++]; if (E[6]) say(E[6], d.x, '#9fd8ff', 8, now + 40); snd('swing', S.ev % 3);
-      if (E[5]) { d.dodgeUntil = 0; d.down = 0; cuHit(E[5], now, { gb: true, knock: 0, sy: 30 + E[2] }, d.x, 40, -40); shakeUntil = now + 180; shakeAmp = E[5] >= 20 ? 6 : 3; hitStop(E[5] >= 20 ? 110 : 45); }
+      if (E[5]) { d.dodgeUntil = 0; d.down = 0; if (S.onHit) S.onHit(E[5], now); else cuHit(E[5], now, { gb: true, knock: 0, sy: 30 + E[2] }, d.x, 40, -40); shakeUntil = now + 180; shakeAmp = E[5] >= 20 ? 6 : 3; hitStop(E[5] >= 20 ? 110 : 45); }
       if (E[4] > 1.5) { flash(now, 110, 0.45); snd('land', 2); }      // (they hit the screen)
       if (E[5] >= 20) { puff(d.x, 10); gritAt(d.x, 14, 140, 0); shockAt(d.x, 130, 60, 0.7); snd('concboom'); }
       if (d.ko >= 0) { mgRelease(); mgS = null; return null; }
@@ -365,10 +375,10 @@ function mgUltStep(g, now, dt, t) {
   if (t < 6550) return F(g.jump, 4 + (t - 6200) / 50);
   return F(g.bl, 14 - (t - 6550) / 50);
 }
-function mgGripDraw(now, cx) {      // the metal wrapped round the enemy, turning and growing with them, and the field from his hand to it
-  const S = mgS, d = dummy; if (!S || !d || (S.kind !== 'grab' && S.kind !== 'ult') || (S.kind === 'grab' && (!S.caught || S.thrown))) return;
+function mgGripDraw(now, cx, S = mgS, d = dummy, h = mgHand()) {      // the metal wrapped round the enemy, turning and growing with them, and the field from his hand to it
+  if (!S || !d || (S.kind !== 'grab' && S.kind !== 'ult') || (S.kind === 'grab' && (!S.caught || S.thrown))) return;
   const t = now - S.t0, w = S.kind === 'grab' ? mgEase(mgU(t, 180, 320)) : mgEase(mgU(t, 120, 600)), loose = S.kind === 'ult' && t > 4350;
-  if (w <= 0) return; const EX = Math.round(cx + d.x - wx), lift = d.airH || 0, zm = d.zm || 1, mid = gy - 28 - lift, h = mgHand(), HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
+  if (w <= 0) return; const EX = Math.round(cx + d.x - wx), lift = d.airH || 0, zm = d.zm || 1, mid = gy - 28 - lift, HX = Math.round(cx + h.x - wx), HY = Math.round(h.y);
   if (!loose) mgArcLine(HX, HY, EX - 4, Math.round(gy + 2 + (mid - gy - 2) * zm), now, 0.9);
   ctx.save(); ctx.translate(EX, gy + 2); ctx.scale(zm, zm); ctx.translate(0, -(gy + 2)); if (d.spin) { ctx.translate(0, mid); ctx.rotate(d.spin); ctx.translate(0, -mid); }
   [-16, 0, 15].forEach((dy, i) => { const u = mgEase(Math.max(0, Math.min(1, w * 1.6 - i * 0.3))); if (u <= 0) return; const y = Math.round(gy + 2 + (mid + dy - gy - 2) * u), r = i === 1 ? 11 : 9, n = Math.round(34 * u);      // (each strip rises from the floor and closes round them)
@@ -452,12 +462,13 @@ function mgFatStep(g, now, S) {      // the cutscene: moves the enemy and the me
   if (te < 7000) return F(g.bl, 7 + (te - 5900) / 30);
   return F(g.frames, (te / 83) % g.frames.length);
 }
-function mgZoom(now) {      // customScene, at the start of the world's drawing: the camera of the FATALITY (his face at 2 s, the two of them, then the enemy)
-  if (!mgFatOn()) return; const S = mgS, te = S.te, d = dummy; let a = MF_Z[0], Z = MF_Z[MF_Z.length - 1][1]; for (const b of MF_Z) { if (te < b[0]) { Z = a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); break; } a = b; } if (Z <= 1.001 || !d) return;
+function mgZoom(now) { const c = mgFatOn() && mgCam(); if (c) { ctx.translate(c.px, c.py); ctx.scale(c.Z, c.Z); ctx.translate(-c.fx, -c.fy); } }
+function mgCam() {      // the camera of the FATALITY (his face at 2 s, the two of them, then the enemy), or null: the plain view
+  const S = mgS, te = S.te, d = dummy; let a = MF_Z[0], Z = MF_Z[MF_Z.length - 1][1]; for (const b of MF_Z) { if (te < b[0]) { Z = a[1] + (b[1] - a[1]) * flSm(te, a[0], b[0]); break; } a = b; } if (Z <= 1.001 || !d) return null;
   const cx = Math.round(VW / 2), face = flSm(te, 1150, 1550) * (1 - flSm(te, 2250, 2650)), late = flSm(te, 6900, 7900) * 0.7, mid = cx + (d.x - wx) / 2, pairX = mid + (cx + d.x - wx - mid) * late, pairY = gy - 36 + 8 * late;
   const fx = pairX + (cx + 8 - pairX) * face, fy = pairY + (gy - 49 - pairY) * face, p = Math.min(1, (Z - 1) / 1.2);
   let px = fx + (VW / 2 - fx) * p, py = fy + (VH / 2 - 4 - fy) * p; px = Math.max(VW - Z * (VW - fx), Math.min(Z * fx, px)); py = Math.max(VH - Z * (VH - fy), Math.min(Z * fy, py));
-  ctx.translate(px, py); ctx.scale(Z, Z); ctx.translate(-fx, -fy);
+  return { px, py, fx, fy, Z };
 }
 function mfBallDraw(X, Y, r, now) {      // a ball of iron pixels: dark rim, a red-brown body, a moving highlight
   if (r < 1) return; const iron = gfBloodOn() ? ['#5a2a30', '#8c4a50', '#c89094'] : ['#3a4150', '#6d778a', '#c6cfdd'];
@@ -530,11 +541,11 @@ function mgTieStep(now) {      // every frame while the straps are out
   d.tip = T.dir * 1.45 * (1 - mgEase(back)); T.hop = Math.round(14 * Math.sin(Math.PI * back));      // (they spring up off the floor and land on their feet)
   if (back >= 1) { puff(T.x, 6); snd('land', 1); mgUnstrap(); }
 }
-function mgTieDraw(now, cx) {      // the three bands over the body, bolted to the floor, and the field from his hand while he casts
-  const T = mgTie; if (!T || T.vs !== vs || T.out) return; const t = now - T.t0, X = x => Math.round(cx + x - wx);
+function mgTieDraw(now, cx, T = mgTie, hand = [cx + 14, gy - 20]) {      // the three bands over the body, bolted to the floor, and the field from his hand while he casts
+  if (!T || T.vs !== vs || T.out) return; const t = now - T.t0, X = x => Math.round(cx + x - wx);
   const rise = mgEase(mgU(t, 60, 220)), close = mgU(t, 220, TIE_ON), strain = t > TIE_STRAIN ? Math.sin(t / 38) : 0, jig = strain > 0.6 ? 1 : strain < -0.6 ? -1 : 0;
-  if (t < TIE_ON) mgArcLine(cx + 14, gy - 20, X(T.x + T.dir * 24), gy + 2, now, 0.8);
-  TIE_AT.forEach((o, i) => {
+  if (t < TIE_ON) mgArcLine(hand[0], hand[1], X(T.x + T.dir * 24), gy + 2, now, 0.8);
+  (T.at || TIE_AT).forEach((o, i) => {
     const H = Math.round((26 - 12 * close) * rise) + (i === 1 ? 1 : 0) + Math.abs(jig), x = X(T.x + T.dir * o) + jig * (i & 1 ? -1 : 1), y = gy + 4 - H; if (H < 3) return;      // (up out of the floor, then down over them)
     ctx.fillStyle = MG_C.edge; ctx.fillRect(x - 2, y - 1, 4, 1); ctx.fillRect(x - 3, y, 6, H); ctx.fillStyle = MG_C.mid; ctx.fillRect(x - 2, y, 4, H); ctx.fillStyle = MG_C.lite; ctx.fillRect(x - 2, y, 1, H); ctx.fillStyle = MG_C.hi; ctx.fillRect(x - 2, y, 4, 1);
     for (let k = 3; k < H - 2; k += 6) { ctx.fillStyle = MG_C.edge; ctx.fillRect(x - 1, y + k, 2, 2); ctx.fillStyle = MG_C.hi; ctx.fillRect(x - 1, y + k, 1, 1); }

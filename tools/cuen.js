@@ -54,6 +54,7 @@ function cuenReach(g, k) {      // how far blow k reaches (the shortest of its i
 }
 function cuFoe(now, dt, gap, ag, toward, G) {
   const d = dummy, g = cuFoeG(), n = +vs.foe.slice(2); if (!g || !cuenReg()) { d.ai = 'think'; return; }
+  if (n === 9) { mgeBrain(now, dt, gap, ag, toward, G); return; }      // (v1.329 the enemy Magneto: tools/magneto_en.js)
   if (d.fa) { cuenAct(now, dt, gap, ag, toward, G, g, n); return; }
   if (d.ai === 'rest') { if (now - d.aiAt > d.restFor && now - d.born > 900) d.ai = 'think'; else return; }
   if (cuenSpecialTry(now, gap, ag, G, g, n)) return;
